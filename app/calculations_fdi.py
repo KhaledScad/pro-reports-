@@ -59,21 +59,20 @@ PAID_UP_CAPITAL = ["7.2_Paid-up_Capital_Stock", "Equity_7_2", "EQ_Q7_7_2"]
 OTHER_EQUITY = ["7.3_Other_Equity", "Equity_7_3", "EQ_Q7_7_3_VAL"]
 EQUITY_7_1 = ["EQ_Q7_7_1", "Equity_7_1"]
 
-# Survey-form section 7 (Equity) as shown on the calculation page: items 7 to
-# 7.3, each with its previous-period value (the EQ_Q7_*_PREV column).
-# Display-only here; 7.1, 7.2 and 7.3 also feed the equity items check below,
-# the 7.2 D / E items nothing.
-# (i18n label key, current-value columns, previous-period columns, sub-item of the row above)
-EQUITY_SECTION = [
-    ("equity_7_total", EQUITY_IN_FORM, ["EQ_Q7_TOTAL_PREV"], False),
-    ("equity_7_1", EQUITY_7_1, ["EQ_Q7_7_1_PREV"], False),
-    ("paid_up_capital", PAID_UP_CAPITAL, ["EQ_Q7_7_2_PREV"], False),
-    ("equity_7_2d", ["EQ_Q7_7_2D"], ["EQ_Q7_7_2D_PREV"], True),
-    ("equity_7_2e", ["EQ_Q7_7_2E"], ["EQ_Q7_7_2E_PREV"], True),
-    ("other_equity", OTHER_EQUITY, ["EQ_Q7_7_3_VAL_PREV"], False),
-]
-# Always shown, as before; 7.1 and the 7.2 D / E items only when the file has them.
-_EQUITY_ALWAYS_SHOWN = {"equity_7_total", "paid_up_capital", "other_equity"}
+# The previous period's figures as the quarter's own form reports them (the
+# database view's *_PREV columns): the "Prev" side of the result panel, put
+# through the same checks as the quarter's own figures. A figure the record
+# has no column for stays None (shown as a dash), never 0.
+PREV_COLUMNS = {
+    "current_assets": ["CURR_AS_Q3_TOTAL_PREV"],
+    "non_current_assets": ["NCURR_AS_Q4_TOTAL_PREV"],
+    "current_liabilities": ["CURR_LIAB_Q5_TOTAL_PREV"],
+    "non_current_liabilities": ["LNG_LIAB_Q6_TOTAL_PREV"],
+    "equity_in_form": ["EQ_Q7_TOTAL_PREV"],
+    "equity_7_1": ["EQ_Q7_7_1_PREV"],
+    "equity_7_2": ["EQ_Q7_7_2_PREV"],
+    "equity_7_3": ["EQ_Q7_7_3_VAL_PREV"],
+}
 
 # A quarter's reported figures (not its names, codes or statuses) — how the
 # search tells which Frame ID reported a quarter when one licence number has
@@ -82,73 +81,82 @@ FIGURES = [CURRENT_ASSETS, NON_CURRENT_ASSETS, CURRENT_LIAB, NON_CURRENT_LIAB,
            EQUITY_IN_FORM, PAID_UP_CAPITAL, OTHER_EQUITY]
 
 
-def calc_fdi_period(row: dict, period: str) -> dict:
-    current_assets = num_val(row, period, CURRENT_ASSETS)
-    non_current_assets = num_val(row, period, NON_CURRENT_ASSETS)
-    total_assets_file = num_val(row, period, TOTAL_ASSETS_FILE)
-    current_liab = num_val(row, period, CURRENT_LIAB)
-    non_current_liab = num_val(row, period, NON_CURRENT_LIAB)
-    total_liab_file = num_val(row, period, TOTAL_LIAB_FILE)
+def _equation(current_assets, non_current_assets, current_liab, non_current_liab,
+              equity_in_form, equity_7_1, equity_7_2, equity_7_3) -> dict:
+    """Totals, the asset equation and the 7.1 + 7.2 + 7.3 check. A figure may
+    be None (not in the file); whatever depends on it is None too, status
+    included."""
+    def total(*values):
+        return None if None in values else sum(values)
 
-    total_assets = current_assets + non_current_assets
-    total_liabilities = current_liab + non_current_liab
-    calculated_equity = total_assets - total_liabilities
+    def minus(a, b):
+        return None if a is None or b is None else a - b
 
-    equity_in_form = num_val(row, period, EQUITY_IN_FORM)
-    file_equity = num_val(row, period, EQUITY_CALCULATED_FILE)
-    equation_difference = calculated_equity - equity_in_form
-
+    total_assets = total(current_assets, non_current_assets)
+    total_liabilities = total(current_liab, non_current_liab)
+    calculated_equity = minus(total_assets, total_liabilities)
+    equation_difference = minus(calculated_equity, equity_in_form)
     # Form items 7.1 + 7.2 + 7.3 add up to the total equity (item 7).
-    equity_7_1 = num_val(row, period, EQUITY_7_1)
-    paid_up_capital = num_val(row, period, PAID_UP_CAPITAL)
-    other_equity = num_val(row, period, OTHER_EQUITY)
-    equity_items_total = equity_7_1 + paid_up_capital + other_equity
-    equity_items_difference = equity_items_total - equity_in_form
+    equity_items_total = total(equity_7_1, equity_7_2, equity_7_3)
+    equity_items_difference = minus(equity_items_total, equity_in_form)
 
-    eq_ok = abs(equation_difference) < 0.01
-    items_ok = abs(equity_items_difference) < 0.01
-
+    eq_ok = None if equation_difference is None else abs(equation_difference) < 0.01
+    items_ok = None if equity_items_difference is None else abs(equity_items_difference) < 0.01
     return {
-        "period": period,
         "current_assets": current_assets,
         "non_current_assets": non_current_assets,
         "total_assets": total_assets,
-        "total_assets_file": total_assets_file,
         "current_liabilities": current_liab,
         "non_current_liabilities": non_current_liab,
         "total_liabilities": total_liabilities,
-        "total_liabilities_file": total_liab_file,
         "calculated_equity": calculated_equity,
-        "file_equity": file_equity,
         "equity_in_form": equity_in_form,
         "equation_difference": equation_difference,
-        "equity_in_form_prev": _prev_val(row, period, ["EQ_Q7_TOTAL_PREV"]),
-        "equity_7_1": equity_7_1, "equity_7_2": paid_up_capital, "equity_7_3": other_equity,
-        "equity_7_3_prev": _prev_val(row, period, ["EQ_Q7_7_3_VAL_PREV"]),
+        "equity_7_1": equity_7_1, "equity_7_2": equity_7_2, "equity_7_3": equity_7_3,
         "equity_items_total": equity_items_total,
         "equity_items_difference": equity_items_difference,
-        "equity_items_status": "Correct" if items_ok else "Flag / review",
-        "status": "Balanced" if (eq_ok and items_ok) else "Needs review",
+        "equity_items_status": None if items_ok is None else "Correct" if items_ok else "Flag / review",
+        "status": None if None in (eq_ok, items_ok) else "Balanced" if eq_ok and items_ok else "Needs review",
+    }
+
+
+def calc_fdi_period(row: dict, period: str) -> dict:
+    return {
+        "period": period,
+        **_equation(num_val(row, period, CURRENT_ASSETS), num_val(row, period, NON_CURRENT_ASSETS),
+                    num_val(row, period, CURRENT_LIAB), num_val(row, period, NON_CURRENT_LIAB),
+                    num_val(row, period, EQUITY_IN_FORM), num_val(row, period, EQUITY_7_1),
+                    num_val(row, period, PAID_UP_CAPITAL), num_val(row, period, OTHER_EQUITY)),
+        "total_assets_file": num_val(row, period, TOTAL_ASSETS_FILE),
+        "total_liabilities_file": num_val(row, period, TOTAL_LIAB_FILE),
+        "file_equity": num_val(row, period, EQUITY_CALCULATED_FILE),
+        "equity_in_form_prev": _prev_val(row, period, PREV_COLUMNS["equity_in_form"]),
+        "equity_7_3_prev": _prev_val(row, period, PREV_COLUMNS["equity_7_3"]),
         "establishment_name": text_val(row, period, ["ESTABLISHMENT_NAME"]),
-        "equity_section": fdi_equity_section(row, period),
+        "prev": calc_fdi_prev(row, period),
+    }
+
+
+def calc_fdi_prev(row: dict, period: str) -> dict:
+    """The previous period's figures as `period`'s form reports them, with the
+    same totals and checks as the quarter's own. `in_file` is False when the
+    record has none of the *_PREV columns for the quarter (every figure None)."""
+    prev = {name: _prev_val(row, period, codes) for name, codes in PREV_COLUMNS.items()}
+    in_file = any(v is not None for v in prev.values())
+    # A form without item 7.1 counts it as 0, as for the quarter's own figures.
+    if in_file and prev["equity_7_1"] is None and find_key(row, period, EQUITY_7_1) is None:
+        prev["equity_7_1"] = 0.0
+    return {
+        **_equation(prev["current_assets"], prev["non_current_assets"], prev["current_liabilities"],
+                    prev["non_current_liabilities"], prev["equity_in_form"], prev["equity_7_1"],
+                    prev["equity_7_2"], prev["equity_7_3"]),
+        "in_file": in_file,
     }
 
 
 def _prev_val(row: dict, period: str, prev_codes: list[str]) -> float | None:
     """A previous-period (*_PREV) value, or None when the file has no such column."""
     return num_val(row, period, prev_codes) if find_key(row, period, prev_codes) else None
-
-
-def fdi_equity_section(row: dict, period: str) -> list[dict]:
-    """Form items 7 to 7.3 for one quarter, each with `prev` (None when the
-    file has no previous-period column for it)."""
-    items = []
-    for label_key, codes, prev_codes, is_sub in EQUITY_SECTION:
-        if label_key not in _EQUITY_ALWAYS_SHOWN and find_key(row, period, codes) is None:
-            continue
-        items.append({"label_key": label_key, "value": num_val(row, period, codes),
-                      "prev": _prev_val(row, period, prev_codes), "sub": is_sub})
-    return items
 
 
 def _calc_asset_equation(row: dict, period: str, current_assets_keys, non_current_assets_keys,
@@ -216,11 +224,39 @@ def calc_fdi_period_movement(row: dict, period: str) -> dict | None:
 # from their own columns — these items are only part of each total, so
 # they are never summed into it. The 20-10 layout carries them for the two
 # latest quarters only; the upload step gives them their quarter prefix.
-# The database view carries items A-C (Q3, Q4) and A-B (Q5, Q6) instead;
-# an item shows only when the record has its column.
+# The database view carries items A-C (Q3, Q4) and A-B (Q5, Q6) instead,
+# and paid-up capital's items D and E (7.2); an item shows only when the
+# record has its column. Items the FDI form describes are labelled in its
+# own wording; the rest keep "Item X".
 # ---------------------------------------------------------------------
-def _items(*codes: tuple[str, str]) -> list[tuple[str, str, list[str]]]:
-    return [(f"Item {letter}", f"البند {letter}", [code]) for letter, code in codes]
+_TO_INVESTORS = ("Issued to foreign direct investors or non-resident fellow enterprises",
+                 "على مستثمرين أجانب مباشرين أو مؤسسات زميلة غير مقيمة")
+_TO_OTHERS = ("Issued to other non-residents and to residents", "على آخرين غير مقيمين وعلى مقيمين")
+_FROM_INVESTORS = ("Issued from foreign direct investors or non-resident fellow enterprises",
+                   "من مستثمرين أجانب مباشرين أو مؤسسات زميلة غير مقيمة")
+_FROM_OTHERS = ("Issued from other non-residents and from residents", "من آخرين غير مقيمين ومن مقيمين")
+FORM_ITEM_LABELS = {
+    "CURR_AS_Q3_A": _TO_INVESTORS, "CURR_AS_Q3_B": _TO_OTHERS,
+    "NCURR_AS_Q4_A": _TO_INVESTORS, "NCURR_AS_Q4_B": _TO_OTHERS,
+    "CURR_LIAB_Q5A": _FROM_INVESTORS, "CURR_LIAB_Q5B": _FROM_OTHERS,
+    "LNG_LIAB_Q6A": _FROM_INVESTORS, "LNG_LIAB_Q6B": _FROM_OTHERS,
+    "EQ_Q7_7_2D": ("Common shares (incl. additional paid-up capital)", "أسهم عادية (تشمل رأس المال الإضافي المدفوع)"),
+    "EQ_Q7_7_2E": ("Preferred shares", "أسهم ممتازة"),
+}
+
+
+def _items(*codes: tuple[str, ...]) -> list[tuple[str, str, list[str]]]:
+    """One (letter, column, *other names for the same column) per item; the
+    first name the record has is read, and its _PREV twin for the previous period."""
+    items = []
+    for letter, code, *other_names in codes:
+        if code in FORM_ITEM_LABELS:
+            en, ar = FORM_ITEM_LABELS[code]
+            label_en, label_ar = f"{letter} — {en}", f"{letter} — {ar}"
+        else:
+            label_en, label_ar = f"Item {letter}", f"البند {letter}"
+        items.append((label_en, label_ar, [code, *other_names]))
+    return items
 
 
 COMPONENT_GROUPS = [
@@ -247,6 +283,12 @@ COMPONENT_GROUPS = [
         "title_ar": "المطلوبات طويلة الأجل — بنود الاستمارة (Q6)",
         "components": _items(("A", "LNG_LIAB_Q6A"), ("B", "LNG_LIAB_Q6B"), ("C", "LNG_LIAB_Q6C"),
                              ("D", "LNG_LIAB_Q6D")),
+    },
+    {
+        "title_en": "Paid-up capital — form items (7.2)",
+        "title_ar": "رأس المال المدفوع — بنود الاستمارة (7.2)",
+        # Excel file name first, then the database view's (EQ_Q7_D / EQ_Q7_E).
+        "components": _items(("D", "EQ_Q7_7_2D", "EQ_Q7_D"), ("E", "EQ_Q7_7_2E", "EQ_Q7_E")),
     },
 ]
 

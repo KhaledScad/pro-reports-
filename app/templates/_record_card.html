@@ -2,7 +2,7 @@
 <div class="card">
   <h3>{{ t('record') }}</h3>
   <div class="fields-grid">
-    <div class="field"><span>{{ t('frame_id') }}</span><strong>{{ meta.frame_id }}</strong></div>
+    <div class="field"><span>{{ t('frame_id') }}</span><strong>{{ meta.frame_id }}</strong>{% if meta.old_frame_id %} <span class="muted small">({{ t('old_frame_id') }} {{ meta.old_frame_id }})</span>{% endif %}</div>
     <div class="field"><span>{{ t('establishment') }}</span><strong>{{ meta.establishment_name or '-' }}</strong></div>
     <div class="field"><span>{{ t('license_number') }}</span><strong>{{ meta.license or '-' }}</strong></div>
     {% if meta.license_frames|length > 1 %}

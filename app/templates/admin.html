@@ -2,10 +2,22 @@
 {% block title %}{{ t('admin_panel') }} - {{ t('app_title') }}{% endblock %}
 {% block content %}
 <h2>{{ t('admin_panel') }}</h2>
-{% if section not in ('users', 'database', 'controllers', 'assignments') %}
+{% if section not in ('users', 'database', 'controllers', 'assignments', 'framemap') %}
 {% if message %}<div class="notice ok">{{ message }}</div>{% endif %}
 {% if error %}<div class="notice bad">{{ error }}</div>{% endif %}
 {% endif %}
+
+<div class="card" id="maintenance" style="margin-bottom:20px;">
+  <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+    <h3 style="margin:0;">{{ t('maintenance_title') }}
+      <span class="pill {{ 'pill-controller' if maintenance_on else '' }}" style="margin-inline-start:8px;">{{ t('maintenance_is_on') if maintenance_on else t('maintenance_is_off') }}</span></h3>
+    <form method="post" action="/admin/maintenance" style="margin:0;">
+      <input type="hidden" name="on" value="{{ '0' if maintenance_on else '1' }}" />
+      <button type="submit" class="btn {{ '' if maintenance_on else 'ghost' }} small">{{ t('maintenance_turn_off') if maintenance_on else t('maintenance_turn_on') }}</button>
+    </form>
+  </div>
+  <p class="muted small" style="margin-bottom:0;">{{ t('maintenance_hint') }}</p>
+</div>
 
 <div class="grid grid-2">
   <div class="card upload-card">
@@ -23,8 +35,25 @@
     <p class="muted">{{ survey_labels[tp] }}</p>
     <form method="post" action="/admin/upload/{{ tp|lower }}/preview" enctype="multipart/form-data">
       <input type="file" name="file" accept=".xlsx,.xls" required />
+      <label for="quarter_{{ tp }}" class="small" style="margin-top:8px;">{{ t('upload_quarter') }}</label>
+      <select id="quarter_{{ tp }}" name="quarter">
+        <option value="">{{ t('upload_every_quarter') }}</option>
+        {% for q in upload_quarters[tp] %}<option value="{{ q }}">{{ q|period_label(lang) }} {{ t('upload_only') }}</option>{% endfor %}
+      </select>
       <button type="submit" class="btn" style="margin-top:10px;">{{ t('next_choose_sheet') }}</button>
     </form>
+    {% if quarter_uploads[tp] %}
+    <div class="small" style="margin-top:10px;"><strong>{{ t('quarter_uploads_title') }}</strong></div>
+    {% for u in quarter_uploads[tp] %}
+    <div class="inline-actions small" style="margin-top:4px; align-items:center;">
+      <span>{{ u.quarter|period_label(lang) }}: {{ u.file }} &middot; {{ u.count }} {{ t('records_loaded') }} &middot; {{ u.uploaded_at|uae_time }}</span>
+      <form method="post" action="/admin/upload/{{ tp|lower }}/quarter/{{ u.quarter }}/remove" style="margin:0;"
+            onsubmit='return confirm({{ t("quarter_upload_remove_confirm").replace("{kind}", tp + " " + (u.quarter|period_label(lang)))|tojson }});'>
+        <button type="submit" class="btn ghost small">{{ t('assign_remove') }}</button>
+      </form>
+    </div>
+    {% endfor %}
+    {% endif %}
     <a class="btn ghost small" style="margin-top:8px;" href="/admin/variables/{{ tp|lower }}.xlsx">{{ t('download_variable_reference') }}</a>
   </div>
   {% endfor %}
@@ -94,8 +123,46 @@
   </div>
 </div>
 
+<div class="card" id="framemap" style="margin-top:20px;">
+  <h3>{{ t('map_title') }}</h3>
+  <p class="muted">{{ t('map_intro') }}</p>
+  {% if section == 'framemap' %}
+  {% if message %}<div class="notice ok">{{ message }}</div>{% endif %}
+  {% if error %}<div class="notice bad">{{ error }}</div>{% endif %}
+  {% endif %}
+  <div class="grid grid-2">
+    {% for tp in ["QES", "FDI"] %}
+    {% set m = frame_maps[tp] %}
+    <div style="border:1px solid var(--border); border-radius:12px; padding:12px 14px; background:var(--surface-2);">
+      <h4 style="margin:0 0 6px;">{{ tp }}</h4>
+      {% if m %}
+      <p class="small" style="margin:0;"><strong class="positive">{{ t('assign_active') }}</strong>:
+        {{ m.pairs }} {{ t('map_pairs') }} &middot; {{ m.found }} {{ t('map_found') }}</p>
+      <p class="muted small" style="margin:2px 0 0;">{{ m.meta.file }}{% if m.meta.time %} &middot; {{ m.meta.time|uae_time }}{% endif %}{% if m.meta.by %} &middot; {{ m.meta.by }}{% endif %}</p>
+      {% if m.not_in_data %}<p class="muted small" style="margin:6px 0 0;">{{ t('map_not_in_data') }} ({{ m.not_in_data|length }}): {{ m.not_in_data[:10]|join(', ') }}{% if m.not_in_data|length > 10 %} &hellip;{% endif %}</p>{% endif %}
+      {% if m.meta.conflicts %}<p class="small negative" style="margin:6px 0 0;">{{ t('map_conflicts') }} ({{ m.meta.conflicts|length }}): {{ m.meta.conflicts[:10]|join(', ') }}{% if m.meta.conflicts|length > 10 %} &hellip;{% endif %}</p>{% endif %}
+      {% if m.both %}<p class="muted small" style="margin:6px 0 0;">{{ t('map_both') }} ({{ m.both|length }}): {{ m.both[:10]|join(', ') }}{% if m.both|length > 10 %} &hellip;{% endif %}</p>{% endif %}
+      <form method="post" action="/admin/frame-map/{{ tp|lower }}/clear" style="margin:8px 0 0;"
+            onsubmit='return confirm({{ t("map_remove_confirm").replace("{kind}", tp)|tojson }});'>
+        <button type="submit" class="btn ghost small">{{ t('assign_remove') }}</button>
+      </form>
+      {% else %}
+      <p class="muted small" style="margin:0;">{{ t('map_none') }}</p>
+      {% endif %}
+      <form method="post" action="/admin/upload/map_{{ tp|lower }}/preview" enctype="multipart/form-data" style="margin-top:10px;">
+        <input type="file" name="file" accept=".xlsx,.xls" required />
+        <button type="submit" class="btn small" style="margin-top:8px;">{{ t('map_upload') }}</button>
+      </form>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
 <div class="card" id="database" style="margin-top:20px;">
-  <h3>{{ t('db_title') }}</h3>
+  <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+    <h3 style="margin:0;">{{ t('db_title') }}</h3>
+    <a class="btn ghost small" href="/admin/import-history">{{ t('import_history_open') }}</a>
+  </div>
   <p class="muted">{{ t('db_intro') }}</p>
   {% if section == 'database' %}
   {% if message %}<div class="notice ok">{{ message }}</div>{% endif %}

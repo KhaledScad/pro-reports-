@@ -5,8 +5,9 @@ An ADMIN, and every account with SUPERVISOR authorization, opens every
 Frame ID (sees_all_records); the admin pages stay ADMIN-only. Everyone else
 opens only the Frame IDs
 whose assignment columns (auditor, enumerator or supervisor username / name)
-name them in the current quarter, and nothing when none do
-(visible_records); a CONTROLLER, the Frame IDs of the employees the admin
+name them in the current quarter — or, when the uploaded file leaves that
+quarter out, in the file's newest (assignment_period) — and nothing when
+none do (visible_records); a CONTROLLER, the Frame IDs of the employees the admin
 placed under them (team_tokens). role_mode (from the Job text, ported from
 the original tool's JS) no longer limits which of those columns count.
 A quarter that leaves someone's username blank but fills in their full name
@@ -200,7 +201,7 @@ _names_cache: dict[str, tuple[list, dict[str, set[str]]]] = {}
 
 def names_by_username(survey_type: str, records: list[dict]) -> dict[str, set[str]]:
     """Matchable username -> the full names the data gives that person (e.g.
-    mssalrashdi -> MEERA SALEM SUHAIL TAHI ALRASHDI), learned from records
+    a username -> the auditor's full name in capitals), learned from records
     where the name and the username sit side by side in the same quarter. A
     name counts only when it was seen with that username at least twice and
     never with another one — in FDI the name and username columns often
@@ -254,7 +255,7 @@ def visible_records(user: dict | None, survey_type: str, period: str | None = No
     """Records `user` can open. An admin or SUPERVISOR opens everything (with
     `period`: the records someone is assigned to in that quarter). Everyone else opens only
     the Frame IDs assigned to them — a CONTROLLER: to their team — in the
-    current quarter (or in `period`), so a Frame ID handed to someone else
+    current quarter (assignment_period, or `period`), so a Frame ID handed to someone else
     since an earlier quarter is no longer theirs, and with no assignment
     they open nothing. Every record of such a Frame ID comes along, so its
     history still shows."""
@@ -279,11 +280,38 @@ def visible_records(user: dict | None, survey_type: str, period: str | None = No
         # The admin's auditor list decides for the whole project: whoever the
         # data names in this or an earlier quarter no longer matters.
         return [r for r in records if r["frame_id"].strip() in listed]
-    when = period or db.current_period(survey_type)
+    when = period or assignment_period(survey_type)
     columns = ROLE_ASSIGN_COLS + GENERIC_ASSIGN_COLS
     frames = {r["frame_id"] for r in records if _has_match(r["data"], columns, tokens, when)}
     frames |= {r["frame_id"] for r in records if listed and r["frame_id"].strip() in listed}  # a CONTROLLER's team, from the list
     return [r for r in records if r["frame_id"] in frames]
+
+
+_assignment_period_cache: dict[str, tuple[list, str | None]] = {}
+
+
+def assignment_period(survey_type: str) -> str | None:
+    """The quarter whose assignment columns say who has a Frame ID: the
+    current one, unless the uploaded file names nobody in it — a file that
+    leaves out the quarter the database import holds (QES 27-10: Q4 2025 to
+    Q2 2026, with Q3 2026 from the database view, which names auditors but
+    not their usernames). Then the file's newest quarter that names someone
+    decides. Cached until the data changes."""
+    records = db.all_records(survey_type)
+    cached = _assignment_period_cache.get(survey_type)
+    if cached and cached[0] is records:
+        return cached[1]
+    current = db.current_period(survey_type)
+    named: set[str | None] = set()
+    for r in records:
+        if not db.from_database(r):
+            row = r["data"]
+            named |= {key_period(k) for k in _matching_keys(tuple(row_keys(row)), tuple(ROLE_ASSIGN_COLS)) if clean(row[k])}
+    period = current
+    if named and current not in named and None not in named:  # a plain column names people in every quarter
+        period = max(named, key=lambda p: (p[3:], p[:2]))  # Q#_YYYY: year, then quarter
+    _assignment_period_cache[survey_type] = (records, period)
+    return period
 
 
 _current_cache: dict[str, tuple[list, list | None, set[str]]] = {}
@@ -292,7 +320,7 @@ _current_cache: dict[str, tuple[list, list | None, set[str]]] = {}
 def current_frames(survey_type: str) -> set[str]:
     """The current project's Frame IDs — what the Home page lists: the admin's
     auditor list when the survey has one; otherwise the Frame IDs the
-    uploaded file assigns in the current quarter, leaving out the database
+    uploaded file assigns in the current quarter (assignment_period), leaving out the database
     import, which can file another quarter's (older) Frame IDs under the
     current one. A survey with only database data uses all of it. Cached
     until the data or the list changes."""
@@ -304,12 +332,21 @@ def current_frames(survey_type: str) -> set[str]:
     if listed is not None:
         frames = {r["frame_id"].strip() for r in listed}
     else:
-        period = db.current_period(survey_type)
+        period = assignment_period(survey_type)
         uploaded = [r for r in records if not str(r.get("source_file") or "").startswith("Database")]
         frames = {r["frame_id"].strip() for r in (uploaded or records)
                   if any(clean(r["data"][k]) for k in _matching_keys(tuple(row_keys(r["data"])), tuple(ROLE_ASSIGN_COLS), period))}
     _current_cache[survey_type] = (records, listed, frames)
     return frames
+
+
+def all_current_frames(survey_type: str) -> set[str]:
+    """What an admin's or supervisor's Home page lists: every Frame ID the
+    database import holds for the current quarter (e.g. all 630 rows of a QES
+    import), or, without a database import, the current distribution
+    (current_frames)."""
+    database = {r["frame_id"].strip() for r in db.all_records(survey_type) if db.from_database(r)}
+    return database or current_frames(survey_type)
 
 
 def listed_frames(survey_type: str, tokens: set[str]) -> set[str] | None:

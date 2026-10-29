@@ -155,6 +155,8 @@ button, .btn {
 .notice.ok { background: var(--ok-bg); color: var(--ok-text); border-color: var(--ok-border); }
 .notice.bad { background: var(--bad-bg); color: var(--bad-text); border-color: var(--bad-border); }
 .notice.small { font-size: 12px; padding: 8px 10px; }
+.notice.maintenance { background: var(--warn-bg); color: var(--warn-text); border: 2px solid var(--warning); }
+.notice.maintenance > div + div { margin-top: 6px; }
 
 .pill { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; background: var(--surface-3); color: var(--ink); }
 .pill-admin { background: var(--pill-admin-bg); color: var(--bad-text); }
@@ -191,6 +193,25 @@ body.rtl input.combo { padding-right: 12px; padding-left: 34px; background-posit
 .field .sub { display: block; font-size: 11px; color: var(--muted); font-weight: 400; }
 .positive { color: var(--success); }
 .negative { color: var(--danger); }
+
+/* QES results panel: main figures in the first column, supporting ones in the second. */
+.result-panel { border: 1px solid var(--border); border-radius: 12px; margin-top: 12px; }
+.result-panel > summary { cursor: pointer; font-weight: 700; padding: 10px 14px; }
+.result-panel > summary .muted { font-weight: 400; }
+.result-panel[open] > summary { border-bottom: 1px solid var(--border); }
+.result-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px; }
+@media (max-width: 700px) { .result-cols { grid-template-columns: 1fr; } }
+.result-col { display: flex; flex-direction: column; gap: 8px; }
+.result-col .field { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 12px; }
+.result-col .field > span:first-child { margin-bottom: 0; font-size: 13px; }
+.result-col .field .sub { flex-basis: 100%; }
+.result-col.primary .field { border-inline-start: 4px solid var(--brand); }
+.result-col.primary .field strong { font-size: 16px; }
+.result-col.secondary .field { background: transparent; }
+.result-col.secondary .field strong { font-size: 14px; }
+.result-col .field.stacked { display: block; }
+.result-col .field.stacked > span:first-child { margin-bottom: 3px; }
+.result-col .field.stacked strong { display: block; font-weight: 500; }
 
 .sub-nav { display: flex; gap: 8px; margin: 4px 0 14px; }
 .sub-nav a { text-decoration: none; font-weight: 700; font-size: 13px; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border); color: var(--ink); }
@@ -279,7 +300,8 @@ th { background: var(--surface-2); position: sticky; top: 0; }
 .mock-body { padding: 14px; font-size: 13px; }
 .mock-body .fields-grid { grid-template-columns: repeat(2, 1fr); }
 .mock-body .field { padding: 8px 10px; }
-.mock-body .field strong { font-size: 13px; }
+.mock-body .field strong,
+.mock-body .result-col .field strong { font-size: 13px; }
 .mock-body .formula-box { font-size: 12px; padding: 10px 12px; }
 .mock-body table { font-size: 12px; }
 .mock-caption { font-size: 11.5px; color: var(--muted); font-style: italic; margin-top: 6px; }

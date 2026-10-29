@@ -10,12 +10,17 @@ of the economic surveys" — services / construction / real estate / transport
                              IC = IC (file) or Ops + BankCharges + RawMaterial
                              Profit = GO - Expenses
   Trade:                     GO = Gross margin = Revenue + InvEnd - InvBegin - RawMaterial
-                             IC = IC (file) or Ops + Expenses
+                             (inventory of goods for resale: table 5's trade columns)
+                             IC = IC (file) or Ops + BankCharges
                              Profit = Gross margin - (Expenses - RawMaterial)
   Construction / Transport /
   Other (services, real      GO = Revenue
-  estate, ...):               IC = IC (file) or Ops + Expenses
+  estate, ...):               IC = IC (file) or Ops + BankCharges
                              Profit = Revenue - Expenses
+
+Checked against the file's own TOTAL_PRODUCTION and IC columns: wherever
+both are filled in, IC = Ops + BankCharges (+ RawMaterial for Industry). An
+empty Operations_Cost with an IC given is worked out from the IC that way.
 
 Trade computes a gross margin first: inventory movement minus net purchases
 for resale (the "RawMaterial" column). Because the reported Total Expenses
@@ -28,12 +33,13 @@ other activity (no cost-of-goods concept in the survey) uses the simple
 Revenue - Expenses rule. A non-zero IC column in the file is used as-is (in
 the 20-10 data it always equals Ops + BankCharges + RawMaterial for Industry).
 
-  Added Value      = GO - IC
+  Value Added      = GO - IC
   Average Salary   = Employee_Salary / Employees / 3   (quarterly salary -> monthly)
 
 GO (key `gross_output`) is shown to users as "Total production". A quarter
 whose compensation (Employee_Salary) is more than its Total Expenses is
-flagged, since compensation is part of expenses.
+flagged, since compensation is part of expenses. So is a quarter whose
+Total production is 0, or whose Average compensation is under 1,000 a month.
 """
 from __future__ import annotations
 
@@ -41,29 +47,40 @@ import re
 from .calc_common import text_val, num_val, get_periods, period_label, fmt, find_key
 
 # The Excel file's names first, then the database view's (AES17.VW_QESIB_*:
-# LIC_NO, MAIN_REVENUE, T_4_TOTA = table 4 total, EMPLYEE_COMPENSATION as spelt there, …).
+# LIC_NO, T_3_TOTAL / T_4_TOTA = table 3 / 4 total, T_4_COST_OF_SALES, EMPLYEE_COMPENSATION
+# as spelt there, T_5_TOTAL_BEGINNING / _END = table 5 inventory, COMMENT_T_3/4/5 = tables
+# 3/4/5's comments, …). Each was matched to the Excel file's values for the same
+# establishments; MAIN_REVENUE (main revenue only) and T_4_COST_OF_OPERATIONAL are not
+# Total_Revenue and Operations_Cost.
 LICENSE_NUMBER = ["Licence_Number", "License_Number", "LIC_NO"]
 
-REVENUE = ["Total_Revenue", "MAIN_REVENUE"]
+REVENUE = ["Total_Revenue", "T_3_TOTAL"]
 EXPENSES = ["Total_Expenses", "T_4_TOTA", "T_4_TOTAL"]
-OPS_COST = ["Operations_Cost", "T_4_COST_OF_OPERATIONAL"]
+OPS_COST = ["Operations_Cost", "T_4_COST_OF_SALES"]
 EMP_SALARY = ["Employee_Salary", "EMPLYEE_COMPENSATION", "EMPLOYEE_COMPENSATION"]
 RAW_MATERIAL = ["RAW_Material", "T_4_RAW_MATERIAL"]
 BANK_CHARGES = ["Banking_Charges", "Bank_Charges", "T4_3_5_BANK_CHARGE", "T_4_BANKING_CHARGES"]
 INV_BEGIN = ["Total_Finished_Goods_Begining_Of_period", "Finished_Goods_Begining_Of_period",
-             "Finished_Goods_Beginning_Of_period", "Inventory_Start"]
-INV_END = ["Total_Finished_Goods_End_of_period", "Finished_Goods_End_of_period", "Inventory_End"]
+             "Finished_Goods_Beginning_Of_period", "Inventory_Start", "T_5_TOTAL_BEGINNING"]
+INV_END = ["Total_Finished_Goods_End_of_period", "Finished_Goods_End_of_period", "Inventory_End", "T_5_TOTAL_END"]
+# Trade's inventory is its goods for resale (table 5's trade columns; "CLSOING" as spelt
+# in the file), not finished goods: with these, Revenue + closing - opening - net
+# purchases equals the file's own TOTAL_PRODUCTION for every Trade row.
+INV_BEGIN_TRADE = ["T_5_OPENING_INVENTORY_TRADE"]
+INV_END_TRADE = ["T_5_CLSOING_INVENTORY_TRADE", "T_5_CLOSING_INVENTORY_TRADE"]
 IC_FILE = ["IC", "INTERMEDIATE_CONSUMPTION"]
 EMPLOYEES = ["TOTAL_EMPLOYEES"]
-COMMENT_REV = ["Comment_Revenue"]
-COMMENT_EXP = ["Comment_Expense"]
-COMMENT_INV = ["Comment_Inventory"]
+COMMENT_REV = ["Comment_Revenue", "COMMENT_T_3"]
+COMMENT_EXP = ["Comment_Expense", "COMMENT_T_4"]
+COMMENT_INV = ["Comment_Inventory", "COMMENT_T_5"]
+
+AVG_COMPENSATION_MIN = 1000  # monthly, per employee: anything lower is flagged
 
 # A quarter's reported figures (not its names, codes or comments) — how the
 # search tells which Frame ID reported a quarter when one licence number has
 # several Frame IDs.
 FIGURES = [REVENUE, EXPENSES, OPS_COST, EMP_SALARY, RAW_MATERIAL, BANK_CHARGES,
-           INV_BEGIN, INV_END, IC_FILE, EMPLOYEES]
+           INV_BEGIN, INV_END, INV_BEGIN_TRADE, INV_END_TRADE, IC_FILE, EMPLOYEES]
 
 ACTIVITY_EN = ["ACTIVITY_TYPE_EN"]
 ACTIVITY_AR = ["ACTIVITY_TYPE_AR"]
@@ -103,6 +120,11 @@ def activity_label(row: dict, period: str, lang: str = "en") -> str:
     return (ar or en) if lang == "ar" else (en or ar)
 
 
+def _reported(row: dict, period: str, names: list[str]) -> bool:
+    """Whether the file gives a value for `names` in `period` (0 counts), not an empty cell."""
+    return text_val(row, period, names) != ""
+
+
 def calc_qes_period(row: dict, period: str, lang: str = "en") -> dict:
     rev = num_val(row, period, REVENUE)
     exp = num_val(row, period, EXPENSES)
@@ -116,12 +138,23 @@ def calc_qes_period(row: dict, period: str, lang: str = "en") -> dict:
     employees = num_val(row, period, EMPLOYEES)
 
     cls = classify_business(row, period)
+    if cls == "Trade" and (_reported(row, period, INV_BEGIN_TRADE) or _reported(row, period, INV_END_TRADE)):
+        inv_begin, inv_end = num_val(row, period, INV_BEGIN_TRADE), num_val(row, period, INV_END_TRADE)
+    # The file leaves Operations_Cost empty for many establishments (every Trade
+    # and nearly every Construction one) but gives their IC, which is Operations
+    # cost + Banking charges (+ Raw material for Industry) wherever both are filled
+    # in. Operations cost is then worked out from the IC, so the formula adds up.
+    ops_from_ic = False
+    if ic_file and not _reported(row, period, OPS_COST):
+        derived = ic_file - bank - (raw if cls == "Industry" else 0)
+        if derived >= 0:
+            ops, ops_from_ic = derived, True
     trade_margin = 0.0
     has_cost_of_goods = cls in ("Trade", "Industry")
     if cls == "Trade":
         trade_margin = rev + inv_end - inv_begin - raw
         gross_output = trade_margin
-        ic = ic_file or (ops + exp)
+        ic = ic_file or (ops + bank)
         profit = trade_margin - (exp - raw)
     elif cls == "Industry":
         gross_output = rev + inv_end - inv_begin
@@ -129,7 +162,7 @@ def calc_qes_period(row: dict, period: str, lang: str = "en") -> dict:
         profit = gross_output - exp
     else:  # Construction, Transport, and everything else (services, real estate, ...)
         gross_output = rev
-        ic = ic_file or (ops + exp)
+        ic = ic_file or (ops + bank)
         profit = rev - exp
 
     added_value = gross_output - ic
@@ -143,6 +176,7 @@ def calc_qes_period(row: dict, period: str, lang: str = "en") -> dict:
         "total_revenue": rev,
         "total_expenses": exp,
         "operations_cost": ops,
+        "operations_cost_from_ic": ops_from_ic,
         "employee_salary": sal,
         "raw_material": raw,
         "bank_charges": bank,
@@ -163,9 +197,9 @@ def calc_qes_period(row: dict, period: str, lang: str = "en") -> dict:
         "comment_expense": text_val(row, period, COMMENT_EXP),
         "comment_inventory": text_val(row, period, COMMENT_INV),
         "validation_status": (
-            "Positive added value" if added_value > 0 else
-            "Negative added value" if added_value < 0 else
-            "Zero added value"
+            "Positive value added" if added_value > 0 else
+            "Negative value added" if added_value < 0 else
+            "Zero value added"
         ),
         # Compensation is part of total expenses, so it can never be larger.
         "compensation_exceeds_expenditure": sal > exp,
@@ -173,6 +207,13 @@ def calc_qes_period(row: dict, period: str, lang: str = "en") -> dict:
         # (only when there is compensation: a negative total production
         # alone is not this flag).
         "compensation_exceeds_production": sal > 0 and sal > gross_output,
+        # A quarter that produced nothing needs review.
+        "total_production_zero": abs(gross_output) < 0.01,
+        # So does one whose total production is below zero.
+        "total_production_negative": gross_output <= -0.01,
+        # A monthly average this low per employee is implausible (also caught:
+        # an average of 0 because no compensation or no employees was reported).
+        "avg_compensation_low": average_salary < AVG_COMPENSATION_MIN,
     }
 
 
@@ -199,7 +240,7 @@ REVENUE_DETAILS = [
 EXPENSE_DETAILS = [
     ("Wages, salaries and Bonuses in cash", "الأجور والرواتب والمكافآت النقدية", ["T4_1_1_1_WAGES_TOT"]),
     ("Benefits granted to employees/workers", "المزايا الممنوحة للموظفين/العمال", ["T4_1_1_2_BENEFITS_TOT"]),
-    ("Raw Materials", "المواد الخام", ["T4_1_2_RAW_TOTAL"]),
+    ("Raw Materials", "المواد الأولية", ["T4_1_2_RAW_TOTAL"]),
     ("Water", "المياه", ["T4_1_3_WATER_TOT", "T4_2_2_WATER_TOT"]),
     ("Electricity", "الكهرباء", ["T4_1_4_ELECT_TOT", "T4_2_3_ELECT_TOT"]),
     ("Fuel, Gas and Oils", "الوقود والغاز والزيوت", ["T4_1_5_FUEL_TOT", "T4_2_4_FUEL_TOT"]),

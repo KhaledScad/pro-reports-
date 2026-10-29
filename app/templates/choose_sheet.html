@@ -3,9 +3,10 @@
 {% block content %}
 <h2>{{ t('select_sheet') }}</h2>
 <div class="card">
-  <p class="muted">{{ filename }}</p>
+  <p class="muted">{{ filename }}{% if quarter %} &middot; {{ t('upload_quarter') }}: <strong>{{ quarter|period_label(lang) }} {{ t('upload_only') }}</strong>{% endif %}</p>
   <form method="post" action="/admin/upload/{{ kind|lower }}/confirm">
     <input type="hidden" name="token" value="{{ token }}" />
+    <input type="hidden" name="quarter" value="{{ quarter or '' }}" />
     <label for="sheet">{{ t('select_sheet') }}</label>
     <select id="sheet" name="sheet">
       <option value="__ALL__">{{ t('all_sheets') }}</option>

@@ -57,6 +57,15 @@
     {% endif %}
   </header>
   <main>
+    {% if maintenance_on %}
+    <div class="notice maintenance" role="alert">
+      {% for l in ('en', 'ar') %}
+      <div dir="{{ 'rtl' if l == 'ar' else 'ltr' }}" lang="{{ l }}"><strong>{{ tr('maintenance_qes_heading', l) }}</strong> &mdash; {{ tr('maintenance_qes_text', l) }}
+        <strong>{{ tr('maintenance_heading', l) }}</strong> &mdash; {{ tr('maintenance_text', l) }}</div>
+      {% endfor %}
+      {% if is_admin %}<div class="small">{{ t('maintenance_admin_note') }} <a href="/admin#maintenance">{{ t('nav_admin') }}</a></div>{% endif %}
+    </div>
+    {% endif %}
     {% block content %}{% endblock %}
   </main>
   <footer>{{ t('app_title') }} &mdash; local Python/FastAPI port</footer>
@@ -65,7 +74,7 @@
   // closed the way this person last left it, kept in their own browser.
   document.querySelectorAll("details[data-remember]").forEach(function (box) {
     var key = "open:" + box.getAttribute("data-remember");
-    try { if (localStorage.getItem(key) === "1") box.open = true; } catch (e) {}
+    try { var saved = localStorage.getItem(key); if (saved !== null) box.open = saved === "1"; } catch (e) {}
     box.addEventListener("toggle", function () {
       try { localStorage.setItem(key, box.open ? "1" : "0"); } catch (e) {}
     });

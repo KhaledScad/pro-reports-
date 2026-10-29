@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import secrets
 import sqlite3
 import tempfile
@@ -51,7 +52,12 @@ SURVEY_TYPES = ["QES", "FDI"]
 # /survey or /compare pages of their own, no dashboard "access" cards.
 ANNUAL_ISIC_SOURCES = ["AES", "FIS"]
 
-ALL_DB_NAMES = ["main"] + SURVEY_TYPES + ANNUAL_ISIC_SOURCES
+# history.db: what each database import changed (Admin -> Database import
+# history) — apart from main.db, which changes every minute and is copied
+# whole to the share each time, so the history's size never slows that.
+HISTORY_DB = "history"
+
+ALL_DB_NAMES = ["main"] + SURVEY_TYPES + ANNUAL_ISIC_SOURCES + [HISTORY_DB]
 
 # Surveys renamed after their data was first stored: new name -> the old
 # name their database files still have. FDI was called FISQ until October 2026.
@@ -223,6 +229,17 @@ def init_db() -> None:
             )
         """)
         conn.execute("CREATE INDEX IF NOT EXISTS idx_assignments_survey ON assignments(survey)")
+        # The admin's old -> new Frame ID list per survey (Admin -> Frame ID map):
+        # records filed under an old Frame ID show under the new one (_apply_frame_map).
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS frame_map (
+                survey TEXT NOT NULL,
+                old_id TEXT NOT NULL,
+                new_id TEXT NOT NULL,
+                name TEXT
+            )
+        """)
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_frame_map_survey ON frame_map(survey)")
         # Each CONTROLLER's employees (see auth.team_tokens). Kept apart from
         # users so an Account-sheet upload, which replaces users, keeps them.
         conn.execute("""
@@ -274,6 +291,22 @@ def init_db() -> None:
                 )
             """)
             conn.execute("CREATE INDEX IF NOT EXISTS idx_frame_id ON records(frame_id)")
+
+    # One row per Frame ID per database import that changed it (db_import.history_entries).
+    with get_conn(HISTORY_DB) as conn:
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS import_history (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                time TEXT NOT NULL,
+                survey TEXT NOT NULL,
+                frame_id TEXT NOT NULL,
+                change_type TEXT NOT NULL,
+                quarter TEXT,
+                fields TEXT,
+                username TEXT
+            )
+        """)
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_history_frame_id ON import_history(frame_id)")
 
     sync_now()  # make sure a freshly created/bootstrapped DB is durable right away
     _start_background_sync()
@@ -494,6 +527,93 @@ def clear_assignments(survey_type: str) -> None:
     sync_now()
 
 
+# --------------------------------------------------------- Frame ID map ---
+# The admin's old -> new Frame ID list, one per survey. A file or database
+# view that still files establishments under their old Frame IDs (as QES 28-10
+# does) then shows them under the new ones everywhere — Home,
+# search, the auditor list, licence grouping — and the old ones stay
+# searchable (_apply_frame_map).
+
+_frame_map_cache: dict[str, list[dict]] = {}
+
+
+def frame_map_rows(survey_type: str) -> list[dict]:
+    """`survey_type`'s Frame ID map as {old_id, new_id, name} rows (empty
+    without one). Cached until the next upload or removal."""
+    if survey_type not in _frame_map_cache:
+        with get_conn("main") as conn:
+            rows = conn.execute("SELECT old_id, new_id, name FROM frame_map WHERE survey = ?", (survey_type,)).fetchall()
+        _frame_map_cache[survey_type] = [dict(r) for r in rows]
+    return _frame_map_cache[survey_type]
+
+
+def frame_map(survey_type: str) -> dict[str, str]:
+    """Old Frame ID (lower-case) -> new Frame ID, from `survey_type`'s map."""
+    return {r["old_id"].strip().lower(): r["new_id"].strip() for r in frame_map_rows(survey_type)}
+
+
+def new_frame_id(survey_type: str, frame_id: str) -> str:
+    """The new Frame ID for an old one typed in a search — from the admin's
+    map, else from the data's own rows (row_new_frame_id) — else `frame_id`."""
+    key = frame_id.strip().lower()
+    return frame_map(survey_type).get(key) or _row_frame_ids.get(survey_type, {}).get(key) or frame_id
+
+
+# Old -> new Frame IDs the data's own rows give (row_new_frame_id), per survey,
+# from the last time its records were read (_apply_frame_map).
+_row_frame_ids: dict[str, dict[str, str]] = {}
+
+
+def row_new_frame_id(frame_id: str, data: dict) -> str:
+    """The new Frame ID a record's own row gives beside its Frame ID, if any:
+    a second Frame ID column naming another one. QES 28-10 holds the old
+    Frame ID in FRAME_ID and the new one in Q2_2026_FRAME_ID; FDI's
+    Right_FRAMEID only repeats FRAMEID, so it gives none."""
+    from .calc_common import clean, normalize_header
+
+    for k, v in data.items():
+        nk = normalize_header(k)
+        if nk.endswith("frameid") and nk != "frameid" and (v := clean(v)) and v != frame_id.strip():
+            return v[:-2] if v.endswith(".0") and v[:-2].isdigit() else v
+    return ""
+
+
+def replace_frame_map(survey_type: str, pairs: list[dict], source: dict) -> int:
+    """Replace `survey_type`'s Frame ID map with `pairs` ({old, new, name});
+    `source` (file, sheet, by, conflicts) is kept for the Admin page. Returns
+    the number of pairs saved."""
+    with get_conn("main") as conn:
+        conn.execute("DELETE FROM frame_map WHERE survey = ?", (survey_type,))
+        conn.executemany("INSERT INTO frame_map (survey, old_id, new_id, name) VALUES (?, ?, ?, ?)",
+                         [(survey_type, p["old"], p["new"], p.get("name") or "") for p in pairs])
+        conn.execute("INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)", (
+            f"frame_map_{survey_type}",
+            json.dumps({**source, "time": datetime.utcnow().isoformat(timespec="seconds") + "Z"})))
+    _frame_map_cache.pop(survey_type, None)
+    _records_cache.pop(survey_type, None)  # the records show under the new Frame IDs from now on
+    sync_now()
+    return len(pairs)
+
+
+def clear_frame_map(survey_type: str) -> None:
+    """Remove `survey_type`'s Frame ID map: records show under the Frame IDs they are filed under."""
+    with get_conn("main") as conn:
+        conn.execute("DELETE FROM frame_map WHERE survey = ?", (survey_type,))
+        conn.execute("DELETE FROM settings WHERE key = ?", (f"frame_map_{survey_type}",))
+    _frame_map_cache.pop(survey_type, None)
+    _records_cache.pop(survey_type, None)
+    sync_now()
+
+
+def stored_frame_ids(survey_type: str, database: bool | None = None) -> set[str]:
+    """The Frame IDs `survey_type`'s records are filed under, before the
+    Frame ID map — of one part with `database` (see _part)."""
+    where, params = _part(database)
+    with get_conn(survey_type) as conn:
+        rows = conn.execute(f"SELECT DISTINCT frame_id FROM records WHERE {where}", params).fetchall()
+    return {r["frame_id"].strip() for r in rows}
+
+
 # ----------------------------------------------------------------- logs ---
 
 # Log times are stored in UTC (the 7-day cutoff below compares them as text)
@@ -510,6 +630,18 @@ def uae_time(utc_iso: str) -> str:
     if t.tzinfo is None:
         t = t.replace(tzinfo=timezone.utc)
     return t.astimezone(UAE_TZ).strftime("%Y-%m-%d %H:%M:%S")
+
+
+def uae_clock(utc_iso: str) -> str:
+    """A stored time in UAE time, clock first ('12:56:45 27 Oct 2026') — the
+    Database import history's format."""
+    try:
+        t = datetime.fromisoformat(str(utc_iso).replace("Z", "+00:00"))
+    except ValueError:
+        return utc_iso or ""
+    if t.tzinfo is None:
+        t = t.replace(tzinfo=timezone.utc)
+    return t.astimezone(UAE_TZ).strftime("%H:%M:%S %d %b %Y")
 
 
 def add_log(username: str, role: str, action: str, details: str = "", ip_address: str = "") -> None:
@@ -536,6 +668,42 @@ def all_logs() -> list[dict]:
     with get_conn("main") as conn:
         rows = conn.execute("SELECT * FROM logs ORDER BY id ASC").fetchall()
         return [dict(r) for r in rows]
+
+
+# ------------------------------------------------------- import history ---
+
+def add_import_history(survey: str, entries: list[dict], username: str) -> None:
+    """Record what one database import of `survey` changed: one row per Frame
+    ID in `entries` (db_import.history_entries), all at the same time."""
+    if not entries:
+        return
+    now = datetime.utcnow().isoformat(timespec="seconds") + "Z"
+    with get_conn(HISTORY_DB) as conn:
+        conn.executemany(
+            "INSERT INTO import_history (time, survey, frame_id, change_type, quarter, fields, username) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?)",
+            [(now, survey, e["frame_id"], e["change"], e.get("quarter") or "",
+              json.dumps(e["fields"], default=str), username) for e in entries],
+        )
+
+
+def import_history(survey: str = "", frame_id: str = "", limit: int | None = None) -> tuple[list[dict], int]:
+    """(entries, how many match) of the database import history, newest
+    first — of one survey, and of Frame IDs containing `frame_id`, if given;
+    at most `limit` entries. Each entry's fields are [[column, old, new], ...]."""
+    where, params = [], []
+    if survey:
+        where.append("survey = ?")
+        params.append(survey)
+    if frame_id.strip():
+        where.append("frame_id LIKE ?")
+        params.append(f"%{frame_id.strip()}%")
+    clause = f" WHERE {' AND '.join(where)}" if where else ""
+    with get_conn(HISTORY_DB) as conn:
+        total = conn.execute(f"SELECT COUNT(*) AS c FROM import_history{clause}", params).fetchone()["c"]
+        rows = conn.execute(f"SELECT * FROM import_history{clause} ORDER BY id DESC"
+                            + (" LIMIT ?" if limit else ""), params + ([limit] if limit else [])).fetchall()
+    return [{**dict(r), "fields": json.loads(r["fields"] or "[]")} for r in rows], total
 
 
 # ------------------------------------------------------------- settings ---
@@ -567,8 +735,60 @@ def _part(database: bool | None) -> tuple[str, tuple]:
             (len(DATABASE_SOURCE), DATABASE_SOURCE))
 
 
-def _from_database(record: dict) -> bool:
+def from_database(record: dict) -> bool:
     return (record.get("source_file") or "").startswith(DATABASE_SOURCE)
+
+
+# An Excel upload of one quarter on its own (Admin → upload, a quarter picked):
+# its records' source_file names the quarter, e.g. "Quarter Q2_2026: qes q2.xlsx".
+# It replaces only that quarter's earlier upload, and for that quarter it comes
+# before the whole-file upload (_quarter_uploads_first).
+QUARTER_SOURCE = "Quarter "
+_QUARTER_SOURCE_RE = re.compile(rf"^{QUARTER_SOURCE}(Q[1-4]_\d{{4}}): ")
+
+
+def quarter_of_upload(record: dict) -> str | None:
+    """The quarter a record's one-quarter upload holds, None for any other record."""
+    m = _QUARTER_SOURCE_RE.match(record.get("source_file") or "")
+    return m.group(1) if m else None
+
+
+def replace_quarter_records(survey_type: str, quarter: str, rows: list[dict], filename: str) -> int:
+    """Store a one-quarter upload of `quarter` in place of that quarter's
+    previous one; the whole-file upload, the other quarters' uploads and the
+    database import stay."""
+    uploaded_at = datetime.utcnow().isoformat(timespec="seconds") + "Z"
+    prefix = f"{QUARTER_SOURCE}{quarter}: "
+    with get_conn(survey_type) as conn:
+        conn.execute("DELETE FROM records WHERE substr(COALESCE(source_file, ''), 1, ?) = ?", (len(prefix), prefix))
+        conn.executemany(
+            "INSERT INTO records (frame_id, source_file, uploaded_at, data) VALUES (?, ?, ?, ?)",
+            [(r["frame_id"], prefix + filename, uploaded_at, json.dumps(r["data"], ensure_ascii=False)) for r in rows],
+        )
+    sync_now()
+    return len(rows)
+
+
+def remove_quarter_records(survey_type: str, quarter: str) -> int:
+    """Remove `quarter`'s one-quarter upload; returns how many records went."""
+    prefix = f"{QUARTER_SOURCE}{quarter}: "
+    with get_conn(survey_type) as conn:
+        removed = conn.execute("DELETE FROM records WHERE substr(COALESCE(source_file, ''), 1, ?) = ?",
+                               (len(prefix), prefix)).rowcount
+    sync_now()
+    return removed
+
+
+def quarter_uploads(survey_type: str) -> list[dict]:
+    """`survey_type`'s one-quarter uploads, newest quarter first: {quarter,
+    file, uploaded_at, count}."""
+    with get_conn(survey_type) as conn:
+        rows = conn.execute("SELECT source_file, MAX(uploaded_at) AS uploaded_at, COUNT(*) AS n FROM records "
+                            "WHERE substr(COALESCE(source_file, ''), 1, ?) = ? GROUP BY source_file",
+                            (len(QUARTER_SOURCE), QUARTER_SOURCE)).fetchall()
+    out = [{"quarter": q, "file": r["source_file"][len(QUARTER_SOURCE) + len(q) + 2:], "uploaded_at": r["uploaded_at"],
+            "count": r["n"]} for r in rows if (q := quarter_of_upload(dict(r)))]
+    return sorted(out, key=lambda u: (u["quarter"][3:], u["quarter"][1]), reverse=True)
 
 
 def replace_records(survey_type: str, rows: list[dict], source_file: str, keep_database: bool = False) -> int:
@@ -602,7 +822,8 @@ def all_records(survey_type: str) -> list[dict]:
     (the quarter the database holds), the database's value counts, as pages
     merge a Frame ID's records in order (app.merged_row). For the quarter(s)
     the database holds, the Excel upload's figures are dropped altogether
-    (_database_quarters_only)."""
+    (_database_quarters_only). Records filed under an old Frame ID come under
+    the new one (_apply_frame_map)."""
     stamp = _file_stamp(_db_path(survey_type))
     cached = _records_cache.get(survey_type)
     if cached and cached[0] == stamp:
@@ -614,9 +835,11 @@ def all_records(survey_type: str) -> list[dict]:
         d = dict(r)
         d["data"] = json.loads(d["data"])
         out.append(d)
-    out.sort(key=_from_database)
+    out.sort(key=lambda r: (from_database(r), quarter_of_upload(r) is not None))
     if survey_type in SURVEY_TYPES:
         _normalize_stored_columns(survey_type, out)
+        _quarter_uploads_first(out)
+        _apply_frame_map(survey_type, out)
     _align_database_names(out)
     if survey_type in SURVEY_TYPES:
         _database_quarters_only(out)
@@ -628,8 +851,8 @@ def _database_quarters_only(records: list[dict]) -> None:
     """Excel for the earlier quarters, the database for the current one. The
     current quarter is the newest quarter in the data. A database import
     counts only for it: a database row's columns for any earlier quarter are
-    dropped (the Excel upload holds those — e.g. a view whose rows say Q1
-    2026), and a database record left with no quarter at all is dropped.
+    dropped (the Excel upload holds those: QES Q4 2025 – Q2 2026), and a
+    database record left with no quarter at all is dropped.
     When the database holds the current quarter, it comes from the database
     alone: the Excel upload's figures for it are dropped, so a Frame ID the
     database does not return shows no figures for it instead of the Excel
@@ -642,40 +865,87 @@ def _database_quarters_only(records: list[dict]) -> None:
     from .calc_common import key_period, get_periods
     from .calculations_qes import LICENSE_NUMBER
 
-    if not any(_from_database(r) for r in records):
+    if not any(from_database(r) for r in records):
         return  # no database import: the Excel upload holds every quarter
-    _refile_by_own_quarter([r for r in records if _from_database(r)])
     periods = get_periods(dict.fromkeys(k for r in records for k in r["data"]))
     current = periods[-1] if periods else None
     for r in records:
-        if _from_database(r):
+        if from_database(r):
             r["data"] = {k: v for k, v in r["data"].items() if key_period(k) in (current, None)}
-    records[:] = [r for r in records if not _from_database(r) or any(key_period(k) for k in r["data"])]
-    if not any(_from_database(r) for r in records):
+    records[:] = [r for r in records if not from_database(r) or any(key_period(k) for k in r["data"])]
+    if not any(from_database(r) for r in records):
         return  # the database holds no current-quarter figures: the Excel upload holds every quarter
     assignment = tuple(ROLE_ASSIGN_COLS + GENERIC_ASSIGN_COLS + LICENSE_NUMBER)
     for r in records:
-        if _from_database(r):
+        if from_database(r):
             continue
         keep = set(_matching_keys(tuple(r["data"]), assignment))
         r["data"] = {k: v for k, v in r["data"].items() if key_period(k) != current or k in keep}
 
 
-def _refile_by_own_quarter(records: list[dict]) -> None:
-    """Database rows stored under one quarter's prefix whose own YEAR /
-    QUARTER cells name another quarter (imported before an import honoured
-    them: Q3_2026_YEAR 2026, Q3_2026_QUARTER 'Q1') move to that quarter, as
-    excel_utils.label_plain_rows now files them on import."""
+def _quarter_uploads_first(records: list[dict]) -> None:
+    """A quarter uploaded on its own replaces that quarter of the whole-file
+    upload: the whole file's columns for it are dropped, so its figures,
+    names and assignments come from the quarter's own file only, and a Frame
+    ID that file leaves out has nothing for that quarter. Two kinds of column
+    stay, as they only tie Frame IDs together: a Frame ID column (QES 28-10's
+    new Frame IDs are in Q2_2026_FRAME_ID; row_new_frame_id) and the licence
+    number, which groups an establishment's Frame IDs (app.licence_group)."""
     from .calc_common import key_period, normalize_header
-    from .excel_utils import _cell_quarter
+    from .calculations_qes import LICENSE_NUMBER
 
+    quarters = {q for r in records if (q := quarter_of_upload(r))}
+    if not quarters:
+        return
+    ties = ("frameid", *(normalize_header(c) for c in LICENSE_NUMBER))
     for r in records:
-        d = r["data"]
-        for p in sorted({key_period(k) for k in d} - {None}):
-            cells = {normalize_header(k[len(p) + 1:]): k for k in d if key_period(k) == p}
-            own = _cell_quarter(d.get(cells["year"]), d.get(cells["quarter"])) if {"year", "quarter"} <= cells.keys() else None
-            if own and own != p:
-                r["data"] = d = {(own + k[len(p):] if key_period(k) == p else k): v for k, v in d.items()}
+        if not from_database(r) and not quarter_of_upload(r):
+            r["data"] = {k: v for k, v in r["data"].items()
+                         if key_period(k) not in quarters or normalize_header(k).endswith(ties)}
+
+
+def _apply_frame_map(survey_type: str, records: list[dict]) -> None:
+    """Records filed under an old Frame ID take the new one — from the
+    admin's Frame ID map, else from a row that gives both (row_new_frame_id)
+    — the record's own Frame ID column too, so every page shows the new one;
+    the old one is kept as r["old_frame_id"] for search and the Record card.
+    A pair one row gives counts for every record of that old Frame ID, so a
+    one-quarter upload under old Frame IDs joins the whole file's records
+    under the new ones. Records of one establishment under its old and new
+    Frame IDs (a database view's and the file's, or two uploads') then merge
+    as one Frame ID's. Where the same part (one upload, or the database
+    import) already has a record under the new Frame ID (the file holds
+    both), the old one keeps its Frame ID, with r["new_frame_id"] so
+    app.same_establishment groups the two: each quarter then comes from the
+    one that reported more, instead of one overwriting the other."""
+    from .calc_common import normalize_header
+
+    mapping = frame_map(survey_type)
+    from_rows = _row_frame_ids[survey_type] = {}
+    ids: dict[tuple, set[str]] = {}  # each part's Frame IDs
+    for r in records:
+        fid = r["frame_id"].strip()
+        ids.setdefault((from_database(r), quarter_of_upload(r)), set()).add(fid)
+        if fid.lower() not in mapping and (new := row_new_frame_id(fid, r["data"])):
+            from_rows.setdefault(fid.lower(), new)
+    renamed: dict[tuple, bool] = {}
+    for r in records:
+        fid = r["frame_id"].strip()
+        new = mapping.get(fid.lower()) or from_rows.get(fid.lower())
+        if not new or new == fid:
+            continue
+        part = (from_database(r), quarter_of_upload(r))
+        key = (*part, fid)
+        if key not in renamed:  # every row of one old Frame ID goes the same way
+            renamed[key] = new not in ids[part]
+            ids[part].add(new)
+        if not renamed[key]:
+            r["new_frame_id"] = new
+            continue
+        r["old_frame_id"], r["frame_id"] = fid, new
+        for k in r["data"]:
+            if normalize_header(k) in ("frameid", "frame"):
+                r["data"][k] = new
 
 
 def _align_database_names(records: list[dict]) -> None:
@@ -687,12 +957,12 @@ def _align_database_names(records: list[dict]) -> None:
     from .calc_common import normalize_header
 
     spelling: dict[str, str] = {}
-    for keys in {tuple(r["data"]) for r in records if not _from_database(r)}:
+    for keys in {tuple(r["data"]) for r in records if not from_database(r)}:
         for k in keys:
             spelling.setdefault(normalize_header(k), k)
     renames: dict[tuple, dict[str, str]] = {}
     for r in records:
-        if not spelling or not _from_database(r):
+        if not spelling or not from_database(r):
             continue
         keys = tuple(r["data"])
         if keys not in renames:

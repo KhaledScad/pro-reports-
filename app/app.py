@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 import threading
 from collections import Counter
 from pathlib import Path
@@ -19,10 +20,10 @@ from . import tempstore
 from . import i18n
 from . import variable_reference
 from . import db_import
-from .logs_export import build_logs_workbook, build_users_workbook, build_assignments_workbook
+from .logs_export import build_logs_workbook, build_users_workbook, build_assignments_workbook, build_import_history_workbook
 from .calc_common import (fmt, pct, period_label, get_periods, key_period, record_meta, assignment_meta, text_val,
-                          to_num, clean, latest_text, annual_isic_series)
-from .calculations_qes import calc_qes, qes_detail_groups, FIGURES as QES_FIGURES, LICENSE_NUMBER
+                          to_num, clean, latest_text, annual_isic_series, normalize_header)
+from .calculations_qes import calc_qes, qes_detail_groups, FIGURES as QES_FIGURES, LICENSE_NUMBER, ACTIVITY_EN, ACTIVITY_AR
 from .calculations_fdi import calc_fdi, calc_fdi_period_movement, fdi_component_groups, FIGURES as FDI_FIGURES
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -60,6 +61,8 @@ templates.env.filters["fmt"] = fmt
 templates.env.filters["pct"] = pct
 templates.env.filters["period_label"] = period_label
 templates.env.filters["uae_time"] = db.uae_time
+templates.env.filters["uae_clock"] = db.uae_clock
+templates.env.globals["tr"] = i18n.t  # a text in a given language, whatever the page's: tr('key', 'ar')
 # Cache-bust /static assets whenever any of them changes (i.e. every deploy) so
 # browsers can't keep serving a stale style.css/charts.js after an update.
 templates.env.globals["static_version"] = str(int(max(p.stat().st_mtime for p in (BASE_DIR / "static").iterdir() if p.is_file())))
@@ -134,10 +137,19 @@ def client_ip(request: Request) -> str:
     return request.client.host if request.client else ""
 
 
+def maintenance_on() -> bool:
+    """Whether the maintenance notice shows (Admin -> Maintenance notice). On
+    until an admin turns it off."""
+    return db.get_settings().get("maintenance_notice", "1") == "1"
+
+
 def render(request: Request, template: str, **ctx):
     lang = get_lang(request)
     ctx["user"] = auth.current_user(request)
     ctx["is_admin"] = auth.is_admin(ctx["user"])
+    # In English and Arabic at once on the sign-in page and every page for
+    # users, supervisors and controllers; admins get a short reminder instead.
+    ctx["maintenance_on"] = maintenance_on()
     ctx["survey_labels"] = SURVEY_LABELS
     ctx["lang"] = lang
     ctx["t"] = lambda key: i18n.t(key, lang)
@@ -158,16 +170,30 @@ def require_login(request: Request) -> dict:
 
 
 def merged_row(records: list[dict]) -> dict:
+    """A Frame ID's records as one row, in order (Excel upload, quarters
+    uploaded on their own, database import — database.all_records), a later
+    source's values counting. Two rows of one upload (a file listing the
+    Frame ID twice) are not mixed: each quarter comes whole from the row that
+    fills more of it, so an emptier second row never blanks out the first."""
     merged: dict = {}
+    by_source: dict[str, list[dict]] = {}
     for r in records:
-        merged.update(r["data"])
+        by_source.setdefault(r.get("source_file") or "", []).append(r["data"])
+    for rows in by_source.values():
+        one = dict(rows[0])
+        for p in {key_period(k) for data in rows[1:] for k in data} - {None}:
+            best = max(rows, key=lambda data: sum(1 for k, v in data.items() if key_period(k) == p and clean(v)))
+            one = {k: v for k, v in one.items() if key_period(k) != p} | {k: v for k, v in best.items() if key_period(k) == p}
+        merged.update(one)
     return merged
 
 
 def frame_choices(visible: list[dict]) -> list[dict]:
     """Every Frame ID in `visible` (the records this user is assigned to),
-    with its establishment name and licence number, for the Frame ID /
-    License Number search dropdowns."""
+    with its establishment name, licence number and the old Frame IDs its
+    records were filed under (database._apply_frame_map), for the Frame ID /
+    License Number search dropdowns — and, for licence_group, every name and
+    licence number it has had and whether only the database import has it."""
     by_frame: dict[str, list[dict]] = {}
     for r in visible:
         by_frame.setdefault(r["frame_id"], []).append(r)
@@ -176,21 +202,47 @@ def frame_choices(visible: list[dict]) -> list[dict]:
         row = merged_row(by_frame[fid])
         out.append({
             "frame_id": fid,
+            "old": sorted({r["old_frame_id"] for r in by_frame[fid] if r.get("old_frame_id")}),
+            "maps_to": next((r["new_frame_id"] for r in by_frame[fid] if r.get("new_frame_id")), ""),
             "name": latest_text(row, ["ESTABLISHMENT_NAME"]),
             "license": latest_text(row, LICENSE_NUMBER),
-            "licenses": frame_licences(row),
+            # every record's, not only the merged row's: a later upload's empty cell never unlinks a Frame ID
+            "licenses": set().union(*(frame_licences(r["data"]) for r in by_frame[fid])),
+            "names": set().union(*(frame_names(r["data"]) for r in by_frame[fid])),
+            "database": all(db.from_database(r) for r in by_frame[fid]),
         })
     return out
 
 
 def frame_licences(row: dict) -> set[str]:
     """Every licence number a Frame ID has had, in any quarter (lower-case) —
-    an establishment's quarters can carry different ones, e.g. IN-1000657 in
-    Q2 and CN-1002091 in Q1, and another Frame ID (a database view's) may use
+    an establishment's quarters can carry different ones, e.g. an IN- licence
+    in Q2 and a CN- one in Q1, and another Frame ID (a database view's) may use
     either. Values without a digit or shorter than 5 characters ("0", "-")
     are not licence numbers and never link Frame IDs."""
     found = {text_val(row, p, LICENSE_NUMBER).strip().lower() for p in [*get_periods(row), None]}
     return {v for v in found if len(v) >= 5 and any(ch.isdigit() for ch in v)}
+
+
+def frame_names(row: dict) -> set[str]:
+    """Every establishment name a Frame ID has had, in any quarter, as
+    compared (normalize_header: case, spaces, punctuation, أ/ا, ة/ه, ى/ي)."""
+    return {n for p in [*get_periods(row), None] if (n := normalize_header(text_val(row, p, ["ESTABLISHMENT_NAME"])))}
+
+
+def same_establishment(a: dict, b: dict) -> bool:
+    """Whether two frame_choices entries are one establishment: the admin's
+    Frame ID map gives one's old Frame ID the other's new one (kept apart
+    when the file has both, database._apply_frame_map), they share a licence
+    number, or — when one of them has none (the QES view leaves LIC_NO empty
+    for some establishments) and only one of them is the database import's —
+    they have had the very same name."""
+    if a["frame_id"] == b.get("maps_to") or b["frame_id"] == a.get("maps_to"):
+        return True
+    if a["licenses"] & b["licenses"]:
+        return True
+    return (not (a["licenses"] and b["licenses"]) and a["database"] != b["database"]
+            and bool(a["names"] & b["names"]))
 
 
 def license_choices(frame_options: list[dict]) -> list[dict]:
@@ -252,14 +304,16 @@ def search_frame(request: Request, survey_type: str, frame_options: list[dict], 
     from another tab — it reopens the last Frame ID the user searched, in
     this survey or the other one (QES and FDI share Frame IDs), when this
     survey has it and the user may open it here; else this survey's own
-    last one (see remember_frame)."""
+    last one (see remember_frame). An old Frame ID opens its new one (the
+    admin's Frame ID map)."""
     if "frame_id" in request.query_params or "license" in request.query_params:
         if not frame_id.strip() and not license.strip():
             request.session.pop("last_frame_id", None)
             request.session["last_frames"] = {k: v for k, v in (request.session.get("last_frames") or {}).items() if k != survey_type}
-        return resolve_frame(frame_options, frame_id, license)
+        return resolve_frame(frame_options, db.new_frame_id(survey_type, frame_id) if frame_id.strip() else frame_id, license)
     openable = {f["frame_id"].strip().lower(): f["frame_id"] for f in frame_options}
     for remembered in (request.session.get("last_frame_id"), (request.session.get("last_frames") or {}).get(survey_type)):
+        remembered = remembered and db.new_frame_id(survey_type, remembered)
         if remembered and remembered.strip().lower() in openable:
             return openable[remembered.strip().lower()]
     return ""
@@ -279,14 +333,14 @@ def licence_group(frame_options: list[dict], frame_id: str) -> list[str]:
     """frame_id, then every other Frame ID this user can open that shares a
     licence number with it, in any quarter (frame_licences) — a search for
     one Frame ID shows them all, e.g. a current Frame ID and the older one a
-    database view files the same establishment under."""
+    database view files the same establishment under. A database Frame ID
+    without a licence number joins by name instead (same_establishment)."""
     target = frame_id.strip().lower()
     current = next((f for f in frame_options if f["frame_id"].strip().lower() == target), None)
     if not current:
         return [frame_id]
-    licences = current.get("licenses") or set()
     return [current["frame_id"]] + [f["frame_id"] for f in frame_options
-                                    if f is not current and licences & f.get("licenses", set())]
+                                    if f is not current and same_establishment(current, f)]
 
 
 def figure_score(row: dict, period: str, figures: list[list[str]]) -> tuple[int, int]:
@@ -300,14 +354,18 @@ def licence_row(visible: list[dict], frame_ids: list[str], figures: list[list[st
     first supplies the plain columns (FRAME_ID, ESTABLISHMENT_NAME, ...); each
     quarter is taken whole from the Frame ID that reported the most figures
     for it — ties go to the earlier one — so two submissions are never mixed
-    within one quarter. Returns (row, sources): sources maps each quarter, in
-    time order, to {"frame_id": where it came from, "also": other Frame IDs
-    that reported figures for it too}. Both are empty if none is visible."""
-    rows = {}
+    within one quarter. The quarter the database import holds comes from a
+    Frame ID the import gives it to, even one whose figures are still empty,
+    and never from the Excel upload (database._database_quarters_only).
+    Returns (row, sources): sources maps each quarter, in time order, to
+    {"frame_id": where it came from, "also": other Frame IDs that reported
+    figures for it too}. Both are empty if none is visible."""
+    rows, database_periods = {}, {}
     for fid in frame_ids:
         records = [r for r in visible if r["frame_id"].strip().lower() == fid.strip().lower()]
         if records:
             rows[fid] = merged_row(records)
+            database_periods[fid] = {key_period(k) for r in records if db.from_database(r) for k in r["data"]}
     if not rows:
         return {}, {}
     base = next(iter(rows))
@@ -315,9 +373,10 @@ def licence_row(visible: list[dict], frame_ids: list[str], figures: list[list[st
     row_periods = {fid: set(get_periods(r)) for fid, r in rows.items()}
     sources = {}
     for p in set().union(*row_periods.values()):
-        scores = {fid: figure_score(r, p, figures) for fid, r in rows.items() if p in row_periods[fid]}
+        scores = {fid: (p in database_periods[fid], *figure_score(r, p, figures))
+                  for fid, r in rows.items() if p in row_periods[fid]}
         owner = max(scores, key=scores.get)  # first of equals wins
-        sources[p] = {"frame_id": owner, "also": [f for f, s in scores.items() if f != owner and s[1]]}
+        sources[p] = {"frame_id": owner, "also": [f for f, s in scores.items() if f != owner and s[-1]]}
         if owner != base:
             for k in [k for k in row if key_period(k) == p]:
                 del row[k]
@@ -354,6 +413,7 @@ def add_record_details(meta: dict, visible: list[dict], frame_options: list[dict
     newest = current["license"] if current else ""
     others = sorted(l.upper() for l in (current or {}).get("licenses", set()) if l != newest.lower())
     meta["license"] = " · ".join([newest, *others] if newest else others)  # every licence the Frame ID has had
+    meta["old_frame_id"] = ", ".join((current or {}).get("old", ()))
     meta["license_frames"] = [{"frame_id": fid, "periods": [p for p, s in sources.items() if s["frame_id"] == fid]}
                               for fid in frame_ids]
     if len(frame_ids) > 1:
@@ -445,8 +505,15 @@ def dashboard(request: Request):
     team = auth.team_members(user) if auth.is_controller(user) else None
     for t in db.SURVEY_TYPES:
         period = db.current_period(t)
-        current = auth.current_frames(t)  # the current distribution only, not older Frame IDs a database import files under this quarter
-        records = [r for r in auth.visible_records(user, t, period) if r["frame_id"].strip() in current]
+        assigned_in = auth.assignment_period(t)  # the current quarter, or the file's newest when it leaves that out
+        if auth.sees_all_records(user):
+            # Admins and supervisors: every Frame ID the database import loaded
+            # (or, without one, the current distribution).
+            shown = auth.all_current_frames(t)
+            records = [r for r in auth.visible_records(user, t) if r["frame_id"].strip() in shown]
+        else:
+            current = auth.current_frames(t)  # the current distribution only, not older Frame IDs a database import files under this quarter
+            records = [r for r in auth.visible_records(user, t, assigned_in) if r["frame_id"].strip() in current]
         access.append({
             "type": t,
             "label": SURVEY_LABELS[t],
@@ -454,7 +521,7 @@ def dashboard(request: Request):
             "frame_ids": sorted({r["frame_id"] for r in records}),
         })
         if team:  # a CONTROLLER's Home page: each employee's Frame IDs this quarter (and from the auditor list)
-            assigned = [(r["frame_id"], auth.assigned_values(r["data"], period)) for r in records]
+            assigned = [(r["frame_id"], auth.assigned_values(r["data"], assigned_in)) for r in records]
             for member in team:
                 listed = auth.listed_frames(t, member["tokens"]) or set()
                 member.setdefault("counts", {})[t] = len({fid for fid, people in assigned
@@ -517,6 +584,9 @@ def admin_page(request: Request):
     return render(request, "admin.html", counts=counts, annual_isic_counts=annual_isic_counts,
                   database_counts=database_counts, database=database,
                   controllers=controllers, assignment_lists={t: assignment_summary(t) for t in db.SURVEY_TYPES},
+                  frame_maps={t: frame_map_summary(t) for t in db.SURVEY_TYPES},
+                  quarter_uploads={t: db.quarter_uploads(t) for t in db.SURVEY_TYPES},
+                  upload_quarters={t: db_import.quarter_choices(kind=t) for t in db.SURVEY_TYPES},
                   users=account_users, user_roles=USER_ROLES, logs=with_account_names(db.recent_logs(LOG_DAYS_SHOWN)),
                   message=request.query_params.get("message"), error=request.query_params.get("error"),
                   section=request.query_params.get("section", ""))
@@ -678,6 +748,49 @@ def download_logs_export(request: Request):
     )
 
 
+IMPORT_HISTORY_SHOWN = 500  # the history page's table; the .xlsx download has every match
+
+
+def _history_survey(survey: str) -> str:
+    return survey.upper() if survey.upper() in db_import.DATASETS else ""
+
+
+@app.get("/admin/import-history", response_class=HTMLResponse)
+def admin_import_history(request: Request, survey: str = "", frame_id: str = ""):
+    """Admin only: what each database import changed — per Frame ID, when new
+    or changed values came in (UAE time) and which, old -> new."""
+    user = require_login(request)
+    if not user or not auth.is_admin(user):
+        if user:
+            db.add_log(user["username"], user["authorization"], "ADMIN_ACCESS_DENIED", "/admin/import-history", client_ip(request))
+        return RedirectResponse("/dashboard")
+    survey, frame_id = _history_survey(survey), frame_id.strip()
+    entries, total = db.import_history(survey, frame_id, IMPORT_HISTORY_SHOWN)
+    db.add_log(user["username"], user["authorization"], "IMPORT_HISTORY_VIEW",
+               " ".join(f for f in (survey, frame_id) if f), client_ip(request))
+    return render(request, "import_history.html", entries=entries, total=total, survey=survey, frame_id=frame_id,
+                  surveys=db_import.DATASETS)
+
+
+@app.get("/admin/import-history.xlsx")
+def download_import_history(request: Request, survey: str = "", frame_id: str = ""):
+    """Admin only: the database import history (with the page's filters) as
+    an Excel file, one row per changed value."""
+    user = require_login(request)
+    if not user or not auth.is_admin(user):
+        if user:
+            db.add_log(user["username"], user["authorization"], "ADMIN_ACCESS_DENIED", "/admin/import-history.xlsx", client_ip(request))
+        return RedirectResponse("/dashboard")
+    entries, total = db.import_history(_history_survey(survey), frame_id)
+    content = build_import_history_workbook(entries)
+    db.add_log(user["username"], user["authorization"], "IMPORT_HISTORY_EXPORTED", str(total), client_ip(request))
+    return StreamingResponse(
+        iter([content]),
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": 'attachment; filename="database_import_history.xlsx"'},
+    )
+
+
 @app.get("/admin/users/export.xlsx")
 def download_users_export(request: Request):
     """Admin-only export of every user account, in the Admin page's order
@@ -723,7 +836,31 @@ def download_variable_reference(request: Request, survey_type: str):
     )
 
 
-UPLOAD_KINDS = {*db.SURVEY_TYPES, *db.ANNUAL_ISIC_SOURCES, "ACCOUNTS", *(f"ASSIGN_{t}" for t in db.SURVEY_TYPES)}
+UPLOAD_KINDS = {*db.SURVEY_TYPES, *db.ANNUAL_ISIC_SOURCES, "ACCOUNTS", *(f"ASSIGN_{t}" for t in db.SURVEY_TYPES),
+                *(f"MAP_{t}" for t in db.SURVEY_TYPES)}
+
+
+def frame_map_summary(survey_type: str) -> dict | None:
+    """The Admin page's view of a survey's Frame ID map (None without one):
+    how many of its old Frame IDs the data files records under, those it
+    does not, and old Frame IDs kept apart because the data also has their
+    new one (database._apply_frame_map)."""
+    rows = db.frame_map_rows(survey_type)
+    if not rows:
+        return None
+    stored = db.stored_frame_ids(survey_type)
+    return {
+        "meta": json.loads(db.get_settings().get(f"frame_map_{survey_type}") or "{}"),
+        "pairs": len(rows),
+        "found": sum(1 for r in rows if r["old_id"].strip() in stored),
+        "not_in_data": sorted(r["old_id"] for r in rows if r["old_id"].strip() not in stored),
+        "both": sorted({r["frame_id"] for r in db.all_records(survey_type) if r.get("new_frame_id")}),
+    }
+
+
+def frame_map_redirect(message: str = "", error: str = "") -> RedirectResponse:
+    text = f"message={quote(message)}" if message else f"error={quote(error)}"
+    return RedirectResponse(f"/admin?section=framemap&{text}#framemap", status_code=303)
 
 
 def assignment_summary(survey_type: str) -> dict | None:
@@ -760,9 +897,22 @@ def assignments_redirect(message: str = "", error: str = "") -> RedirectResponse
     return RedirectResponse(f"/admin?section=assignments&{text}#assignments", status_code=303)
 
 
+def upload_quarter(kind: str, quarter: str) -> str:
+    """The quarter a QES / FDI file is uploaded as ("" for every quarter in
+    it); ValueError for anything but Q#_YYYY."""
+    quarter = (quarter or "").strip().upper()
+    if quarter and (kind not in db.SURVEY_TYPES or not re.fullmatch(r"Q[1-4]_\d{4}", quarter)):
+        raise ValueError("Unknown quarter.")
+    if quarter and db_import.fit_quarter(kind, quarter) != quarter:
+        raise ValueError(f"{kind} has no {period_label(quarter)}: it is collected in "
+                         + ", ".join(f"Q{q}" for q in db_import.survey_quarters(kind)) + " only.")
+    return quarter
+
+
 @app.post("/admin/upload/{kind}/preview")
-async def upload_preview(request: Request, kind: str, file: UploadFile = File(...)):
-    """Step 1: stash the file and let the admin pick which sheet to import."""
+async def upload_preview(request: Request, kind: str, file: UploadFile = File(...), quarter: str = Form("")):
+    """Step 1: stash the file and let the admin pick which sheet to import.
+    For QES / FDI, `quarter` uploads it as that quarter alone (rows_for_quarter)."""
     user = require_login(request)
     if not user or not auth.is_admin(user):
         if user:
@@ -773,17 +923,42 @@ async def upload_preview(request: Request, kind: str, file: UploadFile = File(..
         return RedirectResponse("/admin?error=Unknown+upload+type", status_code=303)
     content = await file.read()
     try:
+        quarter = upload_quarter(kind, quarter)
         names = excel_utils.sheet_names(content)
         token = tempstore.save(content, file.filename)
         return render(request, "choose_sheet.html", kind=kind, token=token,
-                      filename=file.filename, sheet_names=names)
+                      filename=file.filename, sheet_names=names, quarter=quarter)
     except Exception as exc:  # noqa: BLE001
         return RedirectResponse(f"/admin?error=Could+not+read+file:+{exc}", status_code=303)
 
 
+@app.post("/admin/upload/{kind}/quarter/{quarter}/remove")
+def remove_quarter_upload(request: Request, kind: str, quarter: str):
+    """Remove one quarter's own upload: that quarter shows the whole-file upload's columns again."""
+    user = require_login(request)
+    if not user or not auth.is_admin(user):
+        if user:
+            db.add_log(user["username"], user["authorization"], "ADMIN_ACCESS_DENIED",
+                       f"/admin/upload/{kind}/quarter/{quarter}/remove", client_ip(request))
+        return RedirectResponse("/dashboard")
+    kind = kind.upper()
+    try:
+        quarter = upload_quarter(kind, quarter)
+    except ValueError as exc:
+        return RedirectResponse(f"/admin?error={quote(str(exc))}", status_code=303)
+    removed = db.remove_quarter_records(kind, quarter)
+    db.add_log(user["username"], user["authorization"], f"{kind}_QUARTER_UPLOAD_REMOVED",
+               f"{quarter} / {removed} records", client_ip(request))
+    return RedirectResponse("/admin?message=" + quote(f"{kind} {period_label(quarter)}: its own upload removed "
+                                                      f"({removed} records)"), status_code=303)
+
+
 @app.post("/admin/upload/{kind}/confirm")
-def upload_confirm(request: Request, kind: str, token: str = Form(...), sheet: str = Form(default="__ALL__")):
-    """Step 2: import the chosen sheet (or all sheets) from the stashed file."""
+def upload_confirm(request: Request, kind: str, token: str = Form(...), sheet: str = Form(default="__ALL__"),
+                   quarter: str = Form("")):
+    """Step 2: import the chosen sheet (or all sheets) from the stashed file —
+    for QES / FDI with `quarter`, as that quarter alone, in place of its
+    previous one-quarter upload only."""
     user = require_login(request)
     if not user or not auth.is_admin(user):
         if user:
@@ -819,19 +994,48 @@ def upload_confirm(request: Request, kind: str, token: str = Form(...), sheet: s
             db.add_log(user["username"], user["authorization"], f"{survey}_ASSIGNMENTS_UPLOADED",
                        f"{filename} / sheet: {sheet} / {message}", client_ip(request))
             return assignments_redirect(message=message)
+        elif kind.startswith("MAP_"):
+            survey = kind.removeprefix("MAP_")
+            pairs, conflicts = excel_utils.parse_frame_map_sheet(content, sheet)
+            db.replace_frame_map(survey, pairs, {"file": filename, "sheet": sheet, "by": user["username"],
+                                                 "conflicts": conflicts})
+            s = frame_map_summary(survey)
+            message = (f"{survey} Frame ID map loaded: {s['pairs']} old Frame IDs, {s['found']} of them in the data"
+                       + (f"; {len(conflicts)} old Frame IDs listed with two new ones (the first row counts)" if conflicts else ""))
+            db.add_log(user["username"], user["authorization"], f"{survey}_FRAME_MAP_UPLOADED",
+                       f"{filename} / sheet: {sheet} / {message}", client_ip(request))
+            return frame_map_redirect(message=message)
         else:
-            rows, notes = excel_utils.rows_for_survey(content, sheet)
+            quarter = upload_quarter(kind, quarter)
+            rows, notes = (excel_utils.rows_for_quarter(content, sheet, quarter) if quarter
+                           else excel_utils.rows_for_survey(content, sheet))
             if not rows:
                 raise ValueError("No records were imported. Make sure the sheet has a Frame ID / FRAME_ID column.")
-            # While the dataset has a database query, the upload holds the other
-            # quarters: it replaces only the Excel part (database.replace_records).
-            keep = bool(db.get_settings().get(f"query_{kind}", "").strip())
-            count = db.replace_records(kind, rows, filename, keep_database=keep)
-            if keep and (kept := db.record_count(kind, database=True)):
-                notes.append(f"the database import's {kept} records are kept, and replace this file's values for their quarter")
-            db.add_log(user["username"], user["authorization"], f"{kind}_DATA_UPLOADED",
-                       f"{filename} / sheet: {sheet} / records: {count}" + "".join(f" / {n}" for n in notes), client_ip(request))
-            msg = quote(f"{kind}: {count} records loaded" + "".join(f"; {n}" for n in notes))
+            if kind in db.SURVEY_TYPES and (renamed := sum(1 for r in rows if db.row_new_frame_id(r["frame_id"], r["data"]))):
+                notes.append(f"{renamed} rows also give a new Frame ID (e.g. Q2_2026_FRAME_ID): they show under it, "
+                             f"and their old Frame ID still finds them")
+            if quarter:
+                # One quarter alone: replaces that quarter's previous own upload, and that
+                # quarter of the whole-file upload (database._quarter_uploads_first).
+                count = db.replace_quarter_records(kind, quarter, rows, filename)
+                label = f"{kind} {period_label(quarter)}"
+                action = f"{kind}_QUARTER_UPLOADED"
+            else:
+                # While the dataset has a database query, the upload holds the other
+                # quarters: it replaces only the Excel part (database.replace_records).
+                # Either way it replaces the quarters uploaded on their own too.
+                if own := [u["quarter"] for u in db.quarter_uploads(kind)]:
+                    notes.append(f"it replaces the quarters uploaded on their own too ({', '.join(own)})")
+                keep = bool(db.get_settings().get(f"query_{kind}", "").strip())
+                count = db.replace_records(kind, rows, filename, keep_database=keep)
+                label, action = kind, f"{kind}_DATA_UPLOADED"
+            if db.record_count(kind, database=True):
+                notes.append(f"the database import's {db.record_count(kind, database=True)} records are kept, "
+                             "and replace the Excel values for the quarter they hold")
+            db.add_log(user["username"], user["authorization"], action,
+                       f"{filename} / sheet: {sheet}" + (f" / quarter: {quarter}" if quarter else "")
+                       + f" / records: {count}" + "".join(f" / {n}" for n in notes), client_ip(request))
+            msg = quote(f"{label}: {count} records loaded" + "".join(f"; {n}" for n in notes))
         return RedirectResponse(f"/admin?message={msg}", status_code=303)
     except Exception as exc:  # noqa: BLE001
         return RedirectResponse(f"/admin?error={exc}", status_code=303)
@@ -853,6 +1057,22 @@ def admin_clear_assignments(request: Request, survey_type: str):
     db.clear_assignments(survey_type)
     db.add_log(user["username"], user["authorization"], f"{survey_type}_ASSIGNMENTS_REMOVED", "", client_ip(request))
     return assignments_redirect(message=f"{survey_type} auditor list removed: the data's assignment columns decide again.")
+
+
+@app.post("/admin/frame-map/{survey_type}/clear")
+def admin_clear_frame_map(request: Request, survey_type: str):
+    """Remove a survey's Frame ID map: records show under the Frame IDs they are filed under again."""
+    user = require_login(request)
+    if not user or not auth.is_admin(user):
+        if user:
+            db.add_log(user["username"], user["authorization"], "ADMIN_ACCESS_DENIED", f"/admin/frame-map/{survey_type}/clear", client_ip(request))
+        return RedirectResponse("/dashboard")
+    survey_type = survey_type.upper()
+    if survey_type not in db.SURVEY_TYPES:
+        return frame_map_redirect(error="Unknown survey.")
+    db.clear_frame_map(survey_type)
+    db.add_log(user["username"], user["authorization"], f"{survey_type}_FRAME_MAP_REMOVED", "", client_ip(request))
+    return frame_map_redirect(message=f"{survey_type} Frame ID map removed: records show under the Frame IDs the data files them under.")
 
 
 @app.get("/admin/assignments/{survey_type}.xlsx")
@@ -878,6 +1098,22 @@ def download_assignments(request: Request, survey_type: str):
 def database_redirect(message: str = "", error: str = "") -> RedirectResponse:
     text = f"message={quote(message)}" if message else f"error={quote(error)}"
     return RedirectResponse(f"/admin?section=database&{text}#database", status_code=303)
+
+
+@app.post("/admin/maintenance")
+def admin_maintenance(request: Request, on: str = Form("0")):
+    """Turn the maintenance notice on or off."""
+    user = require_login(request)
+    if not user or not auth.is_admin(user):
+        if user:
+            db.add_log(user["username"], user["authorization"], "ADMIN_ACCESS_DENIED", "/admin/maintenance", client_ip(request))
+        return RedirectResponse("/dashboard")
+    on = on == "1"
+    db.save_settings({"maintenance_notice": "1" if on else "0"})
+    db.add_log(user["username"], user["authorization"], "MAINTENANCE_NOTICE_ON" if on else "MAINTENANCE_NOTICE_OFF", "",
+               client_ip(request))
+    message = i18n.t("maintenance_turned_on" if on else "maintenance_turned_off", get_lang(request))
+    return RedirectResponse(f"/admin?message={quote(message)}", status_code=303)
 
 
 @app.post("/admin/database")
@@ -953,7 +1189,17 @@ def admin_database_query(request: Request, kind: str, query: str = Form(""), act
     if action == "import":
         ok, message = db_import.import_dataset(kind, user["username"], user["authorization"], client_ip(request))
         return database_redirect(message=message) if ok else database_redirect(error=message)
-    return database_redirect(message=f"{kind}: query saved." if query else f"{kind}: query cleared — this dataset is updated by Excel upload only.")
+    if query:
+        return database_redirect(message=f"{kind}: query saved.")
+    # No query: the database import is off for this dataset, so its records go too and the
+    # Excel upload holds every quarter (pasting the query back and importing brings them back).
+    message = f"{kind}: query cleared — this dataset is updated by Excel upload only."
+    if removed := db.record_count(kind, database=True):
+        db.replace_records(kind, [], db.DATABASE_SOURCE)
+        message += f" Its {removed} database records were removed."
+        db.add_log(user["username"], user["authorization"], f"{kind}_DB_RECORDS_REMOVED",
+                   f"{removed} records; the query was cleared", client_ip(request))
+    return database_redirect(message=message)
 
 
 # ---------------------------------------------------------------- survey ---
@@ -1121,19 +1367,33 @@ def compare_view(request: Request, survey_type: str, frame_id: str = "", license
     # files carry no licence number (FDI's older quarter blocks have no such
     # column), so those fall back to the licence of the Frame ID that reported
     # the quarter — flagged, so the page can tell the two apart.
+    # Each quarter's ISIC4 and activity type are compared with the last earlier
+    # quarter that has one, so a quarter without data (blank) reads "No data",
+    # not "Changed". The activity type shows in the page's language but is
+    # compared on the English text (the Arabic one when there is none).
     isic_rows = []
     if calcs:
         frame_licence = {f["frame_id"]: f["license"] for f in frame_options}
-        prev_isic = None
+        shown_cols = (ACTIVITY_AR, ACTIVITY_EN) if lang == "ar" else (ACTIVITY_EN, ACTIVITY_AR)
+        last_isic = last_activity = ""
         for i, c in enumerate(calcs):
-            isic = text_val(row, c["period"], ["ISIC4"])
-            changed = i > 0 and isic != prev_isic
-            own_licence = text_val(row, c["period"], LICENSE_NUMBER)
-            owner = (period_sources.get(c["period"]) or {}).get("frame_id") or frame_ids[0]
-            isic_rows.append({"period": c["period"], "license": own_licence or frame_licence.get(owner, ""),
+            p = c["period"]
+            isic = text_val(row, p, ["ISIC4"])
+            activity = text_val(row, p, shown_cols[0]) or text_val(row, p, shown_cols[1])
+            activity_key = (text_val(row, p, ACTIVITY_EN) or text_val(row, p, ACTIVITY_AR)).casefold()
+            isic_changed = bool(isic and last_isic and isic != last_isic)
+            activity_changed = bool(activity_key and last_activity and activity_key != last_activity)
+            own_licence = text_val(row, p, LICENSE_NUMBER)
+            owner = (period_sources.get(p) or {}).get("frame_id") or frame_ids[0]
+            isic_rows.append({"period": p, "license": own_licence or frame_licence.get(owner, ""),
                               "license_in_quarter": bool(own_licence),
-                              "isic4": isic, "is_base": i == 0, "changed": changed})
-            prev_isic = isic
+                              "isic4": isic, "activity": activity,
+                              "isic_changed": isic_changed, "activity_changed": activity_changed,
+                              "changed": isic_changed or activity_changed,
+                              "no_data": not isic and not activity_key,
+                              "is_base": i == 0})
+            last_isic = isic or last_isic
+            last_activity = activity_key or last_activity
 
     # Beginning-of-quarter vs end-of-quarter asset equation, within each
     # quarter (FDI only) — بداية المدة و نهاية المدة.
@@ -1185,7 +1445,7 @@ def compare_view(request: Request, survey_type: str, frame_id: str = "", license
         }
 
     template = f"compare_{survey_type.lower()}.html"
-    return render(request, template, survey_type=survey_type, frame_id=frame_id,
+    return render(request, template, survey_type=survey_type, frame_id=frame_id, frame_ids=frame_ids,
                   license=license.strip(), period_sources=period_sources,
                   frame_options=frame_options, search_options=search_choices(survey_type, frame_options),
                   all_periods=all_periods, selected_periods=[c["period"] for c in calcs], calcs=calcs,

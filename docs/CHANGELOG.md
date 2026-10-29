@@ -1,6 +1,6 @@
 # Proactive Reporting — Change log
 
-Changes on branch `quarters-licence-search-access`, compared with `main` (`9857180`, "Expand activity logging and add admin log export"). Last updated 2026-10-27.
+Changes on branch `quarters-licence-search-access`, compared with `main` (`9857180`, "Expand activity logging and add admin log export"). Last updated 2026-10-29.
 
 **Before you deploy:** restart the app on the server and read [Upgrade notes](#upgrade-notes). The server loads the Python code and the page templates only when it starts.
 
@@ -9,8 +9,26 @@ Changes on branch `quarters-licence-search-access`, compared with `main` (`98571
 ## 1. Surveys and quarters
 
 - **Current quarters.** QES data covers Q4 2025, Q1 2026, Q2 2026 and Q3 2026. The "current quarter" used for access and the dashboard is the newest quarter in each survey's data (Q3 2026 today).
+- **FDI has three quarters a year: Q1, Q2 and Q3 (no Q4).** Its four most recent quarters are Q3 2025, Q1 2026, Q2 2026 and Q3 2026, and the quarter before Q1 is the previous year's Q3.
+  - The Admin page offers no Q4 for FDI, and a single-quarter FDI upload as Q4 is refused.
+  - A database import whose quarter setting is Q4 files FDI's rows under Q3 of that year.
+  - From January to March, when the latest ended quarter is Q4 for QES, FDI's default stays on Q3.
+  - Comparisons, trends and the ±30% flag already follow the quarters in the data, so FDI's Q3 2025 → Q1 2026 counts as consecutive.
 - **Newest quarter first.** Quarter pickers, results and every comparison table list the newest quarter at the top. Green/red trends, "Base period", the inventory check and the ±30% flag still compare each quarter with the one before it in time. Charts still run oldest → newest, left to right.
 - **Merged multi-quarter Excel files.** When several quarterly extracts are merged into one sheet, the later quarters' columns get `Left_` / `Right_` prefixes (`Right_Q2_2026_Total_Revenue`, `Right_Licence_Number`, …). Each record's blocks are now placed in the quarter that block's own YEAR / QUARTER values name. This happens at upload, and also when reading data stored by older versions, so no re-upload is needed.
+  - **QES 27-10 file** ("qes test 1.xlsx", sheet "27-10 without Q3": Q4 2025, Q1 2026 and Q2 2026; Q3 2026 comes from the database). Its quirks are now read correctly:
+    - The Q4 block is named `Q4_2025_2_2026_…` (e.g. `Q4_2025_2_2026_Total_Revenue`). It is read as `Q4_2025_…`.
+    - Q4's comments and closing inventory are named `Q2_2026_Comment_Revenue`, `_Comment_Expense`, `_Comment_Inventory` and `Q2_2026_Total_Finished_Goods_End_of_period`, inside the Q4 block. They are Q4 2025's, as the comments' own wording shows. Q2 2026's own are `Right_Q2_2026_…`, inside the Q2 block. Before this fix, Q2 2026 showed Q4's comments and closing inventory, and Q4 2025 showed none.
+    - The plain `Total_Employees` column after the Q4 block is Q4 2025's. It equals `Q4_2025_2_2026_TOTAL_EMPLOYEES` in all 32 records that fill it. Before this fix it had no quarter, so it could stand in for Q3 2026 on a Frame ID without a database row.
+    - The upload message lists each of these placements. The data already uploaded is placed the same way when it is read, so there is no need to upload it again. FDI data comes out exactly as before.
+- **Upload one quarter on its own (QES / FDI).** Each upload card has a **Quarter** list. "Every quarter in the file" works as before. Pick a quarter, e.g. "Quarter 2 - 2026 only", and the file replaces only that quarter:
+  - Every column in it is read as that quarter: plain names (`Total_Revenue`), its own label (`Q2_2026_…`, `Q4_2025_2_2026_…`) or merged copies (`Right_Licence_Number`).
+  - A sheet with several quarters gives only the one picked (e.g. Q2 from "27-10 without Q3"). If it has no columns for that quarter, the upload is refused and names the quarters it holds.
+  - The other quarters stay as they were. Uploading the same quarter again replaces only that quarter's upload. The card lists each quarter uploaded on its own, with its file, record count and time, and a **Remove** button.
+  - An upload of every quarter replaces everything from Excel, including the quarters uploaded on their own; the message says so.
+  - On the pages, a quarter's own upload replaces that quarter of the whole file. A Frame ID's quarters from the different uploads show together, combined by Frame ID (old or new) and licence number. The licence numbers in the whole file stay, so a quarter file with an empty licence cell never unlinks an establishment.
+  - Checked on a copy of the data: uploading Q2 2026 from "27-10 without Q3" over the "28-10 with Q3" file restores the missing Q2 figures, and no other quarter of any Frame ID changes. A plain-named Q3 file under the new Frame IDs joins the old-ID rows, so an old and a new Frame ID open one page with all four quarters.
+- **A Frame ID listed twice in one file.** Each quarter now comes whole from the row that fills more of it. Before, the second row's values replaced the first's, blanks included. In the 28-10 file this restores a quarter for 12 Frame IDs. Nothing else changes; FDI is identical.
 - **Long layout.** Data with one row per Frame ID per quarter, with YEAR and QUARTER columns (the usual shape of a database view), is turned into the same one-record-per-Frame-ID layout as the Excel files.
 
 ## 2. FISQ renamed to FDI
@@ -24,10 +42,20 @@ Changes on branch `quarters-licence-search-access`, compared with `main` (`98571
 
 - **Search by Frame ID or License Number.** Both boxes are searchable dropdowns: click to open the list, or type part of a number or the establishment name. Picking one clears the other.
 - **Shared licence numbers.** A search shows every Frame ID that shares a licence number with the one searched. For each quarter, the figures come from the one Frame ID that reported the most of them, so two submissions are never mixed within a quarter.
-  - **Any quarter's licence counts.** One establishment can carry two licence numbers across quarters (e.g. Frame ID 219980307493: IN-1000657 in Q4 2025 and Q2 2026, CN-1002091 in Q1 2026). Frame IDs are linked when they share any of them, not only the newest one. Values without a digit or shorter than 5 characters ("0", "-") never link Frame IDs. The Record card shows every licence number the Frame ID has had.
-  - **This is how the database's Q3 figures reach current Frame IDs.** The QES view files establishments under their other Frame IDs (e.g. 56644 for 219980307493). On today's data, 583 of the 630 current QES Frame IDs now take their Q3 2026 figures from the database.
+  - **Any quarter's licence counts.** One establishment can carry two licence numbers across quarters (e.g. one licence in Q4 2025 and Q2 2026, another in Q1 2026). Frame IDs are linked when they share any of them, not only the newest one. Values without a digit or shorter than 5 characters ("0", "-") never link Frame IDs. The Record card shows every licence number the Frame ID has had.
+  - **This is how the database's Q3 figures reach current Frame IDs.** The QES view files establishments under their other Frame IDs. On today's data, 615 of the 630 current QES Frame IDs and 181 of the 191 current FDI Frame IDs take their Q3 2026 figures from the database. The QES 27-10 file uses the view's own Frame IDs for 609 of its 636; with it, 577 of the 593 current QES Frame IDs take Q3 2026 from the database, and 16 have no view row.
+  - **Database rows without a licence number link by name.** 42 rows of the QES view have an empty `LIC_NO`. Such a database Frame ID now joins the Frame ID that has had the very same establishment name, ignoring case, spaces, punctuation and أ/ا, ة/ه, ى/ي. This links 33 more current QES Frame IDs to their Q3 row. A name links only a database Frame ID with an Excel one, and only when one of them has no licence number; Frame IDs with different licence numbers are never linked by name.
+  - **The database's quarter always comes from the database row.** When a search's Frame IDs include a database row for Q3 2026, Q3 is taken from it even while its figures are still empty, so its status, ISIC and names show. Before, 20 FDI Frame IDs whose database rows are *In Progress* or *Email Sent* showed the Excel row's Q3 instead.
   - **Users see their establishment's other Frame IDs.** Someone who may open a Frame ID now also sees the quarters of the Frame IDs that share its licence, even when those aren't assigned to them (before, they only saw their own, so the database's figures never reached them). They still cannot open those other Frame IDs on their own.
-- **Search lists show the current Frame IDs only.** The Frame ID and License Number lists, and the "(N Frame IDs available to you)" count, offer only the current distribution: 630 QES and 191 FDI today for an admin or supervisor (the survey's auditor list instead, once uploaded). Older Frame IDs a database import files under the current quarter are left out. Licence grouping still uses every Frame ID, and someone allowed to open an older Frame ID can still type it in.
+- **Search lists show the current Frame IDs only.** The Frame ID and License Number lists, and the "(N Frame IDs available to you)" count, offer only the current distribution: 593 QES (with the 27-10 file) and 191 FDI today for an admin or supervisor (the survey's auditor list instead, once uploaded). Older Frame IDs a database import files under the current quarter are left out. Licence grouping still uses every Frame ID, and someone allowed to open an older Frame ID can still type it in.
+- **Old and new Frame IDs (Admin → Frame ID map).** The QES file from 28-10 files most establishments under their old Frame IDs, as the database view does. An admin can upload each survey's old → new list: a `NEW_FRAME_ID` and an `OLD FRAME_ID` column, one row per establishment. With the list in place:
+  - **The file's own new Frame IDs, with no list needed.** A row that gives a new Frame ID in a second Frame ID column shows under it. QES 28-10 has the old ID in `FRAME_ID` and the new one in `Q2_2026_FRAME_ID` for the 334 establishments with Q3 2026 data. Home then lists 352 new Frame IDs, the current distribution, and old ID, new ID and licence searches open the same page. The upload message counts these rows. Where both give one, the admin's list wins. FDI's `Right_FRAMEID` only repeats `FRAMEID`, so FDI is unaffected.
+  - Records filed under an old Frame ID show under the new one everywhere: Home, the search lists, the auditor list and the Record card, which shows the new Frame ID followed by "(old Frame ID …)".
+  - A search by the old Frame ID, the new one or the licence number opens the same page. Each search-list entry carries its old Frame ID, so typing it finds the entry.
+  - When the file has an establishment under both its old and its new Frame ID, the two stay apart and show together. Each quarter comes from the one that reported more, so neither overwrites the other.
+  - When the database import is back, its rows under old Frame IDs join the new ones the same way.
+  - The Admin card shows how many of the list's old Frame IDs are in the data, those that aren't, old Frame IDs listed with two new ones (the first row counts), and old Frame IDs kept apart because the file also has their new one. Uploading again replaces the list; removing it shows the Frame IDs the data uses.
+  - Supervisors and admins still open every Frame ID. Normal users open the Frame IDs the auditor list gives them, by new Frame ID.
 - **Remembered search.** Coming back to a survey page from the menu, Home or the other survey reopens the last Frame ID searched. QES and FDI share Frame IDs.
 - **Record card.** Shows the licence number, taken from whichever quarter's block holds it, and the supervisor's name from the account list.
 - **Auditor, enumerator and supervisor on the Record card.** These are the people assigned to the Frame ID searched, in the current quarter. Before, when a search combined several Frame IDs with the same licence (most often for an admin, who can open every Frame ID), the card could show another Frame ID's auditor. Each person's name and username now come from the same quarter, so an earlier quarter's auditor or enumerator never replaces the current one. An earlier quarter's name shows only when the Frame ID has nobody in that role in the current quarter.
@@ -36,20 +64,24 @@ Changes on branch `quarters-licence-search-access`, compared with `main` (`98571
 
 - **Who sees what.**
   - **ADMIN:** every Frame ID.
-  - **SUPERVISOR authorization:** every Frame ID too, like an admin. Their Home page lists all Frame IDs assigned to anyone in the current quarter, under "All assigned Frame IDs". The admin pages (uploads, users, logs, database) stay ADMIN-only.
+  - **SUPERVISOR authorization:** every Frame ID too, like an admin. The admin pages (uploads, users, logs, database) stay ADMIN-only.
+  - **Admin and supervisor Home page:** lists every Frame ID the database import loaded for the current quarter (e.g. all 630 QES rows), under "All Frame IDs". Without a database import, it lists the current distribution (the auditor list, or the Frame IDs the Excel file assigns). Users and controllers still see only their own assigned Frame IDs.
   - **Everyone else:** only the Frame IDs they are assigned to in the current quarter, in any assignment column: auditor, enumerator or supervisor, by username or by name. A Frame ID handed to someone else since an earlier quarter is no longer theirs; its earlier quarters still show to the new owner.
   - To let every signed-in user open every Frame ID, set `ALL_USERS_SEE_ALL_RECORDS = True` in `app/auth.py`. It is currently **off**.
-- **Exact username matching.** Similar usernames (e.g. `aalshamsi` / `mzaalshamsi`) no longer see each other's records.
+- **Exact username matching.** Similar usernames (one contained in the other) no longer see each other's records.
 - **Auditor list for the current project.** An admin can upload each survey's auditor list (Admin → Auditor assignments): one row per auditor with their Frame IDs separated by commas (`Concat_Frame ID`, `Auditor Name`, `Auditor_User_Name`). While a survey has a list:
   - a normal user (USER) opens exactly the Frame IDs listed under their username or name, with their full history, whoever the data names in this or an earlier quarter;
   - a normal user not in the list opens none in that survey (this includes enumerators, since the list holds auditors);
   - admins and supervisors still see every Frame ID; a controller also gets the listed Frame IDs of their team.
   - Without a list, the data's current-quarter assignment columns decide, as before.
-- **Home page lists the current Frame IDs only.** "Frame IDs assigned in Quarter 3 - 2026" shows the current distribution: 630 QES and 191 FDI for an admin or supervisor today, not 1,260 and 384. The extra ones were older Frame IDs that the database import files under Q3 2026. With an auditor list, it shows the list's Frame IDs.
+- **Home page lists the current quarter's Frame IDs only.** Earlier quarters' Frame IDs are never listed.
+  - **Admin and supervisor:** "All Frame IDs in Quarter 3 - 2026" lists every Frame ID the database import holds for the current quarter. A QES import of 630 records lists 630 Frame IDs, not the 352 of the Excel distribution. Without a database import, it lists the current distribution, or the auditor list once one is uploaded.
+  - **User and controller:** "Frame IDs assigned in Quarter 3 - 2026" lists their own share of the current distribution, or of the auditor list once one is uploaded.
+  - The count is of distinct Frame IDs. Rows that share a Frame ID, or old Frame IDs the Frame ID map turns into one new ID, count once.
 - **New CONTROLLER role.** An admin places employees under a controller (Admin → Controller teams). The controller then sees exactly the Frame IDs assigned to those employees.
 - **Blank usernames, filled-in names.** When a quarter leaves someone's username blank but has their full name, the app recognises them by learning which username goes with that name from other quarters, in either survey.
   - Safeguards: a name must have appeared next to the same username at least twice and never next to another username, and a name the two surveys disagree on is ignored.
-  - Example: `mssalrashdi` (MEERA SALEM SUHAIL TAHI ALRASHDI) went from 0 to 37 QES and 5 FDI Frame IDs in Q3 2026. No other account gained or lost access.
+  - Example: one auditor whose Q3 2026 usernames were blank went from 0 to 37 QES and 5 FDI Frame IDs. No other account gained or lost access.
 - **Immediate effect.** A role change, suspension or removal applies on the user's next click, not their next sign-in.
 
 ## 5. Admin page
@@ -59,6 +91,7 @@ Changes on branch `quarters-licence-search-access`, compared with `main` (`98571
   - **Download users (.xlsx):** every account with Username, Authorization, Name, Job and Location. Passwords are never exported.
 - **Controller teams:** choose which employees each CONTROLLER oversees.
 - **Auditor assignments — current project:** upload, download (same layout, to edit and re-upload) or remove each survey's auditor list. The card shows the list's size, file and time, and what doesn't line up: Frame IDs in the list but not in the data, data Frame IDs nobody in the list has, auditors without an account, and Frame IDs listed under more than one auditor.
+- **Maintenance notice** (Admin, top card). While on, the sign-in page and every page show everyone (users, supervisors, controllers and admins) a notice in English and Arabic: **QES is available** and working as normal; **FDI is under maintenance**, not operating at the moment, and they will be notified once it is back up. Admins also see a link to turn it off. **Turn off** when FDI is back up. It starts on (since 2026-10-28) and does not block any page. Switching it is logged (`MAINTENANCE_NOTICE_ON` / `_OFF`).
 - **Action logs**
   - The table shows the **last 7 days** (change `LOG_DAYS_SHOWN` in `app/app.py`).
   - New **Name** column next to Username. It shows "-" when the username has no account, e.g. a failed sign-in.
@@ -70,12 +103,17 @@ Changes on branch `quarters-licence-search-access`, compared with `main` (`98571
   - **Quarter of the query columns** (set with the connection; starts at the latest ended quarter, Q3 2026 today). A QES / FDI query whose columns have no quarter prefix — a database view returns `LIC_NO`, `MAIN_REVENUE`, … — is read as that quarter: every column except the Frame ID gets its prefix (`Q3_2026_LIC_NO`, …), like the newest block of the Excel file. "Each row's own YEAR / QUARTER" keeps the one-row-per-quarter reading. Queries whose columns already carry prefixes, and the annual AES / FIS, are read as before.
   - **Excel for the earlier quarters, the database for the current one.** Each dataset keeps two parts: the Excel upload's records and the database import's. An import replaces only the previous import's records. While the dataset has a query, an Excel upload replaces only the Excel file's records. For a quarter both hold, the database's values count; the Excel file's still fill the columns the query does not return, such as the usernames and supervisors that decide who opens a Frame ID. The Admin page shows how many records came from the database, and "Loaded now" lists both parts.
   - Access follows the current quarter's assignment columns as before. If the current quarter comes only from a query without username / supervisor columns, auditors and enumerators are still matched by name (names learned from the Excel quarters), but supervisors are not: keep the current quarter's assignment columns in the Excel upload, or add them to the query.
-  - The QES pages also read the database view's names: `MAIN_REVENUE` (Total_Revenue), `T_4_TOTA` (Total_Expenses), `T_4_COST_OF_OPERATIONAL` (Operations_Cost), `EMPLYEE_COMPENSATION` (Employee_Salary), `T_4_RAW_MATERIAL`, `T_4_BANKING_CHARGES`, `INTERMEDIATE_CONSUMPTION` (IC). The FDI pages read `CURR_AS_Q3_TOTAL`, `NCURR_AS_Q4_TOTAL`, `CURR_LIAB_Q5_TOTAL`, `LNG_LIAB_Q6_TOTAL`, `EQ_Q7_TOTAL`, `EQ_Q7_7_2`, and show the form items A–C (Q3, Q4) and A–B (Q5, Q6). Search by License Number now also finds `LIC_NO`. An import also stores these columns under the Excel names, and the database's columns take the Excel file's spelling (Oracle returns `COMMENT_REVENUE` for `… AS Comment_Revenue`), so the two parts line up.
-  - **Test query** lists which columns are read from the database's own names and which columns the pages read but the query does not return; **Import now** lists the missing ones too. It also says when the rows' own YEAR / QUARTER name another quarter, and when a Frame ID is on more than one row.
+  - **An Excel upload without the current quarter.** When the Excel file names nobody in the current quarter, the assignments of its newest quarter that does decide who opens a Frame ID and what the Home page lists. For QES 27-10, that is Q2 2026. Before this fix, that file left the QES Home page empty and gave auditors and enumerators no QES Frame IDs. Now the Home page lists 593, and each auditor opens the Frame IDs that Q2 2026 assigns to them. If Q3 2026's distribution differs from Q2's, upload the QES auditor list (Admin → Auditor assignments): it overrides the file.
+  - The QES pages also read the database view's names: `T_3_TOTAL` (Total_Revenue), `T_4_TOTA` (Total_Expenses), `T_4_COST_OF_SALES` (Operations_Cost), `EMPLYEE_COMPENSATION` (Employee_Salary), `T_4_RAW_MATERIAL`, `T_4_BANKING_CHARGES`, `INTERMEDIATE_CONSUMPTION` (IC), `T_5_TOTAL_BEGINNING` / `T_5_TOTAL_END` (inventory at the beginning / end of the period), `COMMENT_T_3` / `COMMENT_T_4` / `COMMENT_T_5` (the revenue / expense / inventory comments). The FDI pages read `CURR_AS_Q3_TOTAL`, `NCURR_AS_Q4_TOTAL`, `CURR_LIAB_Q5_TOTAL`, `LNG_LIAB_Q6_TOTAL`, `EQ_Q7_TOTAL`, `EQ_Q7_7_2`, and show the form items A–C (Q3, Q4) and A–B (Q5, Q6). Search by License Number now also finds `LIC_NO`. An import also stores these columns under the Excel names, and the database's columns take the Excel file's spelling (Oracle returns `COMMENT_REVENUE` for `… AS Comment_Revenue`), so the two parts line up.
+  - **Test query** lists which columns are read from the database's own names and which columns the pages read but the query does not return; **Import now** lists the missing ones too. It also says when a Frame ID is on more than one row.
   - Optional auto-refresh every N minutes. A refresh whose data has not changed rewrites nothing.
+  - **Each view column was checked against the Excel file's values** for the same establishments (590 licence-linked pairs, 2026-10-27). Two were wrong and are fixed: Total_Revenue is `T_3_TOTAL` (the table 3 total; 458 of 462 match), not `MAIN_REVENUE` (main revenue only; 222 of 462). Operations_Cost is `T_4_COST_OF_SALES` (257 of 259), not `T_4_COST_OF_OPERATIONAL`. The others match for 97–100% of establishments: `T_4_TOTA`, `EMPLYEE_COMPENSATION`, `T_4_RAW_MATERIAL`, `T_4_BANKING_CHARGES`, `T_5_TOTAL_BEGINNING`, `T_5_TOTAL_END`, `INTERMEDIATE_CONSUMPTION`, `TOTAL_EMPLOYEES`.
   - Every import, manual or automatic, reports how many records changed since the last import: e.g. "QES: 630 records imported (12 updated, 0 new, 0 removed)", shown on the Admin page. The activity log entry also lists the updated / new / removed Frame IDs (up to 30 of each).
   - **The current quarter comes from the database only — when the database really holds it.** The database supplies only the current (newest) quarter; earlier quarters always come from the Excel upload, and a database row for an earlier quarter is ignored. When the database holds the current quarter, the Excel upload's figures for it are no longer used; a Frame ID the database doesn't return shows no figures for that quarter. The Excel quarter's assignment columns and licence number are still used, so access and Frame ID grouping are unchanged.
-  - **A database row goes under its own YEAR / QUARTER.** A row that returns YEAR and QUARTER is filed under that quarter, whatever the quarter setting says (the setting serves rows without them). Stored rows imported earlier are re-filed the same way when read. Before, the QES view `VW_QESIB_Q1_DATA_26`, whose 630 rows all say 2026 / Q1 and whose figures equal the Excel file's Q1, was filed as Q3 2026 and replaced the Excel file's real Q3 figures (e.g. Frame ID 119870011184 showed Q1's expenses 2,465,961 under Q3 instead of 8,784,975). QES now shows Q1 and Q3 from Excel until the database returns Q3 rows. The FDI query sets `3 AS QUARTER` itself, so FDI's database rows still count as Q3.
+  - **The QES database view is QES Q3 2026.** The quarter setting (Q3 2026) decides where a query's rows go, whatever YEAR / QUARTER the rows carry. The QES view `VW_QESIB_Q1_DATA_26` holds the Q3 2026 data, so its rows are QES Q3 2026; QES Q4 2025, Q1 2026 and Q2 2026 come from the Excel upload. (A version earlier on 2026-10-27 filed rows by their own YEAR / QUARTER; that is undone. After the restart, the first import re-files the stored QES rows under Q3 2026; no value changes.)
+  - **Database import history (Admin only).** Admin → Database connection → **Import history** (`/admin/import-history`) lists every Frame ID each import brought in new, changed or no longer returned, with the time in UAE time (e.g. 12:56:45 27 Oct 2026), the quarter, who ran it (a user, or "auto-refresh"), and the values that changed, old → new; a new Frame ID lists the values that came in. Filter by survey and Frame ID; **Download (.xlsx)** gives one row per changed value. Imports that find nothing new add nothing. Kept in its own file, `data/history.db`. Admins only: anyone else is sent to the Home page and the attempt is logged.
+  - **"Updated" counts value changes.** An import's "N updated" now counts the Frame IDs whose values changed, compared by column name, so re-filing the same data under another quarter counts as no change.
+  - **Clearing a query turns that dataset's import off.** Saving an empty query now also removes the dataset's database records ("Its 630 database records were removed."). The dataset is then updated by Excel upload only, in whichever order the query is cleared and the file uploaded. Before this change, records from an earlier import stayed and kept replacing the file's values for their quarter. Pasting the query back and choosing **Import now** brings them back.
   - Queries are read-only: only SELECT / WITH statements run, and nothing is committed.
   - Credentials are stored in the app's local database (`data/`), never in the code or in git.
 
@@ -84,15 +122,43 @@ Changes on branch `quarters-licence-search-access`, compared with `main` (`98571
 - **"Gross output" is now labelled "Total production"** (إجمالي الإنتاج).
 - **Compensation more than Total production.** When a quarter's total compensation is above zero and more than its Total production, compensation is shown **in red**:
   - **Calculation page:** the compensation figure is red, with "More than total production" under it, and a red warning box sits under the quarter's formulas.
-  - **Comparison page:** red in the Employee comparison table (which now also shows Total production and a check column), and the quarter is listed in a red warning at the top.
+  - **Comparison page:** Total compensation is red in the Employee comparison table, and the quarter is listed in a red warning at the top.
 - **Compensation more than Expenditure** is flagged the same way, since compensation is part of expenditure.
+- **QES formulas checked against the file's own figures (2026-10-28).** Every row of the four quarter files was compared with the file's `TOTAL_PRODUCTION` and `IC` columns:
+  - **Intermediate consumption = Operations cost + Banking charges** for Trade, Construction, Transport and every other activity (Industry: + Raw material, unchanged). It was Operations cost + Expenses, which never equals the file's IC. Pages mostly show the file's IC, so this changes the figures only where the file has no IC.
+  - **Operations cost worked out from IC.** The file's `Operations_Cost` is empty for every Trade row and nearly every Construction row. When IC is given, Operations cost = IC − Banking charges (− Raw material for Industry), as the file's own figures add up wherever both are filled in. The formula line says so. Before, such rows showed 0 for Operations cost, and Total expenses under the "Banking charges" label.
+  - **Trade's inventory is its goods for resale** (`T_5_OPENING_INVENTORY_TRADE`, `T_5_CLSOING_INVENTORY_TRADE`), not finished goods. Total production now equals the file's `TOTAL_PRODUCTION` for all 297 Trade rows that have one (209 before). The "+ Income repair & maintenance" term is gone from the Trade line: the file has no such column, and its Total production adds up without it.
+  - Industry is unchanged. Its rows that differ from the file's Total production are Q4 2025 rows whose closing inventory is empty in the file.
+- **QES calculations as specified (2026-10-28).** The Calculation page's formula box and the Guide show exactly these:
+  - Per activity (Trade, Industry, Construction, Transport & storage): Total production and Intermediate consumption. Any other activity is calculated like Construction and Transport.
+  - Shared: Value added = Total production − Intermediate consumption; Average compensation = Total compensation ÷ Employees ÷ 3; IC % = Intermediate consumption ÷ Total production × 100 (a new line in the formula box).
+  - The Profit line is gone from the formula box, and Profit % / Value added % from the Guide.
+  - Arabic terms: الإنتاج الإجمالي (was إجمالي الإنتاج), المصاريف التشغيلية (was تكلفة التشغيل), المواد الأولية (was المواد الخام), everywhere in the app, the variable reference and the Arabic reference doc. English: "Value added" (was "Added value").
+- **QES formulas in English and Arabic.** Every word of the Calculation page's formula lines is now translated (Revenue, Inventory start / end, Expenses, Employees, and the activity in each quarter's heading: Trade / التجارة, Industry / الصناعة, Construction / الإنشاءات, Transport & storage / النقل والتخزين, Other activities / أنشطة أخرى). The Guide shows the QES formulas as a table with one row per activity (Total production, Intermediate consumption, Profit), followed by the shared formulas.
+- **Negative Total production.** On the Calculation page's results panel, a quarter whose Total production is below zero shows it **in red** with "Total production is negative" under it, and a red warning under the quarter's formulas ("Flag — Total production is negative, so this quarter needs review"). Revenue and Profit in the panel are plain black, with no green or red.
+- **Value added bar on the Comparison page.** The "Value added Q4 2025 → Q3 2026: … (…%)" bar now sits after the Financial comparison table, right above the Trend charts (it was at the top, under the Record card).
+- **Financial comparison table (QES Comparison page)** now has only Period, Frame ID, Total production, Intermediate consumption and Value added, newest quarter first. The Frame ID column is always there (before, only when the licence had several Frame IDs). Revenue, Expenditure, Profit and the three percentages are gone from it.
+- **Employee comparison table (QES Comparison page)** now has only Period, Employees, Total compensation and Average compensation, newest quarter first. Expenditure, Total production, Revenue, the employee change (count and %) and the compensation check column are gone from it. Total compensation is still red when it is more than expenditure or Total production, and the red warnings at the top of the page still list those quarters.
 - **Intermediate consumption from the file.** When the file provides IC, that value is used instead of the calculated one.
+- **Two-column results panel.** On the Calculations page, each quarter's results are in a panel titled "Mechanism for calculating production and added value" (آلية احتساب الإنتاج والقيمة المضافة). It is open by default and remembers if you fold it.
+  - **Left (main):** Total production, Intermediate consumption, Added value, Employees, Average compensation, IC %, Status.
+  - **Right (supporting):** Net purchases (Trade) or Raw material (Industry), Total compensation, Revenue, Expenses, Profit, and the quarter's comments in one Comment field.
+  - In Arabic the columns swap sides.
+  - Business type, Profit % and AV % are no longer in this panel.
 
 ## 7. FDI checks
 
 - Column names follow the 20-10 variable list (`app/survey_layouts.py`); older names are still accepted.
 - **Equity items check:** 7.1 + 7.2 + 7.3 is compared with Total equity in the form, on the calculation and comparison pages.
 - Asset equation: Total assets − Total liabilities = Calculated equity, compared with the equity in the form, at the beginning and end of each quarter.
+- **Result panel: Current and Prev side by side.** A quarter's form also reports the previous period's figures (the `_PREV` columns). Each quarter now shows two columns:
+  - **Current:** the quarter's own figures.
+  - **Prev:** the previous period's figures as that quarter's form reports them.
+  - Each column has Total assets, Total liabilities, Total equity, 7.1 Head Office, 7.2 Paid-up capital, 7.3 Other equity and Status.
+  - Prev goes through the same checks as Current: the asset equation and 7.1 + 7.2 + 7.3. "How it is calculated" shows the working for both.
+  - Prev reads `CURR_AS_Q3_TOTAL_PREV`, `NCURR_AS_Q4_TOTAL_PREV`, `CURR_LIAB_Q5_TOTAL_PREV`, `LNG_LIAB_Q6_TOTAL_PREV`, `EQ_Q7_TOTAL_PREV`, `EQ_Q7_7_1_PREV`, `EQ_Q7_7_2_PREV` and `EQ_Q7_7_3_VAL_PREV`.
+  - A column the data lacks shows as a dash, and Prev then has no status. A quarter with no `_PREV` columns, such as an Excel-only quarter, says so.
+  - The "7. Equity" block is gone. Its 7.2 items D and E are now under Survey form details.
 
 ## 8. Guide and documentation
 
@@ -107,14 +173,39 @@ Changes on branch `quarters-licence-search-access`, compared with `main` (`98571
 2. **FDI data:** the first start copies `fisq.db` to `fdi.db`. Upload FDI files only after that restart; anything uploaded to an old-version server in the meantime goes to `fisq.db` and won't show under FDI.
 3. **Database connection (optional):** `requirements.txt` now lists `oracledb` and `pyodbc`. They are only needed to use Admin → Database connection; the app starts without them. Install with `pip install -r requirements.txt`.
 4. `data/` (databases, accounts, settings, logs) and `uploads/` are not in git.
+5. **QES query: add the revenue, cost, inventory and comment columns** when the QES database import comes back (it is paused; see [QES database import paused](#qes-database-import-paused-from-2026-10-28), which has the whole query). In Admin → Database connection, add `T_3_TOTAL, T_4_COST_OF_SALES, T_5_TOTAL_BEGINNING, T_5_TOTAL_END, COMMENT_T_3, COMMENT_T_4, COMMENT_T_5` to the QES query, then Save and Import now. Without them, Q3 2026 has no Total revenue, Operations cost or inventory (Total production and Profit use them) and no comments, because Q3 comes from the database only. Test query lists any of them still missing.
+
+## QES database import paused (from 2026-10-28)
+
+Until the QES database comes back, QES is updated by Excel upload only. The file holds all four quarters, Q3 2026 included, in the 27-10 layout plus a Q3 2026 block: Q1 2026, Q4 2025, Q3 2026 and Q2 2026 blocks. FDI keeps its database import.
+
+1. **Restart the app**, so that clearing the query also removes the database records.
+2. **Admin → Database connection → QES query:** clear the box and **Save**. The message ends "Its 630 database records were removed." Auto-refresh then skips QES.
+3. **Upload the four-quarter QES file.** It replaces all QES records. The upload message lists how its columns were placed.
+4. **Upload the QES Frame ID map** (old → new, Admin → Frame ID map) so the file's old Frame IDs show as the new ones. Then upload the **QES auditor list** (Admin → Auditor assignments; `Concat_Frame ID`, `Concat_Establishment Name`, `Auditor Name`, `Auditor_User_Name`, by new Frame ID). Home lists the new Frame IDs, and each auditor opens the ones listed for them.
+
+**To bring the database back:** paste the query below into the QES box, check that "Quarter of the query columns" names the quarter the view holds, and choose **Import now**. From then on, the next QES file needs only the earlier quarters, as before.
+
+```sql
+SELECT FRAME_ID, ESTABLISHMENT_NAME, YEAR, QUARTER, STRATUM, REGION_ID, ADDRESS,
+       ACTIVITY_TYPE, ACTIVITY_TYPE_EN, ACTIVITY_TYPE_AR, ISIC4, ISIC4_DESC_EN, ISIC4_DESC_AR,
+       ENUMERATOR_NAME_AR, ENUMERATOR_NAME_EN, AUDITOR_NAME_AR, AUDITOR_NAME_EN, LIC_NO,
+       MAIN_REVENUE, TOTAL_PRODUCTION, TOTAL_EMPLOYEES, INTERMEDIATE_CONSUMPTION, VALUE_ADDED,
+       EMPLYEE_COMPENSATION, STATUS_COMMENTS, STATUS_DESC_EN, TRADE_MARGIN,
+       T_4_TOTA, T_4_COST_OF_OPERATIONAL, T_4_COST_OF_CONTRACT, T_4_RAW_MATERIAL, T_4_OTHERS,
+       T_4_DEPRECIATION, T_4_BANKING_CHARGES, T_4_WAGES_SALARIES,
+       T_3_TOTAL, T_4_COST_OF_SALES, T_5_TOTAL_BEGINNING, T_5_TOTAL_END,
+       COMMENT_T_3, COMMENT_T_4, COMMENT_T_5
+  FROM AES17.VW_QESIB_Q1_DATA_26
+```
 
 ## Open data issues (as of 2026-10-23)
 
 These come from the source files, not the app:
 
-- **`nmalaryani`** (NAJLA MOHAMMED ALI HADDAD ALARYANI) is not in the Q3 2026 QES or FDI data at all, so she has no Q3 Frame IDs.
+- **One auditor account** is not in the Q3 2026 QES or FDI data at all, so it has no Q3 Frame IDs.
 - **30 QES Q3 2026 rows** have an auditor name but no auditor username, and those names never appear with a username in any quarter. Only admins see them until `Auditor_User_Name` is filled in.
 - **FDI Q2 2026:** in 147 rows the auditor name does not match the auditor username.
-- **FDI quarters:** the FDI file labels its oldest quarter **Q3 2025**, not Q4 2025, and has no YEAR / QUARTER columns to check against.
-- **47 current QES Frame IDs have no match in the database view** (as of 2026-10-27): none of their licence numbers is on any of the view's rows, so they show only the Excel file's figures for Q3 2026.
-- **9 accounts assigned in Q3 2026 are suspended:** `aalali`, `aasalkatheeri`, `assalameri`, `ayalali`, `emalkhulaifi`, `fhbali`, `haalnasseri`, `hralhelali`, `saalromaithi`. They cannot sign in until reactivated.
+- **FDI quarters:** resolved. FDI's oldest quarter is correctly **Q3 2025**, since FDI has no Q4 (Q1, Q2 and Q3 only).
+- **15 current QES and 10 current FDI Frame IDs have no match in the database view** (as of 2026-10-27): no view row shares a licence number with them or, for a row without one, their exact name, so they show no Q3 2026 figures. Some are in the view under a branch or a different licence, and one licence number has a doubled prefix (`cncn-…`). The Frame IDs are not listed here, to keep record data out of git.
+- **9 accounts assigned in Q3 2026 are suspended** (see Admin → Users). They cannot sign in until reactivated.

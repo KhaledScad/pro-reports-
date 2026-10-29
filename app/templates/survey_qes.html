@@ -50,37 +50,30 @@
   <h3>{{ t('results') if result.mode == 'compare' else t('result') }}</h3>
   {% for c in result.calcs|reverse %}
   <details class="formula-box" data-remember="calc-formulas">
-    <summary style="cursor:pointer;"><strong>{{ c.period|period_label(lang) }} &mdash; {{ c.business_class }}</strong>
+    <summary style="cursor:pointer;"><strong>{{ c.period|period_label(lang) }} &mdash; {{ t('activity_' ~ c.business_class|lower) }}</strong>
     {% set src = period_sources.get(c.period) %}{% if src %}<span class="muted small">&middot; {{ t('frame_id') }} {{ src.frame_id }}{% if src.also %} ({{ t('also_reported_under') }} {{ src.also|join(', ') }}){% endif %}</span>{% endif %}
     <span class="muted small">&middot; {{ t('how_calculated') }}</span></summary>
     {% if c.business_class == "Trade" %}
-    <div class="formula-line">{{ t('gross_output') }} = Revenue + Inv.End &minus; Inv.Begin &minus; Raw material
+    <div class="formula-line">{{ t('gross_output') }} = {{ t('revenue') }} + {{ t('inventory_end') }} &minus; {{ t('inventory_start') }} &minus; {{ t('net_purchases') }}
       = {{ c.total_revenue|fmt }} + {{ c.end_inventory|fmt }} &minus; {{ c.begin_inventory|fmt }} &minus; {{ c.raw_material|fmt }} = <strong>{{ c.gross_output|fmt }}</strong></div>
-    <div class="formula-line">{{ t('intermediate_consumption') }} = Operations cost + Expenses
-      = {{ c.operations_cost|fmt }} + {{ c.total_expenses|fmt }} = <strong>{{ c.intermediate_consumption|fmt }}</strong>{% if c.ic_from_file %} <span class="muted small">({{ t('ic_from_file') }})</span>{% endif %}</div>
+    <div class="formula-line">{{ t('intermediate_consumption') }} = {{ t('operations_cost') }} + {{ t('bank_charges') }}
+      = {{ c.operations_cost|fmt }} + {{ c.bank_charges|fmt }} = <strong>{{ c.intermediate_consumption|fmt }}</strong>{% if c.ic_from_file %} <span class="muted small">({{ t('ic_from_file') }})</span>{% endif %}{% if c.operations_cost_from_ic %} <span class="muted small">({{ t('ops_from_ic') }})</span>{% endif %}</div>
     {% elif c.business_class == "Industry" %}
-    <div class="formula-line">{{ t('gross_output') }} = Revenue + Inv.End &minus; Inv.Begin
+    <div class="formula-line">{{ t('gross_output') }} = {{ t('revenue') }} + {{ t('inventory_end') }} &minus; {{ t('inventory_start') }}
       = {{ c.total_revenue|fmt }} + {{ c.end_inventory|fmt }} &minus; {{ c.begin_inventory|fmt }} = <strong>{{ c.gross_output|fmt }}</strong></div>
-    <div class="formula-line">{{ t('intermediate_consumption') }} = Operations cost + Bank charges + Raw material
-      = {{ c.operations_cost|fmt }} + {{ c.bank_charges|fmt }} + {{ c.raw_material|fmt }} = <strong>{{ c.intermediate_consumption|fmt }}</strong>{% if c.ic_from_file %} <span class="muted small">({{ t('ic_from_file') }})</span>{% endif %}</div>
+    <div class="formula-line">{{ t('intermediate_consumption') }} = {{ t('operations_cost') }} + {{ t('bank_charges') }} + {{ t('raw_material') }}
+      = {{ c.operations_cost|fmt }} + {{ c.bank_charges|fmt }} + {{ c.raw_material|fmt }} = <strong>{{ c.intermediate_consumption|fmt }}</strong>{% if c.ic_from_file %} <span class="muted small">({{ t('ic_from_file') }})</span>{% endif %}{% if c.operations_cost_from_ic %} <span class="muted small">({{ t('ops_from_ic_industry') }})</span>{% endif %}</div>
     {% else %}
-    <div class="formula-line">{{ t('gross_output') }} = Revenue = <strong>{{ c.gross_output|fmt }}</strong></div>
-    <div class="formula-line">{{ t('intermediate_consumption') }} = Operations cost + Expenses
-      = {{ c.operations_cost|fmt }} + {{ c.total_expenses|fmt }} = <strong>{{ c.intermediate_consumption|fmt }}</strong>{% if c.ic_from_file %} <span class="muted small">({{ t('ic_from_file') }})</span>{% endif %}</div>
+    <div class="formula-line">{{ t('gross_output') }} = {{ t('revenue') }} = <strong>{{ c.gross_output|fmt }}</strong></div>
+    <div class="formula-line">{{ t('intermediate_consumption') }} = {{ t('operations_cost') }} + {{ t('bank_charges') }}
+      = {{ c.operations_cost|fmt }} + {{ c.bank_charges|fmt }} = <strong>{{ c.intermediate_consumption|fmt }}</strong>{% if c.ic_from_file %} <span class="muted small">({{ t('ic_from_file') }})</span>{% endif %}{% if c.operations_cost_from_ic %} <span class="muted small">({{ t('ops_from_ic') }})</span>{% endif %}</div>
     {% endif %}
     <div class="formula-line">{{ t('added_value') }} = {{ t('gross_output') }} &minus; {{ t('intermediate_consumption') }}
       = {{ c.gross_output|fmt }} &minus; {{ c.intermediate_consumption|fmt }} = <strong>{{ c.added_value|fmt }}</strong></div>
-    {% if c.business_class == "Trade" %}
-    <div class="formula-line">{{ t('profit') }} = {{ t('gross_output') }} &minus; (Expenses &minus; Raw material)
-      = {{ c.gross_output|fmt }} &minus; ({{ c.total_expenses|fmt }} &minus; {{ c.raw_material|fmt }}) = <strong>{{ c.profit|fmt }}</strong></div>
-    {% elif c.business_class == "Industry" %}
-    <div class="formula-line">{{ t('profit') }} = {{ t('gross_output') }} &minus; Expenses
-      = {{ c.gross_output|fmt }} &minus; {{ c.total_expenses|fmt }} = <strong>{{ c.profit|fmt }}</strong></div>
-    {% else %}
-    <div class="formula-line">{{ t('profit') }} = Revenue &minus; Expenses = {{ c.total_revenue|fmt }} &minus; {{ c.total_expenses|fmt }} = <strong>{{ c.profit|fmt }}</strong></div>
-    {% endif %}
-    <div class="formula-line">{{ t('average_salary') }} = {{ t('compensation') }} &divide; Employees &divide; 3
+    <div class="formula-line">{{ t('average_salary') }} = {{ t('compensation') }} &divide; {{ t('employees') }} &divide; 3
       = {{ c.employee_salary|fmt }} &divide; {{ c.employees|fmt }} &divide; 3 = <strong>{{ c.average_salary|fmt }}</strong></div>
+    <div class="formula-line">{{ t('ic_pct') }} = {{ t('intermediate_consumption') }} &divide; {{ t('gross_output') }} &times; 100
+      = {{ c.intermediate_consumption|fmt }} &divide; {{ c.gross_output|fmt }} &times; 100 = <strong>{{ c.ic_pct|pct }}</strong></div>
   </details>
   {% if c.compensation_exceeds_expenditure %}
   <div class="notice bad small">{{ t('compensation_flag') }} ({{ t('compensation') }} {{ c.employee_salary|fmt }} &gt; {{ t('expenditure') }} {{ c.total_expenses|fmt }})</div>
@@ -88,26 +81,47 @@
   {% if c.compensation_exceeds_production %}
   <div class="notice bad small">{{ t('compensation_tp_flag') }} ({{ t('compensation') }} {{ c.employee_salary|fmt }} &gt; {{ t('gross_output') }} {{ c.gross_output|fmt }})</div>
   {% endif %}
+  {% if c.total_production_zero %}
+  <div class="notice bad small">{{ t('tp_zero_flag') }}</div>
+  {% endif %}
+  {% if c.total_production_negative %}
+  <div class="notice bad small">{{ t('tp_negative_flag') }} ({{ t('gross_output') }} {{ c.gross_output|fmt }})</div>
+  {% endif %}
+  {% if c.avg_compensation_low %}
+  <div class="notice bad small">{{ t('avg_comp_low_flag') }} ({{ t('average_salary') }} {{ c.average_salary|fmt }} &lt; 1,000)</div>
+  {% endif %}
 
-  <div class="fields-grid">
-    <div class="field"><span>{{ t('business_type') }}</span><strong>{{ c.business_type }}</strong></div>
-    <div class="field"><span>{{ t('revenue') }}</span><strong class="{{ 'positive' if c.total_revenue > 0 else '' }}">{{ c.total_revenue|fmt }}</strong></div>
-    <div class="field"><span>{{ t('expenditure') }}</span><strong>{{ c.total_expenses|fmt }}</strong></div>
-    <div class="field"><span>{{ t('gross_output') }}</span><strong>{{ c.gross_output|fmt }}</strong></div>
-    <div class="field"><span>{{ t('intermediate_consumption') }}</span><strong>{{ c.intermediate_consumption|fmt }}</strong></div>
-    <div class="field"><span>{{ t('added_value') }}</span><strong class="{{ 'positive' if c.added_value > 0 else 'negative' if c.added_value < 0 else '' }}">{{ c.added_value|fmt }}</strong></div>
-    <div class="field"><span>{{ t('profit') }}</span><strong class="{{ 'positive' if c.profit > 0 else 'negative' if c.profit < 0 else '' }}">{{ c.profit|fmt }}</strong></div>
-    <div class="field"><span>{{ t('employees') }}</span><strong>{{ c.employees|fmt }}</strong></div>
-    <div class="field"><span>{{ t('compensation') }}</span><strong class="{{ 'negative' if c.compensation_exceeds_expenditure or c.compensation_exceeds_production }}">{{ c.employee_salary|fmt }}</strong>{% if c.compensation_exceeds_expenditure %}<span class="sub">{{ t('compensation_exceeds') }}</span>{% endif %}{% if c.compensation_exceeds_production %}<span class="sub">{{ t('compensation_exceeds_tp') }}</span>{% endif %}</div>
-    <div class="field"><span>{{ t('average_salary') }}</span><strong>{{ c.average_salary|fmt }}</strong></div>
-    <div class="field"><span>{{ t('profit_pct') }}</span><strong>{{ c.profit_pct|pct }}</strong></div>
-    <div class="field"><span>{{ t('av_pct') }}</span><strong>{{ c.av_pct|pct }}</strong></div>
-    <div class="field"><span>{{ t('ic_pct') }}</span><strong>{{ c.ic_pct|pct }}</strong></div>
-    <div class="field"><span>{{ t('status') }}</span><strong>{{ c.validation_status }}</strong></div>
-    {% if c.comment_revenue %}<div class="field"><span>Revenue comment</span><strong>{{ c.comment_revenue }}</strong></div>{% endif %}
-    {% if c.comment_expense %}<div class="field"><span>Expense comment</span><strong>{{ c.comment_expense }}</strong></div>{% endif %}
-    {% if c.comment_inventory %}<div class="field"><span>Inventory comment</span><strong>{{ c.comment_inventory }}</strong></div>{% endif %}
-  </div>
+  {# Main figures in the first column, supporting figures in the second; folds like the formulas. #}
+  <details class="result-panel" open data-remember="qes-result-panel">
+    <summary>{{ t('qes_result_panel_title') }} <span class="muted small">&middot; {{ c.period|period_label(lang) }}</span></summary>
+    <div class="result-cols">
+      <div class="result-col primary">
+        <div class="field"><span>{{ t('gross_output') }}</span><strong class="{{ 'negative' if c.total_production_zero or c.total_production_negative }}">{{ c.gross_output|fmt }}</strong>{% if c.total_production_zero %}<span class="sub">{{ t('tp_zero') }}</span>{% elif c.total_production_negative %}<span class="sub">{{ t('tp_negative') }}</span>{% endif %}</div>
+        <div class="field"><span>{{ t('intermediate_consumption') }}</span><strong>{{ c.intermediate_consumption|fmt }}</strong></div>
+        <div class="field"><span>{{ t('added_value') }}</span><strong class="{{ 'positive' if c.added_value > 0 else 'negative' if c.added_value < 0 else '' }}">{{ c.added_value|fmt }}</strong></div>
+        <div class="field"><span>{{ t('employees') }}</span><strong>{{ c.employees|fmt }}</strong></div>
+        <div class="field"><span>{{ t('average_salary') }}</span><strong class="{{ 'negative' if c.avg_compensation_low }}">{{ c.average_salary|fmt }}</strong>{% if c.avg_compensation_low %}<span class="sub">{{ t('avg_comp_low') }}</span>{% endif %}</div>
+        <div class="field"><span>{{ t('ic_pct') }}</span><strong>{{ c.ic_pct|pct }}</strong></div>
+        <div class="field"><span>{{ t('status') }}</span><strong>{{ c.validation_status }}</strong></div>
+      </div>
+      <div class="result-col secondary">
+        {# The same file column: raw material for industry, net purchases for resale for trade; no meaning for other activities. #}
+        {% if c.business_class == "Industry" %}
+        <div class="field"><span>{{ t('raw_material') }}</span><strong>{{ c.raw_material|fmt }}</strong></div>
+        {% elif c.business_class == "Trade" %}
+        <div class="field"><span>{{ t('net_purchases') }}</span><strong>{{ c.raw_material|fmt }}</strong></div>
+        {% endif %}
+        <div class="field"><span>{{ t('compensation') }}</span><strong class="{{ 'negative' if c.compensation_exceeds_expenditure or c.compensation_exceeds_production }}">{{ c.employee_salary|fmt }}</strong>{% if c.compensation_exceeds_expenditure %}<span class="sub">{{ t('compensation_exceeds') }}</span>{% endif %}{% if c.compensation_exceeds_production %}<span class="sub">{{ t('compensation_exceeds_tp') }}</span>{% endif %}</div>
+        <div class="field"><span>{{ t('revenue') }}</span><strong>{{ c.total_revenue|fmt }}</strong></div>
+        <div class="field"><span>{{ t('expenses') }}</span><strong>{{ c.total_expenses|fmt }}</strong></div>
+        <div class="field"><span>{{ t('profit') }}</span><strong>{{ c.profit|fmt }}</strong></div>
+        {% set comments = [(t('revenue'), c.comment_revenue), (t('expenses'), c.comment_expense), (t('inventory'), c.comment_inventory)] %}
+        <div class="field stacked"><span>{{ t('comment') }}</span>
+          {% for kind, text in comments if text %}<strong><small class="muted">{{ kind }}:</small> {{ text }}</strong>{% else %}<strong>-</strong>{% endfor %}
+        </div>
+      </div>
+    </div>
+  </details>
 
   {% set groups = detail_map.get(c.period, []) %}
   {% if groups %}

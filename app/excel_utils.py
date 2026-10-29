@@ -12,7 +12,7 @@ from collections import Counter
 
 from openpyxl import load_workbook
 
-from .calc_common import normalize_header, period_label
+from .calc_common import clean, key_period, normalize_header, period_label
 
 FRAME_ID_TOKENS = {
     "frameid", "frame", "id", "establishmentid", "establishmentnumber",
@@ -99,13 +99,15 @@ def get_frame_id(row: dict) -> str:
 
 
 _MERGE_PREFIX_RE = re.compile(r"^((?:(?:left|right)_)+)", re.IGNORECASE)
-_QUARTER_LABEL_RE = re.compile(r"^(Q[1-4])_(\d{4})_(.+)$", re.IGNORECASE)
+_QUARTER_LABEL_RE = re.compile(r"^(Q[1-4])_(\d{4})_(?:Q?[1-4]_\d{4}_)?(.+)$", re.IGNORECASE)
 
 
 def _split_header(header: str, all_headers: set[str]) -> tuple[str, str | None, str]:
     """(merge prefix, quarter label, rest) of one column name. The Left_/Right_
     prefixes a table merge adds to clashing names only count as such when the
-    name without them carries a quarter label or also exists in the sheet."""
+    name without them carries a quarter label or also exists in the sheet.
+    What is left of an older label after the quarter's is not part of the rest
+    (QES 27-10's Q4_2025_2_2026_Total_Revenue: a Q2_2026_ block relabelled)."""
     m = _MERGE_PREFIX_RE.match(header)
     merge = m.group(1) if m else ""
     base = header[len(merge):]
@@ -138,20 +140,32 @@ class QuarterLayout:
     it takes a quarter the record has no figures for. A block whose label no
     other block shares (Q3_2026_) is taken as labelled.
 
+    A run of columns labelled for another block that sits inside a block goes
+    with the block around it: the file relabelled that block but missed them
+    (QES 27-10: Q2_2026_Comment_Revenue … _End_of_period between Q4_2025_
+    columns; the Q2_2026_ block's own copies of them, which the merge renamed
+    Right_Q2_2026_Comment_Revenue …, inside that block).
+
     A column without a quarter label that sits inside a block (Licence_Number,
     FDI's CURR_AS_Q3_D, or a merged copy such as Right_ESTABLISHMENT_NAME,
-    which belongs with the block after it) goes with that block. Columns
-    before the first block (Frame ID, ESTABLISHMENT_NAME) stay plain and serve
-    every quarter."""
+    which belongs with the block after it) goes with that block; one between
+    two blocks goes with the block before it (QES 27-10's Total_Employees,
+    the Q4_2025_ block's). Columns before the first block (Frame ID,
+    ESTABLISHMENT_NAME) stay plain and serve every quarter. Where two columns
+    land on one name, the first filled one counts."""
 
     def __init__(self, rows: list[dict]):
         self.headers = list(rows[0].keys()) if rows else []
         all_headers = set(self.headers)
         parts = [_split_header(h, all_headers) for h in self.headers]
         self.rest = [rest for _, _, rest in parts]
+        self.relabelled = [h for h, (merge, label, rest) in zip(self.headers, parts)
+                           if label and h[len(merge):].lower() != f"{label}_{rest}".lower()]
 
         ids: dict[tuple[str, str], int] = {}
         self.labelled = [ids.setdefault((merge, label), len(ids)) if label else None for merge, label, _ in parts]
+        self.joined = self._join_islands([label for _, label, _ in parts])
+        ids = {key: b for key, b in ids.items() if b in self.labelled}
         shared = Counter(label for _, label in ids)
         self.fixed = {b: label for (merge, label), b in ids.items() if not merge and shared[label] == 1}
         self.moving = [b for b in ids.values() if b not in self.fixed]
@@ -184,15 +198,45 @@ class QuarterLayout:
             return None
 
         self.block = list(self.labelled)
+        self.between: list[int] = []  # plain columns between two blocks, for the notes
         for i, (merge, label, rest) in enumerate(parts):
             if label or _is_frame_header_cell(rest):
                 continue
             before, after = nearest(i, -1), nearest(i, 1)
             if merge:  # a merged table's copy belongs with the block that follows it
                 self.block[i] = after if after is not None else before
-            elif before == after:  # plain column: only when it sits inside one block
+            elif before is not None and after is not None:  # plain column: inside a block, or after one
                 self.block[i] = before
+                if before != after:
+                    self.between.append(i)
         self._renames: dict[tuple, dict[str, str | None]] = {}
+
+    def _join_islands(self, labels: list[str | None]) -> list[tuple[list[str], int]]:
+        """Give each run of columns that sits between two columns of another
+        block to that block (see the class doc), when the run's label also
+        names columns outside it — a block of its own is never swallowed.
+        `labels` is each column's quarter label. Returns each run's headers
+        and the block it joined."""
+        label_count = Counter(label for label in labels if label)
+        joined = []
+        runs: list[list[int]] = []  # consecutive labelled columns of one block each
+        for i, b in enumerate(self.labelled):
+            if b is None:
+                continue
+            if runs and self.labelled[runs[-1][0]] == b:
+                runs[-1].append(i)
+                continue
+            if len(runs) >= 2 and self.labelled[runs[-2][0]] == b:
+                island = runs[-1]
+                if label_count[labels[island[0]]] > len(island):
+                    runs.pop()
+                    joined.append(([self.headers[n] for n in island], b))
+                    for n in island:
+                        self.labelled[n] = b
+                    runs[-1] += island + [i]
+                    continue
+            runs.append([i])
+        return joined
 
     def own_quarter(self, row: dict, b: int) -> str | None:
         year, quarter = self._year_quarter.get(b, (None, None))
@@ -220,7 +264,12 @@ class QuarterLayout:
         rename = self.renames(row)
         if not rename:
             return row
-        return {n: v for k, v in row.items() if (n := rename.get(k, k)) is not None}
+        out: dict = {}
+        for k, v in row.items():
+            n = rename.get(k, k)
+            if n is not None and (n not in out or clean(out[n]) == ""):  # two columns for one name: the first filled
+                out[n] = v
+        return out
 
     def renames(self, row: dict) -> dict[str, str | None]:
         """New name of each column of `row` that moves; None drops the column."""
@@ -232,32 +281,39 @@ class QuarterLayout:
     def _renames_for(self, place: dict[int, str | None]) -> dict[str, str | None]:
         quarter = {**self.fixed, **place}
         rename: dict[str, str | None] = {}
-        used = {h for h, b in zip(self.headers, self.labelled) if b is None or b in self.fixed}
+        spelling: dict[str, str] = {}  # one spelling per name, so two columns for it meet in apply
+
+        def target(i: int, b: int) -> str:
+            name = f"{quarter[b]}_{self.rest[i]}"
+            return spelling.setdefault(normalize_header(name), name)
+
         for i, h in enumerate(self.headers):
             b = self.labelled[i]
-            if b is None or b in self.fixed:
+            if b is None:
                 continue
             if quarter[b]:
-                target = f"{quarter[b]}_{self.rest[i]}"
-                used.add(target)
-                if target != h:
-                    rename[h] = target
+                if (t := target(i, b)) != h:
+                    rename[h] = t
             elif b not in self.prefixed:
                 rename[h] = None  # unplaced, and its own name would pass for its label's quarter
         for i, h in enumerate(self.headers):
             b = self.block[i]
-            if self.labelled[i] is not None or b is None or not quarter.get(b):
-                continue
-            target = f"{quarter[b]}_{self.rest[i]}"
-            if target not in used:
-                rename[h] = target
-                used.add(target)
+            if self.labelled[i] is None and b is not None and quarter.get(b):
+                rename[h] = target(i, b)
         return rename
 
     def notes(self, rows: list[dict]) -> list[str]:
-        """Short notes on the moving blocks, for the upload message."""
+        """Short notes on how columns were placed, for the upload message."""
+        notes = []
+        if self.relabelled:
+            notes.append(f"{len(self.relabelled)} columns such as {self.relabelled[0]} read without the older label "
+                         f"after the quarter's")
+        for headers, b in self.joined:
+            notes.append(f"{', '.join(headers)} read as {self.block_names[b]} (they sit inside that block)")
+        for i in self.between:
+            notes.append(f"{self.headers[i]} read as {self.block_names[self.block[i]]} (it follows that block)")
         if not self.moving:
-            return []
+            return notes
         differ = left_out = 0
         for row in rows:
             own = {b: self.own_quarter(row, b) for b in self.moving}
@@ -265,8 +321,8 @@ class QuarterLayout:
             left_out += any(own[b] and q is None for b, q in zip(self.moving, self.placement(row)))
         names = " / ".join(self.block_names[b] for b in self.moving)
         usual = " / ".join(self.usual[b] for b in self.moving if b in self.usual)
-        notes = [f"{names} columns placed by each record's own YEAR / QUARTER (mostly {usual}"
-                 + (f"; {differ} records differ)" if differ else ")")]
+        notes.append(f"{names} columns placed by each record's own YEAR / QUARTER (mostly {usual}"
+                     + (f"; {differ} records differ)" if differ else ")"))
         if left_out:
             notes.append(f"{left_out} records: a block whose YEAR / QUARTER repeats a quarter already in the record was left out")
         return notes
@@ -306,24 +362,17 @@ def long_rows_to_wide(rows: list[dict]) -> list[dict] | None:
 def label_plain_rows(rows: list[dict], quarter: str) -> tuple[list[dict], list[str]] | None:
     """`rows` with every column but the Frame ID under a Q#_YYYY_ prefix — a
     database view that returns one quarter's figures under plain names
-    (LIC_NO -> Q3_2026_LIC_NO). A row whose own YEAR / QUARTER name a quarter
-    goes under that quarter: the data's own label wins, so a view holding
-    Q1 2026 is never filed as Q3 2026. `quarter` serves rows without one.
-    Also returns notes for the import message. None when some column already
-    carries a quarter label: those rows are placed as a sheet's are."""
+    (LIC_NO -> Q3_2026_LIC_NO). Every row is `quarter`'s — the quarter the
+    admin set for the query — whatever its own YEAR / QUARTER cells say: the
+    QES view holds Q3 2026 although its rows say Q1. Also returns notes for
+    the import message. None when some column already carries a quarter
+    label: those rows are placed as a sheet's are."""
     headers = list(rows[0]) if rows else []
     all_headers = set(headers)
     if not headers or any(_split_header(h, all_headers)[1] for h in headers):
         return None
-    year = next((h for h in headers if normalize_header(h) == "year"), None)
-    quarter_col = next((h for h in headers if normalize_header(h) == "quarter"), None)
-    out, placed = [], Counter()
-    for row in rows:
-        q = (_cell_quarter(row.get(year), row.get(quarter_col)) if year and quarter_col else None) or quarter
-        placed[q] += 1
-        out.append({k if _is_frame_header_cell(k) else f"{q}_{k}": v for k, v in row.items()})
-    notes = [f"{n} rows read as {period_label(q)} ({q}_)" + ("" if q == quarter else " — their own YEAR / QUARTER")
-             for q, n in placed.most_common()]
+    out = [{k if _is_frame_header_cell(k) else f"{quarter}_{k}": v for k, v in row.items()} for row in rows]
+    notes = [f"{len(out)} rows read as {period_label(quarter)} ({quarter}_)"]
     frames = Counter(get_frame_id(row) for row in out)
     frames.pop("", None)  # rows without a Frame ID are left out anyway
     repeated = sum(1 for n in frames.values() if n > 1)
@@ -372,6 +421,61 @@ def rows_for_survey(file_bytes: bytes, sheet_name: str | None = None) -> tuple[l
     return out, notes
 
 
+def quarter_records(rows: list[dict], source: str, quarter: str) -> tuple[list[dict], list[str]]:
+    """One sheet uploaded as `quarter` alone (Admin → upload, a quarter
+    picked): {frame_id, data} records with every column but the Frame ID
+    under `quarter`'s prefix — plain names (Total_Revenue), the file's own
+    label whatever it says (Q2_2026_…, Q4_2025_2_2026_…), merged copies
+    (Right_Licence_Number). A sheet with several quarters' blocks gives only
+    `quarter`'s (ValueError when it has none). Also returns notes for the
+    upload message."""
+    placed, notes = normalize_quarter_columns(rows) if rows else ([], [])
+    present = {key_period(k) for r in placed for k in r} - {None}
+    if len(present) > 1 and quarter not in present:
+        raise ValueError(f"{source}: no {period_label(quarter)} columns — it holds "
+                         f"{', '.join(period_label(q) for q in sorted(present, key=lambda q: (q[3:], q[1])))}. "
+                         "Pick one of those, or upload it for every quarter in it.")
+    if len(present) > 1:
+        notes.append(f"only its {quarter}_ columns are read")
+    else:
+        notes = [f"its {next(iter(present))}_ columns read as {quarter}"] if present and quarter not in present else []
+    out, own = [], Counter()
+    for row in placed:
+        frame_id = get_frame_id(row)
+        if not frame_id:
+            continue
+        main = next((k for k in row if _is_frame_header_cell(k)), next(iter(row)))
+        data = {main: row[main]}
+        for k, v in row.items():
+            p = key_period(k)
+            if k == main or (len(present) > 1 and p not in (quarter, None)):
+                continue
+            name = f"{quarter}_{k[len(p) + 1:] if p else k}"
+            if name not in data or clean(data[name]) == "":  # two columns for one name: the first filled
+                data[name] = v
+        if (q := _cell_quarter(data.get(f"{quarter}_YEAR"), data.get(f"{quarter}_QUARTER"))) and q != quarter:
+            own[q] += 1
+        data["__sheet"] = source
+        out.append({"frame_id": frame_id, "data": data})
+    if own:
+        notes.append(f"{sum(own.values())} rows' own YEAR / QUARTER name another quarter "
+                     f"(mostly {own.most_common(1)[0][0]}); read as {quarter}, the quarter picked")
+    repeated = sum(1 for n in Counter(r["frame_id"] for r in out).values() if n > 1)
+    if repeated:
+        notes.append(f"{repeated} Frame IDs are on more than one row")
+    return out, notes
+
+
+def rows_for_quarter(file_bytes: bytes, sheet_name: str | None, quarter: str) -> tuple[list[dict], list[str]]:
+    """rows_for_survey for a file uploaded as one quarter (quarter_records)."""
+    out, notes = [], []
+    for sname, rows in read_workbook(file_bytes, sheet_name).items():
+        records, sheet_notes = quarter_records(rows, sname, quarter)
+        out += records
+        notes += sheet_notes
+    return out, notes
+
+
 def _frame_id_text(value) -> str:
     """A Frame ID as text — Excel may hand a number over as 1206003918.0."""
     if isinstance(value, float) and value.is_integer():
@@ -406,6 +510,38 @@ def parse_assignment_sheet(file_bytes: bytes, sheet_name: str | None = None) -> 
         raise ValueError("No auditor list found: the sheet needs a Frame ID column (e.g. Concat_Frame ID) "
                          "and an Auditor_User_Name or Auditor Name column.")
     return entries
+
+
+def parse_frame_map_sheet(file_bytes: bytes, sheet_name: str | None = None) -> tuple[list[dict], list[str]]:
+    """The old -> new Frame ID list (Admin -> Frame ID map): one row per
+    establishment with a new and an old Frame ID column (NEW_FRAME_ID,
+    OLD FRAME_ID) and, if there, its name (ENTERPRISE_NAME_EN). Returns
+    ([{old, new, name}], the old Frame IDs listed with more than one new one —
+    their first row counts)."""
+    for rows in read_workbook(file_bytes, sheet_name).values():
+        headers = list(rows[0]) if rows else []
+        norm = {h: normalize_header(h) for h in headers}
+        new_col = next((h for h in headers if "new" in norm[h] and "frame" in norm[h]), None)
+        old_col = next((h for h in headers if "old" in norm[h] and "frame" in norm[h]), None)
+        if not (new_col and old_col):
+            continue
+        names = [h for h in headers if "name" in norm[h]]
+        name_col = next((h for h in names if norm[h].endswith("en")), names[0] if names else None)
+        pairs, seen, conflicts = [], {}, []
+        for row in rows:
+            old, new = _frame_id_text(row[old_col]), _frame_id_text(row[new_col])
+            if not old or not new or old == new or old.lower() == "none" or new.lower() == "none":
+                continue
+            if old.lower() in seen:
+                if seen[old.lower()] != new and old not in conflicts:
+                    conflicts.append(old)
+                continue
+            seen[old.lower()] = new
+            pairs.append({"old": old, "new": new, "name": str(row.get(name_col) or "").strip() if name_col else ""})
+        if pairs:
+            return pairs, conflicts
+    raise ValueError("No Frame ID map found: the sheet needs a new Frame ID column (e.g. NEW_FRAME_ID) "
+                     "and an old one (e.g. OLD_FRAME_ID).")
 
 
 def _is_account_header_cell(value) -> bool:

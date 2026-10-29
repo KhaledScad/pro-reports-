@@ -117,8 +117,8 @@
           <td>{{ ir.period|period_label(lang) }}</td>
           <td>{% if ir.license and not ir.license_in_quarter %}<span class="muted">{{ ir.license }}</span>{% else %}{{ ir.license or '-' }}{% endif %}</td>
           <td>{{ ir.isic4 or '-' }}</td>
-          <td class="{{ '' if ir.is_base else ('negative' if ir.changed else 'positive') }}">
-            {{ t('base_period') if ir.is_base else (t('changed') if ir.changed else t('no_change')) }}
+          <td class="{{ '' if ir.is_base or ir.no_data else ('negative' if ir.changed else 'positive') }}">
+            {{ t('base_period') if ir.is_base else (t('no_data') if ir.no_data else (t('changed') if ir.changed else t('no_change'))) }}
           </td>
         </tr>
         {% endfor %}

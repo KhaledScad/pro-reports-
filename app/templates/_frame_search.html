@@ -3,6 +3,7 @@
    establishment name to filter it. They list only the Frame IDs this user can open
    (auth.visible_records: an admin all of them, anyone else those assigned to them),
    and of those only the current distribution (search_options, app.search_choices).
+   An old Frame ID (the admin's Frame ID map) is in its new one's label, so typing it finds it.
    Picking one clears the other; the server opens the Frame ID if both are sent. #}
 {% set options = search_options if search_options is defined else frame_options %}
 {% set license_options = license_choices(options) %}
@@ -14,7 +15,7 @@
            onclick="try { this.showPicker(); } catch (e) {}"
            oninput="if (this.value) document.getElementById('license').value = '';">
     <datalist id="frame_id_options">
-      {% for f in options %}<option value="{{ f.frame_id }}">{{ f.name }}{% if f.license %} &middot; {{ f.license }}{% endif %}</option>{% endfor %}
+      {% for f in options %}<option value="{{ f.frame_id }}">{{ f.name }}{% if f.license %} &middot; {{ f.license }}{% endif %}{% if f.old %} &middot; {{ t('old_frame_id') }} {{ f.old|join(', ') }}{% endif %}</option>{% endfor %}
     </datalist>
   </div>
   <div class="frame-search-or">{{ t('or') }}</div>

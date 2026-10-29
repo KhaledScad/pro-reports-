@@ -8,7 +8,8 @@ from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 
-from .database import uae_time
+from .calc_common import period_label
+from .database import uae_clock, uae_time
 
 HEADER_FILL = PatternFill(start_color="1F2937", end_color="1F2937", fill_type="solid")
 HEADER_FONT = Font(color="FFFFFF", bold=True)
@@ -64,3 +65,19 @@ def build_assignments_workbook(auditors: list[dict]) -> bytes:
 
 def build_users_workbook(users: list[dict]) -> bytes:
     return _build_workbook("Users", USER_COLUMNS, users)
+
+
+IMPORT_HISTORY_COLUMNS = [("Time (UAE)", 22, "time"), ("Survey", 10, "survey"), ("Frame ID", 18, "frame_id"),
+                          ("Change", 12, "change_type"), ("Quarter", 12, "quarter"), ("Column", 34, "column"),
+                          ("Old value", 24, "old"), ("New value", 24, "new"), ("By", 16, "username")]
+
+
+def build_import_history_workbook(entries: list[dict]) -> bytes:
+    """The database import history (database.import_history), one row per
+    changed value; a removed Frame ID gets one row with no column."""
+    rows = []
+    for e in entries:
+        base = {**e, "time": uae_clock(e["time"]), "change_type": e["change_type"].capitalize(),
+                "quarter": period_label(e["quarter"]) if e["quarter"] else ""}
+        rows += [{**base, "column": c, "old": old, "new": new} for c, old, new in e["fields"]] or [base]
+    return _build_workbook("Import history", IMPORT_HISTORY_COLUMNS, rows)

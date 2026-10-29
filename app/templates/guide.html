@@ -3,7 +3,7 @@
 {% block content %}
 {# The user guide. Example screens use made-up numbers that follow the real formulas:
    Trade quarter — Revenue 250,000, Inventory end 8,000, start 5,000, Raw material 40,000,
-   Operations cost 15,000, Expenditure 120,000. #}
+   Operations cost 15,000, Banking charges 2,000, Expenditure 120,000. #}
 {% set ul_style = "margin:6px 0 0; padding-inline-start:20px; line-height:1.6;" %}
 <h2>{{ t('guide_title') }}</h2>
 <p class="muted">{{ t('guide_intro') }}</p>
@@ -127,16 +127,33 @@
             <div class="formula-box">
               <strong>{{ 'Q2_2026'|period_label(lang) }} &mdash; Trade</strong>
               <div class="formula-line">{{ t('gross_output') }} = 250,000 + 8,000 &minus; 5,000 &minus; 40,000 = <strong>213,000</strong></div>
-              <div class="formula-line">{{ t('intermediate_consumption') }} = 15,000 + 120,000 = <strong>135,000</strong></div>
-              <div class="formula-line">{{ t('added_value') }} = 213,000 &minus; 135,000 = <strong>78,000</strong></div>
-              <div class="formula-line">{{ t('profit') }} = 213,000 &minus; (120,000 &minus; 40,000) = <strong>133,000</strong></div>
+              <div class="formula-line">{{ t('intermediate_consumption') }} = 15,000 + 2,000 = <strong>17,000</strong></div>
+              <div class="formula-line">{{ t('added_value') }} = 213,000 &minus; 17,000 = <strong>196,000</strong></div>
+              <div class="formula-line">{{ t('average_salary') }} = 108,000 &divide; 12 &divide; 3 = <strong>3,000</strong></div>
+              <div class="formula-line">{{ t('ic_pct') }} = 17,000 &divide; 213,000 &times; 100 = <strong>7.98%</strong></div>
             </div>
-            <div class="fields-grid">
-              <div class="field"><span>{{ t('revenue') }}</span><strong class="positive">250,000</strong></div>
-              <div class="field"><span>{{ t('gross_output') }}</span><strong>213,000</strong></div>
-              <div class="field"><span>{{ t('added_value') }}</span><strong class="positive">78,000</strong></div>
-              <div class="field"><span>{{ t('av_pct') }}</span><strong>36.62%</strong></div>
-            </div>
+            <details class="result-panel" open>
+              <summary>{{ t('qes_result_panel_title') }}</summary>
+              <div class="result-cols">
+                <div class="result-col primary">
+                  <div class="field"><span>{{ t('gross_output') }}</span><strong>213,000</strong></div>
+                  <div class="field"><span>{{ t('intermediate_consumption') }}</span><strong>17,000</strong></div>
+                  <div class="field"><span>{{ t('added_value') }}</span><strong class="positive">196,000</strong></div>
+                  <div class="field"><span>{{ t('employees') }}</span><strong>12</strong></div>
+                  <div class="field"><span>{{ t('average_salary') }}</span><strong>3,000</strong></div>
+                  <div class="field"><span>{{ t('ic_pct') }}</span><strong>7.98%</strong></div>
+                  <div class="field"><span>{{ t('status') }}</span><strong>Positive value added</strong></div>
+                </div>
+                <div class="result-col secondary">
+                  <div class="field"><span>{{ t('net_purchases') }}</span><strong>40,000</strong></div>
+                  <div class="field"><span>{{ t('compensation') }}</span><strong>108,000</strong></div>
+                  <div class="field"><span>{{ t('revenue') }}</span><strong>250,000</strong></div>
+                  <div class="field"><span>{{ t('expenses') }}</span><strong>120,000</strong></div>
+                  <div class="field"><span>{{ t('profit') }}</span><strong class="positive">133,000</strong></div>
+                  <div class="field stacked"><span>{{ t('comment') }}</span><strong>-</strong></div>
+                </div>
+              </div>
+            </details>
           </div>
         </div>
       </div>
@@ -174,20 +191,35 @@
 
     <h4 style="margin:18px 0 8px;">{{ t('guide_qes_activity_title') }}</h4>
     <p>{{ t('guide_qes_activity_desc') }}</p>
-    <div class="formula-box">
-      <div class="formula-line">{{ t('guide_qes_trade') }}</div>
-      <div class="formula-line">{{ t('guide_qes_industry') }}</div>
-      <div class="formula-line">{{ t('guide_qes_construction') }}</div>
+    {# The formulas of calculations_qes.calc_qes_period, one row per activity. #}
+    {% set tp_inventory = t('revenue') ~ ' + ' ~ t('inventory_end') ~ ' − ' ~ t('inventory_start') %}
+    {% set ic_basic = t('operations_cost') ~ ' + ' ~ t('bank_charges') %}
+    {% set qes_formulas = [
+         ('trade', tp_inventory ~ ' − ' ~ t('net_purchases'), ic_basic),
+         ('industry', tp_inventory, ic_basic ~ ' + ' ~ t('raw_material')),
+         ('construction', t('revenue'), ic_basic),
+         ('transport', t('revenue'), ic_basic)] %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>{{ t('guide_qes_table_activity') }}</th><th>{{ t('gross_output') }}</th>
+          <th>{{ t('intermediate_consumption') }}</th></tr></thead>
+        <tbody>
+          {% for activity, tp, ic in qes_formulas %}
+          <tr><td><strong>{{ t('activity_' ~ activity) }}</strong></td><td>{{ tp }}</td><td>{{ ic }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
     </div>
-    <p class="muted small">{{ t('guide_qes_ic_file') }}</p>
+    <ul class="muted small" style="{{ ul_style }}">
+      <li>{{ t('guide_qes_trade_note') }}</li>
+      <li>{{ t('guide_qes_ic_file') }}</li>
+      <li>{{ t('guide_qes_ops_from_ic') }}</li>
+    </ul>
 
     <h4 style="margin:18px 0 8px;">{{ t('guide_qes_shared_title') }}</h4>
     <div class="formula-box">
       <div class="formula-line">{{ t('guide_qes_added_value') }}</div>
-      <div class="formula-line">{{ t('guide_qes_profit') }}</div>
       <div class="formula-line">{{ t('guide_qes_avg_salary') }}</div>
-      <div class="formula-line">{{ t('guide_qes_profit_pct') }}</div>
-      <div class="formula-line">{{ t('guide_qes_av_pct') }}</div>
       <div class="formula-line">{{ t('guide_qes_ic_pct') }}</div>
     </div>
   </div>
@@ -268,9 +300,17 @@
               <div class="formula-line">{{ t('calculated_equity') }} = 302,400 &minus; 198,000 = <strong>104,400</strong></div>
               <div class="formula-line">{{ t('difference') }} = 104,400 &minus; 104,400 = <strong class="positive">0</strong></div>
             </div>
-            <div class="fields-grid">
-              <div class="field"><span>{{ t('equity_in_form') }}</span><strong>104,400</strong></div>
-              <div class="field"><span>{{ t('status') }}</span><strong class="positive">Balanced</strong></div>
+            <div class="result-cols" style="padding:0;">
+              <div class="result-col primary">
+                <strong>{{ t('current_period') }}</strong>
+                <div class="field"><span>{{ t('total_equity') }}</span><strong>104,400</strong></div>
+                <div class="field"><span>{{ t('status') }}</span><strong class="positive">{{ t('balanced') }}</strong></div>
+              </div>
+              <div class="result-col secondary">
+                <strong>{{ t('prev_period') }}</strong>
+                <div class="field"><span>{{ t('total_equity') }}</span><strong>98,000</strong></div>
+                <div class="field"><span>{{ t('status') }}</span><strong class="positive">{{ t('balanced') }}</strong></div>
+              </div>
             </div>
           </div>
         </div>

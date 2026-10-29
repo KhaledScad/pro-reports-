@@ -204,7 +204,7 @@ fdi_calc_rows = [
     ["CURR_LIAB_Q5C / CURR_LIAB_Q5D", "Form item", "Optional", "Number", "All", "Current-liability items C and D (form Q5).", "78,400 / 47,040"],
     ["LNG_LIAB_Q6C / LNG_LIAB_Q6D", "Form item", "Optional", "Number", "All", "Long-term-liability items C and D (form Q6).", "117,040 / 53,200"],
     ["…_PREV (e.g. CURR_AS_Q3_D_PREV)", "Form item", "Optional", "Number", "All", "The same item's previous-period value, shown under it.", "93,100"],
-    ["EQ_Q7_TOTAL_PREV / EQ_Q7_7_3_VAL_PREV", "Form item", "Optional", "Number", "All", "Previous-period total equity (7) and other equity (7.3). Shown under Equity in form and 7.3 on the calculation and comparison pages; not part of any check.", "470,000 / 185,000"],
+    ["CURR_AS_Q3_TOTAL_PREV / NCURR_AS_Q4_TOTAL_PREV / CURR_LIAB_Q5_TOTAL_PREV / LNG_LIAB_Q6_TOTAL_PREV / EQ_Q7_TOTAL_PREV / EQ_Q7_7_1_PREV / EQ_Q7_7_2_PREV / EQ_Q7_7_3_VAL_PREV", "Previous period", "Optional", "Number", "All", "The previous period's figures as the quarter's own form reports them. They fill the Prev column of the result panel, beside Current, with the same totals, checks and status; a missing column shows as a dash. EQ_Q7_TOTAL_PREV and EQ_Q7_7_3_VAL_PREV are also shown on the comparison page.", "470,000 / 185,000"],
 
     sec("Calculated outputs (produced by the tool — do not upload these)"),
     ["Total Assets", "Calculated", "—", "Number", "All", "= Total_of_Current_Assets + Total_of_Non-Current_Assets.", "851,200"],

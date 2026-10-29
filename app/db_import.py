@@ -84,7 +84,7 @@ _LABEL_RE = re.compile(r"^(Q[1-4]_\d{4}_)?(.+)$", re.IGNORECASE)
 
 def to_excel_names(kind: str, records: list[dict]) -> None:
     """Copy, in place, each column the database names differently from the
-    Excel file under the Excel name too (Q3_2026_MAIN_REVENUE ->
+    Excel file under the Excel name too (Q3_2026_T_3_TOTAL ->
     Q3_2026_Total_Revenue). For a quarter the Excel upload also holds, the
     database's value then replaces the Excel file's instead of standing beside
     it. The database's own name stays, for the lookups that read it."""
@@ -101,11 +101,35 @@ def to_excel_names(kind: str, records: list[dict]) -> None:
 
 # -------------------------------------------------------------- quarter ---
 
-def latest_quarter(today: date | None = None) -> str:
-    """The newest quarter that has ended: Q3_2026 from October to December 2026."""
+# The quarters each survey is collected in. FDI runs three times a year —
+# Q1, Q2 and Q3, no Q4 — so after Q3 2025 its next quarter is Q1 2026.
+SURVEY_QUARTERS = {"FDI": (1, 2, 3)}
+ALL_QUARTERS = (1, 2, 3, 4)
+
+
+def survey_quarters(kind: str | None) -> tuple[int, ...]:
+    """The quarter numbers `kind` is collected in (Q1–Q4 unless listed above)."""
+    return SURVEY_QUARTERS.get((kind or "").upper(), ALL_QUARTERS)
+
+
+def fit_quarter(kind: str | None, quarter: str) -> str:
+    """`quarter` (Q#_YYYY), or the newest quarter before it that `kind` is
+    collected in: Q4_2026 is Q3_2026 for FDI. Anything else comes back as is."""
+    m = re.fullmatch(r"Q([1-4])_(\d{4})", quarter or "")
+    if not m:
+        return quarter
+    q, year, allowed = int(m.group(1)), int(m.group(2)), survey_quarters(kind)
+    while q not in allowed:
+        q, year = (q - 1, year) if q > 1 else (4, year - 1)
+    return f"Q{q}_{year}"
+
+
+def latest_quarter(today: date | None = None, kind: str | None = None) -> str:
+    """The newest quarter that has ended: Q3_2026 from October to December
+    2026. For FDI (no Q4) it stays Q3_2026 from January to March 2027 too."""
     today = today or date.today()
     ended = (today.month - 1) // 3
-    return f"Q{ended}_{today.year}" if ended else f"Q4_{today.year - 1}"
+    return fit_quarter(kind, f"Q{ended}_{today.year}" if ended else f"Q4_{today.year - 1}")
 
 
 def quarter_setting(settings: dict) -> str:
@@ -113,13 +137,16 @@ def quarter_setting(settings: dict) -> str:
     return settings.get("db_quarter") or latest_quarter()
 
 
-def quarter_choices(saved: str = "", count: int = 8) -> list[str]:
+def quarter_choices(saved: str = "", count: int = 8, kind: str | None = None) -> list[str]:
     """The quarters the Admin page offers, newest first: the last `count`
-    ended ones, plus `saved` when it is older."""
-    q, year = int(latest_quarter()[1]), int(latest_quarter()[3:])
+    ended ones `kind` is collected in (FDI: no Q4), plus `saved` when it is
+    older."""
+    latest = latest_quarter(kind=kind)
+    q, year, allowed = int(latest[1]), int(latest[3:]), survey_quarters(kind)
     out = []
-    for _ in range(count):
-        out.append(f"Q{q}_{year}")
+    while len(out) < count:
+        if q in allowed:
+            out.append(f"Q{q}_{year}")
         q, year = (q - 1, year) if q > 1 else (4, year - 1)
     if _QUARTER_SETTING_RE.match(saved or "") and saved not in out:
         out.append(saved)
@@ -136,9 +163,10 @@ def clean_quarter(value: str) -> str:
 
 def _query_quarter(kind: str, settings: dict) -> str | None:
     """The quarter `kind`'s unlabelled query columns go under — none for the
-    annual AES / FIS ({YYYY}_ISIC4 columns) or with ROW_QUARTERS."""
+    annual AES / FIS ({YYYY}_ISIC4 columns) or with ROW_QUARTERS. The setting
+    is shared by QES and FDI, so a Q4 setting reads as Q3 for FDI (no Q4)."""
     quarter = quarter_setting(settings)
-    return quarter if kind in db.SURVEY_TYPES and quarter != ROW_QUARTERS else None
+    return fit_quarter(kind, quarter) if kind in db.SURVEY_TYPES and quarter != ROW_QUARTERS else None
 
 
 # ----------------------------------------------------------- connection ---
@@ -297,7 +325,7 @@ def test_connection(settings: dict) -> str:
 
 def column_notes(kind: str, records: list[dict], renamed: bool = True) -> list[str]:
     """Which columns `kind`'s pages read come from a query column the Excel
-    file names differently (MAIN_REVENUE as Total_Revenue; with `renamed`),
+    file names differently (T_3_TOTAL as Total_Revenue; with `renamed`),
     and which are not in the query at all — checked in its newest quarter."""
     columns = dict.fromkeys(k for r in records for k in r["data"])
     periods = get_periods(columns)
@@ -345,30 +373,69 @@ def status(kind: str, settings: dict | None = None) -> dict | None:
     return json.loads(raw) if raw else None
 
 
-def record_changes(kind: str, records: list[dict]) -> dict[str, list[str]]:
+CHANGE_KINDS = ("updated", "new", "removed")
+
+
+def _values(data: dict) -> dict:
+    """A record's values by plain column name (no quarter label), as they are
+    stored (JSON), without the Frame ID column and the import's own __sheet."""
+    return {_plain_name(k): json.loads(json.dumps(v, default=str)) for k, v in data.items()
+            if k != "__sheet" and not excel_utils._is_frame_header_cell(k)}
+
+
+def _same(a, b) -> bool:
+    return a == b or (a in (None, "") and b in (None, ""))
+
+
+def history_entries(old: list[dict], new: list[dict]) -> list[dict]:
+    """What an import of `new` records changes, per Frame ID, compared with
+    the database part loaded now (`old`): {frame_id, change, quarter, fields}
+    with change "new" (not loaded before; fields: its values), "updated" (some
+    value differs; fields: those values) or "removed" (no longer returned by
+    the query; no fields). fields are [column, old value, new value]. Values
+    are compared by column name, whatever quarter they are filed under, so
+    moving the data to another quarter changes no value."""
+    def by_frame(recs: list[dict]) -> dict[str, dict]:
+        out: dict[str, dict] = {}
+        for r in recs:  # a Frame ID on more than one row: its last row's values count
+            out.setdefault(str(r["frame_id"]), {}).update(r["data"])
+        return out
+    before, after = by_frame(old), by_frame(new)
+    entries = []
+    for frame in sorted(before.keys() | after.keys()):
+        was, now = _values(before.get(frame, {})), _values(after.get(frame, {}))
+        if frame not in before:
+            change, fields = "new", [[k, None, v] for k, v in now.items() if v not in (None, "")]
+        elif frame not in after:
+            change, fields = "removed", []
+        else:
+            change, fields = "updated", [[k, was.get(k), now.get(k)] for k in dict.fromkeys([*was, *now])
+                                         if not _same(was.get(k), now.get(k))]
+            if not fields:
+                continue
+        periods = get_periods(after.get(frame) or before[frame])
+        entries.append({"frame_id": frame, "change": change, "quarter": periods[-1] if periods else "", "fields": fields})
+    return entries
+
+
+def record_changes(kind: str, records: list[dict], entries: list[dict] | None = None) -> dict[str, list[str]]:
     """The Frame IDs an import of `records` changes, compared with the
-    database part loaded now: "updated" (any value differs), "new" (not loaded
-    before) and "removed" (no longer returned by the query)."""
-    def by_frame(recs: list[dict]) -> dict[str, list[str]]:
-        out: dict[str, list[str]] = {}
-        for r in recs:
-            out.setdefault(str(r["frame_id"]), []).append(json.dumps(r["data"], sort_keys=True, default=str))
-        return {f: sorted(v) for f, v in out.items()}
-    old = by_frame(db.stored_records(kind, database=True))
-    new = by_frame(records)
-    return {"updated": sorted(f for f in new if f in old and new[f] != old[f]),
-            "new": sorted(f for f in new if f not in old),
-            "removed": sorted(f for f in old if f not in new)}
+    database part loaded now: "updated" (some value differs), "new" (not
+    loaded before) and "removed" (no longer returned by the query). Takes the
+    import's history_entries when they are already worked out."""
+    if entries is None:
+        entries = history_entries(db.stored_records(kind, database=True), records)
+    return {k: [e["frame_id"] for e in entries if e["change"] == k] for k in CHANGE_KINDS}
 
 
 def _changes_text(changes: dict[str, list[str]]) -> str:
-    return ", ".join(f"{len(changes[k])} {k}" for k in ("updated", "new", "removed"))
+    return ", ".join(f"{len(changes[k])} {k}" for k in CHANGE_KINDS)
 
 
 def _changed_frames_text(changes: dict[str, list[str]], limit: int = 30) -> str:
     """The changed Frame IDs for the activity log, at most `limit` of each kind."""
     parts = []
-    for k in ("updated", "new", "removed"):
+    for k in CHANGE_KINDS:
         if frames := changes[k]:
             more = f" (+{len(frames) - limit} more)" if len(frames) > limit else ""
             parts.append(f"{k} Frame IDs: {', '.join(frames[:limit])}{more}")
@@ -397,9 +464,12 @@ def import_dataset(kind: str, username: str = "SYSTEM", role: str = "SYSTEM", ip
                 if not automatic:
                     db.add_log(username, role, f"{kind}_DB_IMPORTED", message, ip)
                 return True, message
-            changes = record_changes(kind, records)  # before the old database part is replaced
+            # Worked out before the old database part is replaced.
+            entries = history_entries(db.stored_records(kind, database=True), records)
+            changes = record_changes(kind, records, entries)
             count = db.replace_records(kind, records, f"{db.DATABASE_SOURCE}{describe(settings.get('db_url', ''))}")
             db.save_settings({f"hash_{kind}": digest, f"loaded_at_{kind}": db.last_load(kind, database=True)[1]})
+            db.add_import_history(kind, entries, "auto-refresh" if automatic else username)
             if excel := db.record_count(kind, database=False):
                 notes.append(f"the Excel upload's {excel} records are kept for the other quarters and the columns the query does not return")
             message = (f"{kind}: {count} records imported ({_changes_text(changes)}) from {describe(settings.get('db_url', ''))}"
