@@ -189,10 +189,11 @@ fdi_calc_rows = [
     ["ENU_Supervisor_User_Name", "Assignment", "Optional", "Text", "All", "Username of the enumerator's supervisor; also gives that Supervisor access.", "sup1"],
 
     sec("Per-quarter asset equation inputs — prefix each with the quarter, e.g. Q3_2026_Total_Equity"),
-    ["Total_of_Current_Assets", "Financial input", "Required", "Number", "All", "Total current assets at the end of the quarter.", "313,600"],
-    ["Total_of _Non-Current_Assets", "Financial input", "Required", "Number", "All", "Total non-current assets. (The 20-10 layout's Q1 2026 copy has no quarter prefix; the tool attaches it to Q1 2026 by its position.)", "537,600"],
-    ["Total_of_Current_Liabilities", "Financial input", "Required", "Number", "All", "Total current liabilities.", "156,800"],
-    ["Total_of_Long-Term_Liabilities", "Financial input", "Required", "Number", "All", "Total long-term (non-current) liabilities.", "212,800"],
+    ["CURR_AS_Q3_TOTAL / NCURR_AS_Q4_TOTAL / CURR_LIAB_Q5_TOTAL / LNG_LIAB_Q6_TOTAL", "Financial input", "Optional", "Number", "All", "The four totals under the database view's names (a database quarter). A quarter without them is an Excel quarter, read from the Total_of_… columns below with current and non-current swapped.", "313,600 / 537,600 / 156,800 / 212,800"],
+    ["Total_of_Current_Assets", "Financial input", "Required", "Number", "All", "In the FDI Excel files this column holds non-current assets (current and non-current are swapped there), so it is read as Non-current assets.", "313,600"],
+    ["Total_of _Non-Current_Assets", "Financial input", "Required", "Number", "All", "In the FDI Excel files this column holds current assets, so it is read as Current assets. (The 20-10 layout's Q1 2026 copy has no quarter prefix; the tool attaches it to Q1 2026 by its position.)", "537,600"],
+    ["Total_of_Current_Liabilities", "Financial input", "Required", "Number", "All", "In the FDI Excel files this column holds non-current (long-term) liabilities, so it is read as Non-current liabilities.", "156,800"],
+    ["Total_of_Long-Term_Liabilities", "Financial input", "Required", "Number", "All", "In the FDI Excel files this column holds current liabilities, so it is read as Current liabilities.", "212,800"],
     ["Total_Equity", "Financial input", "Required", "Number", "All", "Equity as reported on the survey form; the anchor value the calculation is checked against.", "481,600"],
     ["7.2_Paid-up _Capital_Stock", "Financial input", "Required", "Number", "All", "Paid-up capital (form item 7.2).", "288,960"],
     ["7.3_Other_Equity", "Financial input", "Required", "Number", "All", "Other equity (form item 7.3).", "192,640"],
@@ -207,13 +208,13 @@ fdi_calc_rows = [
     ["CURR_AS_Q3_TOTAL_PREV / NCURR_AS_Q4_TOTAL_PREV / CURR_LIAB_Q5_TOTAL_PREV / LNG_LIAB_Q6_TOTAL_PREV / EQ_Q7_TOTAL_PREV / EQ_Q7_7_1_PREV / EQ_Q7_7_2_PREV / EQ_Q7_7_3_VAL_PREV", "Previous period", "Optional", "Number", "All", "The previous period's figures as the quarter's own form reports them. They fill the Prev column of the result panel, beside Current, with the same totals, checks and status; a missing column shows as a dash. EQ_Q7_TOTAL_PREV and EQ_Q7_7_3_VAL_PREV are also shown on the comparison page.", "470,000 / 185,000"],
 
     sec("Calculated outputs (produced by the tool — do not upload these)"),
-    ["Total Assets", "Calculated", "—", "Number", "All", "= Total_of_Current_Assets + Total_of_Non-Current_Assets.", "851,200"],
-    ["Total Liabilities", "Calculated", "—", "Number", "All", "= Total_of_Current_Liabilities + Total_of_Long-Term_Liabilities.", "369,600"],
+    ["Total Assets", "Calculated", "—", "Number", "All", "= CURR_AS_Q3_TOTAL + NCURR_AS_Q4_TOTAL (an Excel quarter: Total_of_Current_Assets + Total_of_Non-Current_Assets).", "851,200"],
+    ["Total Liabilities", "Calculated", "—", "Number", "All", "= CURR_LIAB_Q5_TOTAL + LNG_LIAB_Q6_TOTAL (an Excel quarter: Total_of_Current_Liabilities + Total_of_Long-Term_Liabilities).", "369,600"],
     ["Calculated Equity", "Calculated", "—", "Number", "All", "= Total Assets − Total Liabilities.", "481,600"],
     ["Equation Difference", "Calculated", "—", "Number", "All", "= Calculated Equity − Total_Equity. Should be ~0.", "0"],
     ["7.1 + 7.2 + 7.3 Total", "Calculated", "—", "Number", "All", "= EQ_Q7_7_1 + 7.2_Paid-up_Capital_Stock + 7.3_Other_Equity.", "481,600"],
     ["7.1 + 7.2 + 7.3 Difference / Status", "Calculated", "—", "Number/Text", "All", "= (7.1+7.2+7.3) − Total_Equity; status 'Correct' if within 0.01, else 'Flag / review'.", "0 / Correct"],
-    ["Status", "Calculated", "—", "Text", "All", "'Balanced' if both the Equation Difference and the 7.1+7.2+7.3 check are within 0.01, else 'Needs review'.", "Balanced"],
+    ["Status", "Calculated", "—", "Text", "All", "'Balanced' if both the Equation Difference and the 7.1+7.2+7.3 check are within 0.01, else 'Not balanced' (and the Calculation page flags the quarter).", "Balanced"],
 ]
 
 # ============================================================ FDI COMP ==
@@ -238,7 +239,7 @@ fdi_comp_rows = [
     ["7.1+7.2+7.3 / Equity in form / Diff / Status", "Equity details", "Calculated", "Number/Text", "All", "Same check as the single-quarter calculation. Equity in form also shows its previous-period value (EQ_Q7_TOTAL_PREV).", "481,600 / 481,600 / 0 / Correct"],
 
     sec("Table 5 — Validation (one row per selected quarter)"),
-    ["Equation difference / Status", "Validation", "Calculated", "Number/Text", "All", "The equation difference and the overall Balanced / Needs review status.", "0 / Balanced"],
+    ["Equation difference / Status", "Validation", "Calculated", "Number/Text", "All", "The equation difference and the overall Balanced / Not balanced status.", "0 / Balanced"],
 
     sec("Table 6 — ±30% movement flag"),
     ["Current / Non-current assets, Current / Non-current liabilities, Equity", "Validation", "Calculated", "Percent", "All", "Flags any of the five totals that moved more than 30% since the previous selected quarter.", "+34% (flagged)"],

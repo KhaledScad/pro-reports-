@@ -33,11 +33,6 @@
 {% endif %}
 
 {% if calcs %}
-{% set comp_flags = calcs|selectattr('compensation_exceeds_expenditure')|list %}
-{% if comp_flags %}
-<div class="notice bad">{{ t('compensation_flag') }}:
-  {% for c in comp_flags|reverse %}{{ c.period|period_label(lang) }} ({{ c.employee_salary|fmt }} &gt; {{ c.total_expenses|fmt }}){% if not loop.last %} &middot; {% endif %}{% endfor %}</div>
-{% endif %}
 {% set tp_flags = calcs|selectattr('compensation_exceeds_production')|list %}
 {% if tp_flags %}
 <div class="notice bad">{{ t('compensation_tp_flag') }}:
@@ -92,7 +87,7 @@
         {% for er in employee_rows|reverse %}
         <tr>
           <td>{{ er.calc.period|period_label(lang) }}</td><td>{{ er.calc.employees|fmt }}</td>
-          <td class="{{ 'negative' if er.calc.compensation_exceeds_expenditure or er.calc.compensation_exceeds_production }}">{{ er.calc.employee_salary|fmt }}</td>
+          <td class="{{ 'negative' if er.calc.compensation_exceeds_production }}">{{ er.calc.employee_salary|fmt }}</td>
           <td>{{ er.calc.average_salary|fmt }}</td>
         </tr>
         {% endfor %}

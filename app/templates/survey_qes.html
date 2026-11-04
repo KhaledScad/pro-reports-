@@ -75,9 +75,6 @@
     <div class="formula-line">{{ t('ic_pct') }} = {{ t('intermediate_consumption') }} &divide; {{ t('gross_output') }} &times; 100
       = {{ c.intermediate_consumption|fmt }} &divide; {{ c.gross_output|fmt }} &times; 100 = <strong>{{ c.ic_pct|pct }}</strong></div>
   </details>
-  {% if c.compensation_exceeds_expenditure %}
-  <div class="notice bad small">{{ t('compensation_flag') }} ({{ t('compensation') }} {{ c.employee_salary|fmt }} &gt; {{ t('expenditure') }} {{ c.total_expenses|fmt }})</div>
-  {% endif %}
   {% if c.compensation_exceeds_production %}
   <div class="notice bad small">{{ t('compensation_tp_flag') }} ({{ t('compensation') }} {{ c.employee_salary|fmt }} &gt; {{ t('gross_output') }} {{ c.gross_output|fmt }})</div>
   {% endif %}
@@ -111,7 +108,7 @@
         {% elif c.business_class == "Trade" %}
         <div class="field"><span>{{ t('net_purchases') }}</span><strong>{{ c.raw_material|fmt }}</strong></div>
         {% endif %}
-        <div class="field"><span>{{ t('compensation') }}</span><strong class="{{ 'negative' if c.compensation_exceeds_expenditure or c.compensation_exceeds_production }}">{{ c.employee_salary|fmt }}</strong>{% if c.compensation_exceeds_expenditure %}<span class="sub">{{ t('compensation_exceeds') }}</span>{% endif %}{% if c.compensation_exceeds_production %}<span class="sub">{{ t('compensation_exceeds_tp') }}</span>{% endif %}</div>
+        <div class="field"><span>{{ t('compensation') }}</span><strong class="{{ 'negative' if c.compensation_exceeds_production }}">{{ c.employee_salary|fmt }}</strong>{% if c.compensation_exceeds_production %}<span class="sub">{{ t('compensation_exceeds_tp') }}</span>{% endif %}</div>
         <div class="field"><span>{{ t('revenue') }}</span><strong>{{ c.total_revenue|fmt }}</strong></div>
         <div class="field"><span>{{ t('expenses') }}</span><strong>{{ c.total_expenses|fmt }}</strong></div>
         <div class="field"><span>{{ t('profit') }}</span><strong>{{ c.profit|fmt }}</strong></div>

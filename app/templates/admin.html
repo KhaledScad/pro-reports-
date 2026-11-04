@@ -33,6 +33,7 @@
   <div class="card upload-card">
     <h3>{{ tp }} <span class="muted small">({{ counts[tp] }} {{ t('records_loaded') }}{% if database_counts[tp] %} &middot; {{ database_counts[tp] }} {{ t('records_from_database') }}{% endif %})</span></h3>
     <p class="muted">{{ survey_labels[tp] }}</p>
+    {% if tp == 'FDI' %}<div class="notice small">{{ t('fdi_excel_swap_note') }}</div>{% endif %}
     <form method="post" action="/admin/upload/{{ tp|lower }}/preview" enctype="multipart/form-data">
       <input type="file" name="file" accept=".xlsx,.xls" required />
       <label for="quarter_{{ tp }}" class="small" style="margin-top:8px;">{{ t('upload_quarter') }}</label>

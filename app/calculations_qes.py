@@ -201,9 +201,7 @@ def calc_qes_period(row: dict, period: str, lang: str = "en") -> dict:
             "Negative value added" if added_value < 0 else
             "Zero value added"
         ),
-        # Compensation is part of total expenses, so it can never be larger.
-        "compensation_exceeds_expenditure": sal > exp,
-        # Paying more than everything the quarter produced is unusual too
+        # Paying more than everything the quarter produced is unusual
         # (only when there is compensation: a negative total production
         # alone is not this flag).
         "compensation_exceeds_production": sal > 0 and sal > gross_output,

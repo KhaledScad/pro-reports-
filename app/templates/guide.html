@@ -89,7 +89,8 @@
     <div class="field"><strong>{{ t('base_period') }}</strong><span class="sub" style="margin-top:6px;">{{ t('guide_color_base') }}</span></div>
     <div class="field"><strong class="positive">{{ t('no_change') }}</strong><span class="sub" style="margin-top:6px;">{{ t('guide_color_ok') }}</span></div>
     <div class="field"><strong class="negative">{{ t('changed') }}</strong><span class="sub" style="margin-top:6px;">{{ t('guide_color_bad') }}</span></div>
-    <div class="field"><div class="notice bad small" style="margin:0;">{{ t('compensation_exceeds') }}</div><span class="sub" style="margin-top:6px;">{{ t('guide_color_flag') }}</span></div>
+    <div class="field"><div class="notice bad small" style="margin:0;">{{ t('compensation_exceeds_tp') }}</div><span class="sub" style="margin-top:6px;">{{ t('guide_color_flag') }}</span></div>
+    <div class="field"><strong class="trend-up growth-flag" style="padding:4px 8px; border-radius:6px;">650,000<span class="growth-flag-note" dir="ltr">&#9873; +30%</span></strong><span class="sub" style="margin-top:6px;">{{ t('guide_color_growth') }}</span></div>
   </div>
 </div>
 
@@ -171,10 +172,10 @@
           <div class="mock-body">
             <div class="table-wrap">
               <table>
-                <thead><tr><th>{{ t('period') }}</th><th>{{ t('revenue') }}</th><th>{{ t('profit') }}</th><th>{{ t('added_value') }}</th></tr></thead>
+                <thead><tr><th>{{ t('period') }}</th><th>{{ t('frame_id') }}</th><th>{{ t('gross_output') }}</th><th>{{ t('intermediate_consumption') }}</th><th>{{ t('added_value') }}</th></tr></thead>
                 <tbody>
-                  <tr><td>{{ 'Q2_2026'|period_label(lang) }}</td><td class="trend-up">250,000</td><td class="trend-up">133,000</td><td class="trend-down">78,000</td></tr>
-                  <tr><td>{{ 'Q1_2026'|period_label(lang) }}</td><td>210,000</td><td>98,000</td><td>81,500</td></tr>
+                  <tr><td>{{ 'Q2_2026'|period_label(lang) }}</td><td>DEMO-002</td><td class="trend-up">213,000</td><td class="trend-down">17,000</td><td class="trend-up">196,000</td></tr>
+                  <tr><td>{{ 'Q1_2026'|period_label(lang) }}</td><td>DEMO-001</td><td>190,000</td><td>18,500</td><td>171,500</td></tr>
                 </tbody>
               </table>
             </div>
@@ -228,23 +229,24 @@
     <h3>{{ t('guide_qes_checks_title') }}</h3>
     <ul style="{{ ul_style }}">
       <li>{{ t('guide_qes_check_av') }}</li>
-      <li>{{ t('guide_qes_check_comp') }}
-        <div class="notice bad small" style="margin:6px 0;">{{ t('compensation_flag') }} ({{ t('compensation') }} 125,000 &gt; {{ t('expenditure') }} 120,000)</div></li>
-      <li>{{ t('guide_qes_check_comp_tp') }}</li>
+      <li>{{ t('guide_qes_check_comp_tp') }}
+        <div class="notice bad small" style="margin:6px 0;">{{ t('compensation_tp_flag') }} ({{ t('compensation') }} 125,000 &gt; {{ t('gross_output') }} 120,000)</div></li>
+      <li>{{ t('guide_qes_check_tp') }}
+        <div class="notice bad small" style="margin:6px 0;">{{ t('tp_negative_flag') }} ({{ t('gross_output') }} &minus;4,000)</div></li>
+      <li>{{ t('guide_qes_check_avg_comp') }}
+        <div class="notice bad small" style="margin:6px 0;">{{ t('avg_comp_low_flag') }} ({{ t('average_salary') }} 750 &lt; 1,000)</div></li>
       <li>{{ t('guide_qes_check_inventory') }}</li>
       <li>{{ t('guide_qes_check_isic') }}</li>
-      <li>{{ t('guide_qes_check_aes') }}</li>
     </ul>
   </div>
 
   <div class="card">
     <h3>{{ t('guide_qes_compare_title') }}</h3>
     <ul style="{{ ul_style }}">
-      <li>{{ t('guide_qes_cmp_financial') }}</li>
       <li>{{ t('guide_qes_cmp_isic') }}</li>
       <li>{{ t('guide_qes_cmp_inventory') }}</li>
       <li>{{ t('guide_qes_cmp_employees') }}</li>
-      <li>{{ t('guide_cmp_details') }}</li>
+      <li>{{ t('guide_qes_cmp_financial') }}</li>
       <li>{{ t('guide_cmp_charts') }}</li>
     </ul>
   </div>
@@ -329,10 +331,10 @@
           <div class="mock-body">
             <div class="table-wrap">
               <table>
-                <thead><tr><th>{{ t('period') }}</th><th>{{ t('total_assets') }}</th><th>{{ t('total_liabilities') }}</th><th>{{ t('calculated_equity') }}</th></tr></thead>
+                <thead><tr><th>{{ t('period') }}</th><th>{{ t('current_assets') }}</th><th>{{ t('non_current_assets') }}</th><th>{{ t('current_liabilities') }}</th><th>{{ t('non_current_liabilities') }}</th><th>{{ t('total_equity') }}</th></tr></thead>
                 <tbody>
-                  <tr><td>{{ 'Q2_2026'|period_label(lang) }}</td><td class="trend-up">302,400</td><td class="trend-up">198,000</td><td class="trend-up">104,400</td></tr>
-                  <tr><td>{{ 'Q1_2026'|period_label(lang) }}</td><td>260,000</td><td>180,000</td><td>80,000</td></tr>
+                  <tr><td>{{ 'Q2_2026'|period_label(lang) }}</td><td class="trend-up growth-flag">180,000<span class="growth-flag-note" dir="ltr">&#9873; +38.46%</span></td><td class="trend-down">122,400</td><td class="trend-up">120,000</td><td class="trend-up">78,000</td><td class="trend-up">104,400</td></tr>
+                  <tr><td>{{ 'Q1_2026'|period_label(lang) }}</td><td>130,000</td><td>130,000</td><td>100,000</td><td>62,000</td><td>98,000</td></tr>
                 </tbody>
               </table>
             </div>
@@ -361,24 +363,19 @@
   <div class="card">
     <h3>{{ t('guide_fdi_checks_title') }}</h3>
     <ul style="{{ ul_style }}">
-      <li>{{ t('guide_fdi_check_equation') }}</li>
+      <li>{{ t('guide_fdi_check_equation') }}
+        <div class="notice bad small" style="margin:6px 0;">{{ t('fdi_not_balanced_flag') }}</div></li>
       <li>{{ t('guide_fdi_check_items') }}</li>
-      <li>{{ t('guide_fdi_check_file') }}</li>
-      <li>{{ t('guide_fdi_check_movement') }}</li>
       <li>{{ t('guide_fdi_check_isic') }}</li>
+      <li>{{ t('guide_fdi_check_growth') }}</li>
     </ul>
   </div>
 
   <div class="card">
     <h3>{{ t('guide_fdi_compare_title') }}</h3>
     <ul style="{{ ul_style }}">
-      <li>{{ t('guide_fdi_cmp_equation') }}</li>
-      <li>{{ t('guide_fdi_cmp_movement') }}</li>
       <li>{{ t('guide_fdi_cmp_isic') }}</li>
-      <li>{{ t('guide_fdi_cmp_equity') }}</li>
-      <li>{{ t('guide_fdi_cmp_validation') }}</li>
-      <li>{{ t('guide_fdi_cmp_flags') }}</li>
-      <li>{{ t('guide_cmp_details') }}</li>
+      <li>{{ t('guide_fdi_cmp_equation') }}</li>
       <li>{{ t('guide_cmp_charts') }}</li>
     </ul>
   </div>

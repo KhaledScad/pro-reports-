@@ -85,7 +85,7 @@ Old FISQ links (`/survey/fisq`, `/compare/fisq`) redirect to FDI.
 | `main.db` | `users` (accounts, roles, suspended flag), `logs` (activity log), `settings` (database connection, queries, import status), `controller_members` (controller teams) |
 | `qes.db`, `fdi.db` | One `records` table each: `frame_id`, `source_file`, `uploaded_at`, `data` (all columns of one row as JSON) |
 | `history.db` | `import_history`: one row per Frame ID per database import that changed it — `time` (UTC), `survey`, `frame_id`, `change_type` (new / updated / removed), `quarter`, `fields` (JSON `[column, old, new]` list), `username`. Its own file, because `main.db` changes every minute and is copied whole to the share each time |
-| `aes.db`, `fis.db` | Annual ISIC codes (`{YYYY}_ISIC4`) for the ISIC cross-check on the comparison pages |
+| `aes.db`, `fis.db` | Annual ISIC codes (`{YYYY}_ISIC4`), uploaded on the Admin page. No page shows them since the ISIC cross-check tables were removed from the comparison pages |
 
 ### Two copies of every database
 

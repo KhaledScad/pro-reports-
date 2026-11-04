@@ -80,6 +80,22 @@ def trend_cls(prev_val, curr_val) -> str:
 
 
 templates.env.globals["trend_cls"] = trend_cls
+
+# FDI Asset equation comparison: a figure whose growth rate since the
+# previous selected quarter is -30% or less, or +30% or more, is flagged.
+GROWTH_FLAG_PCT = 30
+
+
+def growth_flag(prev_val, curr_val):
+    """The growth rate (%) since the previous quarter when it is flagged, else
+    None. No rate without a previous quarter or when its figure is 0."""
+    if not prev_val:
+        return None
+    rate = ((curr_val or 0) - prev_val) / abs(prev_val) * 100
+    return rate if abs(round(rate, 9)) >= GROWTH_FLAG_PCT else None
+
+
+templates.env.globals["growth_flag"] = growth_flag
 LAST_N_PERIODS = 4  # current quarter + previous 3
 
 SURVEY_LABELS = {
@@ -103,17 +119,16 @@ CHART_VARIABLES = {
         ("begin_inventory", "inventory_start"), ("end_inventory", "inventory_end"),
         ("profit_pct", "profit_pct"), ("av_pct", "av_pct"), ("ic_pct", "ic_pct"),
     ],
+    # FDI: only the figures as reported in the database, none calculated.
     "FDI": [
         ("current_assets", "current_assets"), ("non_current_assets", "non_current_assets"),
-        ("total_assets", "total_assets"), ("current_liabilities", "current_liabilities"),
-        ("non_current_liabilities", "non_current_liabilities"), ("total_liabilities", "total_liabilities"),
-        ("calculated_equity", "calculated_equity"), ("equity_in_form", "equity_in_form"),
-        ("equation_difference", "difference"),
+        ("current_liabilities", "current_liabilities"), ("non_current_liabilities", "non_current_liabilities"),
+        ("equity_in_form", "total_equity"),
     ],
 }
 CHART_DEFAULT_VARIABLES = {
     "QES": ["added_value", "total_revenue"],
-    "FDI": ["calculated_equity", "total_assets"],
+    "FDI": ["equity_in_form", "current_assets"],
 }
 
 # ±30% quarter-over-quarter movement flag (FDI only), per the source
@@ -1337,10 +1352,10 @@ def compare_view(request: Request, survey_type: str, frame_id: str = "", license
             db.add_log(user["username"], user["authorization"], "PROJECT_COMPARISON_VIEW", f"{survey_type} / {' + '.join(frame_ids)}", client_ip(request))
 
     # First-to-last change across the compared quarters: Added value (QES),
-    # Calculated equity (FDI).
+    # Total equity as reported (FDI).
     headline = None
     if len(calcs) >= 2:
-        key = "added_value" if survey_type == "QES" else "calculated_equity"
+        key = "added_value" if survey_type == "QES" else "equity_in_form"
         first, last = calcs[0], calcs[-1]
         change = (last[key] or 0) - (first[key] or 0)
         percent = (change / abs(first[key]) * 100) if first[key] else 0.0

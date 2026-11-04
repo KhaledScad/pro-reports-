@@ -33,79 +33,6 @@
 {% endif %}
 
 {% if calcs %}
-{% if headline %}
-<div class="notice {{ 'ok' if (headline.change|abs) < 0.01 else 'bad' }}">
-  {{ t('calculated_equity') }} {{ headline.first.period|period_label(lang) }} &rarr; {{ headline.last.period|period_label(lang) }}:
-  <strong>{{ headline.change|fmt }}</strong> ({{ headline.percent|pct }})
-</div>
-{% endif %}
-<div class="card">
-  <h3>{{ t('asset_equation_comparison') }}</h3>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>{{ t('period') }}</th>{% if period_sources %}<th>{{ t('frame_id') }}</th>{% endif %}<th>{{ t('current_assets') }}</th><th>{{ t('non_current_assets') }}</th><th>{{ t('total_assets') }}</th><th>{{ t('current_liabilities') }}</th><th>{{ t('non_current_liabilities') }}</th><th>{{ t('total_liabilities') }}</th><th>{{ t('calculated_equity') }}</th><th>{{ t('equity_in_form') }}</th><th>{{ t('difference') }}</th></tr></thead>
-      <tbody>
-        {% for c in calcs|reverse %}
-        {% set i = calcs|length - loop.index %}
-        {% set p = calcs[i - 1] if i > 0 else None %}
-        <tr>
-          <td>{{ c.period|period_label(lang) }}</td>
-          {% if period_sources %}{% set src = period_sources[c.period] %}<td>{{ src.frame_id }}{% if src.also %}<div class="muted small">{{ t('also_reported_under') }} {{ src.also|join(', ') }}</div>{% endif %}</td>{% endif %}
-          <td class="{{ trend_cls(p.current_assets if p else None, c.current_assets) }}">{{ c.current_assets|fmt }}</td>
-          <td class="{{ trend_cls(p.non_current_assets if p else None, c.non_current_assets) }}">{{ c.non_current_assets|fmt }}</td>
-          <td class="{{ trend_cls(p.total_assets if p else None, c.total_assets) }}">{{ c.total_assets|fmt }}</td>
-          <td class="{{ trend_cls(p.current_liabilities if p else None, c.current_liabilities) }}">{{ c.current_liabilities|fmt }}</td>
-          <td class="{{ trend_cls(p.non_current_liabilities if p else None, c.non_current_liabilities) }}">{{ c.non_current_liabilities|fmt }}</td>
-          <td class="{{ trend_cls(p.total_liabilities if p else None, c.total_liabilities) }}">{{ c.total_liabilities|fmt }}</td>
-          <td class="{{ trend_cls(p.calculated_equity if p else None, c.calculated_equity) }}">{{ c.calculated_equity|fmt }}</td>
-          <td>{{ c.equity_in_form|fmt }}</td>
-          <td class="{{ 'positive' if (c.equation_difference|abs) < 0.01 else 'negative' }}">{{ c.equation_difference|fmt }}</td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-</div>
-
-{% if movement_rows %}
-<div class="card">
-  <h3>{{ t('period_movement') }}</h3>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>{{ t('period') }}</th><th>{{ t('current_assets') }}</th><th>{{ t('non_current_assets') }}</th><th>{{ t('total_assets') }}</th><th>{{ t('current_liabilities') }}</th><th>{{ t('non_current_liabilities') }}</th><th>{{ t('total_liabilities') }}</th><th>{{ t('calculated_equity') }}</th><th>{{ t('equity_in_form') }}</th><th>{{ t('difference') }}</th></tr></thead>
-      <tbody>
-        {% for mv in movement_rows|reverse %}
-        <tr>
-          <td>{{ mv.period|period_label(lang) }} &mdash; {{ t('beginning_of_period') }}</td>
-          <td>{{ mv.begin.current_assets|fmt }}</td>
-          <td>{{ mv.begin.non_current_assets|fmt }}</td>
-          <td>{{ mv.begin.total_assets|fmt }}</td>
-          <td>{{ mv.begin.current_liabilities|fmt }}</td>
-          <td>{{ mv.begin.non_current_liabilities|fmt }}</td>
-          <td>{{ mv.begin.total_liabilities|fmt }}</td>
-          <td>{{ mv.begin.calculated_equity|fmt }}</td>
-          <td>{{ mv.begin.equity_in_form|fmt }}</td>
-          <td class="{{ 'positive' if (mv.begin.equation_difference|abs) < 0.01 else 'negative' }}">{{ mv.begin.equation_difference|fmt }}</td>
-        </tr>
-        <tr>
-          <td>{{ mv.period|period_label(lang) }} &mdash; {{ t('end_of_period') }}</td>
-          <td class="{{ trend_cls(mv.begin.current_assets, mv.end.current_assets) }}">{{ mv.end.current_assets|fmt }}</td>
-          <td class="{{ trend_cls(mv.begin.non_current_assets, mv.end.non_current_assets) }}">{{ mv.end.non_current_assets|fmt }}</td>
-          <td class="{{ trend_cls(mv.begin.total_assets, mv.end.total_assets) }}">{{ mv.end.total_assets|fmt }}</td>
-          <td class="{{ trend_cls(mv.begin.current_liabilities, mv.end.current_liabilities) }}">{{ mv.end.current_liabilities|fmt }}</td>
-          <td class="{{ trend_cls(mv.begin.non_current_liabilities, mv.end.non_current_liabilities) }}">{{ mv.end.non_current_liabilities|fmt }}</td>
-          <td class="{{ trend_cls(mv.begin.total_liabilities, mv.end.total_liabilities) }}">{{ mv.end.total_liabilities|fmt }}</td>
-          <td class="{{ trend_cls(mv.begin.calculated_equity, mv.end.calculated_equity) }}">{{ mv.end.calculated_equity|fmt }}</td>
-          <td>{{ mv.end.equity_in_form|fmt }}</td>
-          <td class="{{ 'positive' if (mv.end.equation_difference|abs) < 0.01 else 'negative' }}">{{ mv.end.equation_difference|fmt }}</td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-</div>
-{% endif %}
-
 <div class="card">
   <h3>{{ t('isic_status_fdi') }}</h3>
   <div class="table-wrap">
@@ -128,117 +55,38 @@
   {% if isic_rows|rejectattr('license_in_quarter')|selectattr('license')|list %}<p class="muted small">{{ t('license_from_frame_note') }}</p>{% endif %}
 </div>
 
+{# A figure in its trend colour, flagged when it grew or fell by 30% or more since the previous selected quarter. #}
+{% macro figure_cell(prev, cur) %}{% set g = growth_flag(prev, cur) %}<td class="{{ trend_cls(prev, cur) }}{{ ' growth-flag' if g is not none }}">{{ cur|fmt }}{% if g is not none %}<span class="growth-flag-note" dir="ltr">&#9873; {{ '+' if g > 0 }}{{ g|pct }}</span>{% endif %}</td>{% endmacro %}
+{# The figures as reported in the database (form sections 3-7); nothing on this table is calculated. #}
 <div class="card">
-  <h3>{{ t('annual_isic_title_fdi') }}</h3>
-  <p class="muted">{{ t('annual_isic_desc_fdi') }}</p>
-
-  {% if fis_isic_rows %}
+  <h3>{{ t('asset_equation_comparison') }}</h3>
   <div class="table-wrap">
     <table>
-      <thead><tr><th>{{ t('year') }}</th><th>{{ t('isic4') }}</th><th>{{ t('status') }}</th></tr></thead>
-      <tbody>
-        {% for ir in fis_isic_rows %}
-        <tr>
-          <td>{{ ir.year }}</td>
-          <td>{{ ir.isic4 or '-' }}</td>
-          <td class="{{ '' if ir.is_base else ('negative' if ir.changed else 'positive') }}">
-            {{ t('base_period') if ir.is_base else (t('changed') if ir.changed else t('no_change')) }}
-          </td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-  {% else %}
-  <p class="muted small">{{ t('annual_isic_no_data') }}</p>
-  {% endif %}
-</div>
-
-<div class="card">
-  <h3>{{ t('equity_details') }}</h3>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>{{ t('period') }}</th><th>{{ t('equity_7_1') }}</th><th>{{ t('paid_up_capital') }}</th><th>{{ t('other_equity') }}</th><th>7.1 + 7.2 + 7.3</th><th>{{ t('equity_in_form') }}</th><th>{{ t('difference') }}</th><th>{{ t('status') }}</th></tr></thead>
+      <thead><tr><th>{{ t('period') }}</th>{% if period_sources %}<th>{{ t('frame_id') }}</th>{% endif %}<th>{{ t('current_assets') }}</th><th>{{ t('non_current_assets') }}</th><th>{{ t('current_liabilities') }}</th><th>{{ t('non_current_liabilities') }}</th><th>{{ t('total_equity') }}</th></tr></thead>
       <tbody>
         {% for c in calcs|reverse %}
-        <tr>
-          <td>{{ c.period|period_label(lang) }}</td><td>{{ c.equity_7_1|fmt }}</td><td>{{ c.equity_7_2|fmt }}</td>
-          <td>{{ c.equity_7_3|fmt }}{% if c.equity_7_3_prev is not none %}<div class="muted small">{{ t('previous_period') }}: {{ c.equity_7_3_prev|fmt }}</div>{% endif %}</td>
-          <td>{{ c.equity_items_total|fmt }}</td>
-          <td>{{ c.equity_in_form|fmt }}{% if c.equity_in_form_prev is not none %}<div class="muted small">{{ t('previous_period') }}: {{ c.equity_in_form_prev|fmt }}</div>{% endif %}</td>
-          <td class="{{ 'positive' if (c.equity_items_difference|abs) < 0.01 else 'negative' }}">{{ c.equity_items_difference|fmt }}</td>
-          <td class="{{ 'positive' if c.equity_items_status == 'Correct' else 'negative' }}">{{ c.equity_items_status }}</td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-</div>
-
-<div class="card">
-  <h3>{{ t('validation_table') }}</h3>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>{{ t('period') }}</th><th>Assets: file / calculated</th><th>Liabilities: file / calculated</th><th>{{ t('difference') }}</th><th>{{ t('status') }}</th></tr></thead>
-      <tbody>
-        {% for c in calcs|reverse %}
+        {% set i = calcs|length - loop.index %}
+        {% set p = calcs[i - 1] if i > 0 else None %}
         <tr>
           <td>{{ c.period|period_label(lang) }}</td>
-          <td>{{ (c.total_assets_file|fmt) ~ ' / ' ~ (c.total_assets|fmt) if c.total_assets_file else '-' }}</td>
-          <td>{{ (c.total_liabilities_file|fmt) ~ ' / ' ~ (c.total_liabilities|fmt) if c.total_liabilities_file else '-' }}</td>
-          <td>{{ c.equation_difference|fmt }}</td>
-          <td class="{{ 'positive' if c.status == 'Balanced' else 'negative' }}">{{ c.status }}</td>
+          {% if period_sources %}{% set src = period_sources[c.period] %}<td>{{ src.frame_id }}{% if src.also %}<div class="muted small">{{ t('also_reported_under') }} {{ src.also|join(', ') }}</div>{% endif %}</td>{% endif %}
+          {{ figure_cell(p.current_assets if p else None, c.current_assets) }}
+          {{ figure_cell(p.non_current_assets if p else None, c.non_current_assets) }}
+          {{ figure_cell(p.current_liabilities if p else None, c.current_liabilities) }}
+          {{ figure_cell(p.non_current_liabilities if p else None, c.non_current_liabilities) }}
+          {{ figure_cell(p.equity_in_form if p else None, c.equity_in_form) }}
         </tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
+  {% if calcs|length > 1 %}<p class="muted small">{{ t('growth_flag_note') }}</p>{% endif %}
 </div>
 
-<div class="card">
-  <h3>{{ t('movement_flag_title') }}</h3>
-  <p class="muted">{{ t('movement_flag_desc') }}</p>
-  {% if movement_flags %}
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>{{ t('period') }}</th><th>{{ t('metric') }}</th><th>{{ t('previous_value') }}</th><th>{{ t('period') }}</th><th>{{ t('change_pct') }}</th></tr></thead>
-      <tbody>
-        {% for mf in movement_flags|reverse %}
-        <tr>
-          <td>{{ mf.period|period_label(lang) }}</td>
-          <td>{{ mf.metric }}</td>
-          <td>{{ mf.prev_value|fmt }}</td>
-          <td>{{ mf.value|fmt }}</td>
-          <td class="negative">{{ mf.change_pct|fmt }}%</td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-  {% else %}
-  <p class="muted small">{{ t('movement_flag_none') }}</p>
-  {% endif %}
-</div>
-
-{% if detail_rows and detail_rows|selectattr('groups')|list %}
-<div class="card">
-  <h3>{{ t('detail_breakdown_title') }}</h3>
-  <p class="muted">{{ t('detail_breakdown_desc') }}</p>
-  {% for dr in detail_rows|reverse %}
-  {% if dr.groups %}
-  <details style="margin-top:10px;">
-    <summary style="cursor:pointer; font-weight:700;">{{ dr.period|period_label(lang) }}</summary>
-    {% for g in dr.groups %}
-    <div class="fields-grid" style="margin-top:10px;">
-      <div class="field" style="grid-column:1/-1; background:none; border:none; padding:0;"><strong>{{ g.title }}</strong></div>
-      {% for item in g.rows %}
-      <div class="field"><span>{{ item.label }}</span><strong>{{ item.value|fmt }}</strong>{% if item.prev is not none %}<span class="sub">{{ t('previous_period') }}: {{ item.prev|fmt }}</span>{% endif %}</div>
-      {% endfor %}
-    </div>
-    {% endfor %}
-  </details>
-  {% endif %}
-  {% endfor %}
+{% if headline %}
+<div class="notice {{ 'ok' if (headline.change|abs) < 0.01 else 'bad' }}">
+  {{ t('total_equity') }} {{ headline.first.period|period_label(lang) }} &rarr; {{ headline.last.period|period_label(lang) }}:
+  <strong>{{ headline.change|fmt }}</strong> ({{ headline.percent|pct }})
 </div>
 {% endif %}
 {% endif %}

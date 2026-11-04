@@ -68,8 +68,7 @@ Profit/Loss is also activity-dependent. For Trade, the reported Total Expenses f
 | Value Added % | Value Added ÷ \|Total Production\| × 100 |
 | Intermediate Consumption % | Intermediate Consumption ÷ \|Total Production\| × 100 |
 | Validation status | "Positive value added" / "Negative value added" / "Zero value added" |
-| Compensation check | Flagged when Total compensation is more than Expenditure (`Employee_Salary` > `Total_Expenses`), since compensation is part of expenditure. Shown as a red notice under that quarter on the Calculations page, and on the Comparison page as a notice at the top plus a red Total compensation figure in the Employee comparison table (`compensation_exceeds_expenditure` in `calc_qes_period()`) |
-| Compensation vs Total production | Flagged when Total compensation is more than zero and more than Total production (`compensation_exceeds_production`) — paying more than the quarter produced is unusual. Shown the same way as the compensation check above, as its own notice |
+| Compensation check | Flagged when Total compensation is more than zero and more than Total production (`compensation_exceeds_production` in `calc_qes_period()`) — paying more than the quarter produced is unusual. Shown as a red notice under that quarter on the Calculations page, and on the Comparison page as a notice at the top plus a red Total compensation figure in the Employee comparison table. Compensation is not compared with Expenditure |
 | Total production check | Flagged when Total production is 0 (`total_production_zero`). Shown on the Calculations page as a red notice under that quarter, and the Total production figure turns red |
 | Average compensation check | Flagged when Average compensation is less than 1,000 a month per employee (`avg_compensation_low`; the threshold is `AVG_COMPENSATION_MIN`). An average of 0 — no compensation or no employees reported — is flagged too. Shown on the Calculations page like the Total production check |
 | Raw material / Net purchases | The same file column (`RAW_Material`): the Calculations page labels it *Raw material* for Industry and *Net purchases* for Trade, and shows it only for those two activities |
@@ -98,7 +97,7 @@ Default period selection is the current quarter plus the previous three (the las
 
 1. **ISIC classification stability** — the licence number and `ISIC4` value of each compared quarter; flags red if it changed since the base (first-selected) period.
 2. **Inventory continuity check** — for every period after the first, verifies that this period's start-of-period inventory equals the previous period's end-of-period inventory (within 0.01). Flags "Mismatch" otherwise.
-3. **Employee comparison** — Period, Employees, Total compensation, Average compensation, newest quarter first. Total compensation is red when either compensation check flags the quarter, and flagged quarters are listed in a red notice per check at the top of the page.
+3. **Employee comparison** — Period, Employees, Total compensation, Average compensation, newest quarter first. Total compensation is red when it is more than Total production, and those quarters are listed in a red notice at the top of the page.
 4. **Financial comparison** — Period, Frame ID, Total production, Intermediate consumption, Value added (newest quarter first). Each figure (after the first period) is colored green if it rose versus the prior selected period, red if it fell.
 5. **Trend charts** — see §3 below.
 
@@ -115,7 +114,7 @@ Default period selection is the current quarter plus the previous three (the las
 | Calculated Equity | Total Assets − Total Liabilities |
 | Equation Difference | Calculated Equity − Equity in form *(`Total_Equity`, the figure as reported)*; \|difference\| < 0.01 ⇒ "Balanced" |
 | Equity items check | (7.1 + 7.2 Paid-up capital + 7.3 Other equity) − Equity in form; \|difference\| < 0.01 ⇒ "Correct", else "Flag / review" |
-| Overall status | "Balanced" only if **both** the equation difference and the equity items check are within 0.01; otherwise "Needs review" |
+| Overall status | "Balanced" only if **both** the equation difference and the equity items check are within 0.01; otherwise "Not balanced", with a red "Flag — This quarter is not balanced" notice under that quarter's formulas on the Calculation page |
 
 ### 2.2 FDI source columns
 
@@ -123,8 +122,8 @@ Default period selection is the current quarter plus the previous three (the las
 
 | Column(s) matched | Feeds |
 |---|---|
-| `Total_of_Current_Assets` (older: `Current_Assets`), `Total_of _Non-Current_Assets` (older: `Non_Current_Assets`) | Total assets components |
-| `Total_of_Current_Liabilities` (older: `Current_Liabilities`), `Total_of_Long-Term_Liabilities` (older: `Non_Current_Liabilities` / `Long_Term_Liabilities` / `NonCurrent_Liabilities`) | Total liabilities components |
+| `CURR_AS_Q3_TOTAL` (Current assets), `NCURR_AS_Q4_TOTAL` (Non-current assets) — a database quarter. An Excel quarter (no such columns) reads them **swapped**, because the FDI Excel files carry current and non-current the wrong way round (2026-11-03): Current assets from `Total_of _Non-Current_Assets`, Non-current assets from `Total_of_Current_Assets` (older names likewise: `Non_Current_Assets` / `Current_Assets`) | Total assets components |
+| `CURR_LIAB_Q5_TOTAL` (Current liabilities), `LNG_LIAB_Q6_TOTAL` (Non-current liabilities) — a database quarter. An Excel quarter reads them **swapped**, for the same reason: Current liabilities from `Total_of_Long-Term_Liabilities`, Non-current liabilities from `Total_of_Current_Liabilities` (older names likewise). The `…_PREV` columns are not swapped | Total liabilities components |
 | `Total_Equity` (older: `Equity_In_Form`, `Equity_Form`, `Form_Equity`) | Reported equity — the benchmark both checks compare against |
 | `EQ_Q7_7_1` (older: `Equity_7_1`), `7.2_Paid-up _Capital_Stock`, `7.3_Other_Equity` (older: `Equity_7_2`, `Equity_7_3`; also `EQ_Q7_7_3_VAL`) | The 7.1 + 7.2 + 7.3 equity items check |
 | `CURR_AS_Q3_D/E`, `NCURR_AS_Q4_D/E`, `CURR_LIAB_Q5C/D`, `LNG_LIAB_Q6C/D`, `EQ_Q7_7_2D/E` (database view: `EQ_Q7_D/E`), each with its `_PREV` | Form items (Survey form details), shown with their previous-period value — display only, never added into the totals. Items A and B of sections 3–6 and 7.2's D and E carry the FDI form's own wording as their labels (`FORM_ITEM_LABELS`); the others show as "Item C", "Item D", … |
@@ -137,21 +136,21 @@ Default period selection is the current quarter plus the previous three (the las
 
 Same default period selection as QES (current quarter + previous three, or the periods explicitly checked).
 
-1. **Asset equation comparison** — Period, Current assets, Non-current assets, Total assets, Current liabilities, Non-current liabilities, Total liabilities, Calculated equity, Equity in form, Difference. Same green/red trend coloring as QES.
-2. **Beginning vs end of period** — see `calc_fdi_period_movement()`: the asset equation computed separately for the start and close of each quarter. Shown only when the file carries beginning-of-period totals.
-3. **ISIC classification stability** — same as QES §1.5.2, using the FDI record's own `ISIC4` value.
-4. **Annual ISIC cross-check (FIS)** — see §2.4 below.
-5. **Equity details (7.1 + 7.2 + 7.3)** — 7.1, paid-up capital (7.2), other equity (7.3), their sum, equity in form, the difference, and status. 7.3 and equity in form also show their previous-period value (`EQ_Q7_7_3_VAL_PREV`, `EQ_Q7_TOTAL_PREV`) when the file has it.
-6. **Validation** — Assets: file vs. calculated; Liabilities: file vs. calculated; difference; Balanced / Needs review.
+1. **ISIC classification stability** — same as QES §1.5.1, using the FDI record's own `ISIC4` value.
+2. **Asset equation comparison** — Period, Current assets, Non-current assets, Current liabilities, Non-current liabilities, Total equity: the figures as reported (`CURR_AS_Q3_TOTAL`, `NCURR_AS_Q4_TOTAL`, `CURR_LIAB_Q5_TOTAL`, `LNG_LIAB_Q6_TOTAL` for a database quarter; an Excel quarter reads the Excel columns with current and non-current swapped, §2.2; and `Total_Equity` / `EQ_Q7_TOTAL`). Nothing on this table is calculated: Total assets, Total liabilities, Calculated equity and Difference are only on the Calculation page (2026-11-03). Same green/red trend coloring as QES. Each figure is also flagged when its growth rate since the previous selected quarter — (this − previous) ÷ |previous| × 100 — is −30% or less, or +30% or more: a red outline, with the rate under the figure (`growth_flag()` in `app.py`). The oldest selected quarter, and a figure whose previous value is 0, have no rate. Followed by the "Total equity first → last selected quarter" bar.
+3. **Trend charts** — see §3 below. FDI has no percentage fields, so its charts only ever split by value scale, never by a percentage group.
+
+Nothing else is on this page (2026-11-02). The Calculation page still shows Beginning vs end of period (`calc_fdi_period_movement()`), the 7.1 + 7.2 + 7.3 check and Survey form details. The FIS ISIC cross-check, the separate large quarter-over-quarter movement (>30%) table (its ±30% check is now the growth-rate flag in item 2), Equity details and Validation (file totals vs. calculated) are no longer shown.
 
 ### 2.4 Annual ISIC cross-check — QES ↔ AES, FDI ↔ FIS
+
+**Not shown any more.** Neither comparison page has this table now; the uploads and storage below are unchanged.
 
 Independent of the quarterly QES/FDI data, the admin can upload two small **annual** reference files — one from the AES filing, one from the FIS filing — each containing just a Frame ID column plus one `{YYYY}_ISIC4` wide column per year (e.g. `2023_ISIC4`, `2024_ISIC4`, `2025_ISIC4`). These are *not* full survey types: no calculation engine, no `/survey` or `/compare` page of their own, no dashboard "access" card — they exist solely to feed this cross-check.
 
 `/compare/qes` shows the establishment's last 3 years from the **AES** file only; `/compare/fdi` shows the last 3 years from the **FIS** file only — each survey checks against its own matching annual filing, not both. The tool flags red if the ISIC4 value changed from one year to the next (green if unchanged). When the licence number has several Frame IDs (§0), all of them are read, each year from the first Frame ID that has a value for it. If nothing has been uploaded for that Frame ID in the relevant file, the table shows "No annual data has been uploaded for this Frame ID yet." instead.
 
 Storage: `database.py`'s `ANNUAL_ISIC_SOURCES = ["AES", "FIS"]`, each with its own SQLite file (`aes.db` / `fis.db`), the same generic `records` table schema as QES/FDI, uploaded via the same `/admin/upload/{kind}/preview` → `/confirm` flow (`kind` = `aes` or `fis`). Extraction: `calc_common.annual_isic_series()`.
-4. **Trend charts** — see §3 below. FDI has no percentage fields, so its charts only ever split by value scale, never by a percentage group.
 
 ---
 
@@ -171,4 +170,4 @@ The line/pulse chart is not split this way — it always shows every selected va
 
 **QES (14 variables):** Revenue, Expenditure, Total production, Intermediate consumption, Value added, Profit, Employees, Total compensation, Average compensation, Inventory start, Inventory end, Profit %, Value Added %, IC %.
 
-**FDI (9 variables):** Current assets, Non-current assets, Total assets, Current liabilities, Non-current liabilities, Total liabilities, Calculated equity, Equity in form, Difference.
+**FDI (5 variables):** Current assets, Non-current assets, Current liabilities, Non-current liabilities, Total equity — the figures as reported in the database, none calculated.

@@ -42,6 +42,6 @@ html = r.read().decode()
 print('F106 compare rows:', html.count('<tr>'), '| trend colors:', html.count('trend-up') + html.count('trend-down'))
 print('inventory mismatch red shown (F106 idx5):', 'Mismatch' in html)
 
-r = opener.open(BASE + '/compare/fdi?frame_id=F104', timeout=10)
+r = opener.open(BASE + '/survey/fdi?frame_id=F104', timeout=10)
 html = r.read().decode()
-print('F104 FDI needs review shown:', 'Needs review' in html)
+print('F104 FDI not balanced flag shown:', 'This quarter is not balanced' in html)

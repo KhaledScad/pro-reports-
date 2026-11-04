@@ -1,6 +1,6 @@
 # Proactive Reporting — Change log
 
-Changes on branch `quarters-licence-search-access`, compared with `main` (`9857180`, "Expand activity logging and add admin log export"). Last updated 2026-10-29.
+Changes on branch `quarters-licence-search-access`, compared with `main` (`9857180`, "Expand activity logging and add admin log export"). Last updated 2026-11-03.
 
 **Before you deploy:** restart the app on the server and read [Upgrade notes](#upgrade-notes). The server loads the Python code and the page templates only when it starts.
 
@@ -13,8 +13,8 @@ Changes on branch `quarters-licence-search-access`, compared with `main` (`98571
   - The Admin page offers no Q4 for FDI, and a single-quarter FDI upload as Q4 is refused.
   - A database import whose quarter setting is Q4 files FDI's rows under Q3 of that year.
   - From January to March, when the latest ended quarter is Q4 for QES, FDI's default stays on Q3.
-  - Comparisons, trends and the ±30% flag already follow the quarters in the data, so FDI's Q3 2025 → Q1 2026 counts as consecutive.
-- **Newest quarter first.** Quarter pickers, results and every comparison table list the newest quarter at the top. Green/red trends, "Base period", the inventory check and the ±30% flag still compare each quarter with the one before it in time. Charts still run oldest → newest, left to right.
+  - Comparisons and trends already follow the quarters in the data, so FDI's Q3 2025 → Q1 2026 counts as consecutive.
+- **Newest quarter first.** Quarter pickers, results and every comparison table list the newest quarter at the top. Green/red trends, "Base period" and the inventory check still compare each quarter with the one before it in time. Charts still run oldest → newest, left to right.
 - **Merged multi-quarter Excel files.** When several quarterly extracts are merged into one sheet, the later quarters' columns get `Left_` / `Right_` prefixes (`Right_Q2_2026_Total_Revenue`, `Right_Licence_Number`, …). Each record's blocks are now placed in the quarter that block's own YEAR / QUARTER values name. This happens at upload, and also when reading data stored by older versions, so no re-upload is needed.
   - **QES 27-10 file** ("qes test 1.xlsx", sheet "27-10 without Q3": Q4 2025, Q1 2026 and Q2 2026; Q3 2026 comes from the database). Its quirks are now read correctly:
     - The Q4 block is named `Q4_2025_2_2026_…` (e.g. `Q4_2025_2_2026_Total_Revenue`). It is read as `Q4_2025_…`.
@@ -123,7 +123,8 @@ Changes on branch `quarters-licence-search-access`, compared with `main` (`98571
 - **Compensation more than Total production.** When a quarter's total compensation is above zero and more than its Total production, compensation is shown **in red**:
   - **Calculation page:** the compensation figure is red, with "More than total production" under it, and a red warning box sits under the quarter's formulas.
   - **Comparison page:** Total compensation is red in the Employee comparison table, and the quarter is listed in a red warning at the top.
-- **Compensation more than Expenditure** is flagged the same way, since compensation is part of expenditure.
+  - The warning reads "Flag — Total compensation is more than Total production".
+- **No compensation check against Expenditure.** Total compensation is no longer compared with Expenditure (the "Compensation is part of expenditure" flag is gone); Total production is the only comparison.
 - **QES formulas checked against the file's own figures (2026-10-28).** Every row of the four quarter files was compared with the file's `TOTAL_PRODUCTION` and `IC` columns:
   - **Intermediate consumption = Operations cost + Banking charges** for Trade, Construction, Transport and every other activity (Industry: + Raw material, unchanged). It was Operations cost + Expenses, which never equals the file's IC. Pages mostly show the file's IC, so this changes the figures only where the file has no IC.
   - **Operations cost worked out from IC.** The file's `Operations_Cost` is empty for every Trade row and nearly every Construction row. When IC is given, Operations cost = IC − Banking charges (− Raw material for Industry), as the file's own figures add up wherever both are filled in. The formula line says so. Before, such rows showed 0 for Operations cost, and Total expenses under the "Banking charges" label.
@@ -136,9 +137,16 @@ Changes on branch `quarters-licence-search-access`, compared with `main` (`98571
   - Arabic terms: الإنتاج الإجمالي (was إجمالي الإنتاج), المصاريف التشغيلية (was تكلفة التشغيل), المواد الأولية (was المواد الخام), everywhere in the app, the variable reference and the Arabic reference doc. English: "Value added" (was "Added value").
 - **QES formulas in English and Arabic.** Every word of the Calculation page's formula lines is now translated (Revenue, Inventory start / end, Expenses, Employees, and the activity in each quarter's heading: Trade / التجارة, Industry / الصناعة, Construction / الإنشاءات, Transport & storage / النقل والتخزين, Other activities / أنشطة أخرى). The Guide shows the QES formulas as a table with one row per activity (Total production, Intermediate consumption, Profit), followed by the shared formulas.
 - **Negative Total production.** On the Calculation page's results panel, a quarter whose Total production is below zero shows it **in red** with "Total production is negative" under it, and a red warning under the quarter's formulas ("Flag — Total production is negative, so this quarter needs review"). Revenue and Profit in the panel are plain black, with no green or red.
+- **QES Comparison page, in this order:**
+  1. ISIC classification stability, now with an **Activity type** column. A change from the quarter before is red, and a quarter with no ISIC code shows "No data".
+  2. Inventory continuity.
+  3. Employee comparison.
+  4. Financial comparison.
+  5. Trend charts.
+  - "Survey form details" and "ISIC cross-check — AES" are gone from this page. The form items still show under Survey form details on the Calculation page.
 - **Value added bar on the Comparison page.** The "Value added Q4 2025 → Q3 2026: … (…%)" bar now sits after the Financial comparison table, right above the Trend charts (it was at the top, under the Record card).
 - **Financial comparison table (QES Comparison page)** now has only Period, Frame ID, Total production, Intermediate consumption and Value added, newest quarter first. The Frame ID column is always there (before, only when the licence had several Frame IDs). Revenue, Expenditure, Profit and the three percentages are gone from it.
-- **Employee comparison table (QES Comparison page)** now has only Period, Employees, Total compensation and Average compensation, newest quarter first. Expenditure, Total production, Revenue, the employee change (count and %) and the compensation check column are gone from it. Total compensation is still red when it is more than expenditure or Total production, and the red warnings at the top of the page still list those quarters.
+- **Employee comparison table (QES Comparison page)** now has only Period, Employees, Total compensation and Average compensation, newest quarter first. Expenditure, Total production, Revenue, the employee change (count and %) and the compensation check column are gone from it. Total compensation is still red when it is more than Total production, and the red warning at the top of the page still lists those quarters.
 - **Intermediate consumption from the file.** When the file provides IC, that value is used instead of the calculated one.
 - **Two-column results panel.** On the Calculations page, each quarter's results are in a panel titled "Mechanism for calculating production and added value" (آلية احتساب الإنتاج والقيمة المضافة). It is open by default and remembers if you fold it.
   - **Left (main):** Total production, Intermediate consumption, Added value, Employees, Average compensation, IC %, Status.
@@ -149,8 +157,14 @@ Changes on branch `quarters-licence-search-access`, compared with `main` (`98571
 ## 7. FDI checks
 
 - Column names follow the 20-10 variable list (`app/survey_layouts.py`); older names are still accepted.
-- **Equity items check:** 7.1 + 7.2 + 7.3 is compared with Total equity in the form, on the calculation and comparison pages.
+- **Equity items check:** 7.1 + 7.2 + 7.3 is compared with Total equity in the form, on the Calculation page.
 - Asset equation: Total assets − Total liabilities = Calculated equity, compared with the equity in the form, at the beginning and end of each quarter.
+- **Not balanced flag (2026-11-03).** When a quarter is not balanced (the equation difference or the 7.1 + 7.2 + 7.3 difference is not zero), its Status reads **Not balanced** (it was "Needs review") and a red box "Flag — This quarter is not balanced" sits under the quarter's formulas on the Calculation page. The Prev column's status uses the same words. The Guide shows the flag under FDI checks.
+- **Current and non-current swapped for Excel quarters (2026-11-03).** The FDI Excel files carry current and non-current the wrong way round, for assets and for liabilities. So every Excel quarter now reads Current assets from `Total_of _Non-Current_Assets`, Non-current assets from `Total_of_Current_Assets`, Current liabilities from `Total_of_Long-Term_Liabilities` and Non-current liabilities from `Total_of_Current_Liabilities`.
+  - A database quarter (one with `CURR_AS_Q3_TOTAL`, `NCURR_AS_Q4_TOTAL`, `CURR_LIAB_Q5_TOTAL`, `LNG_LIAB_Q6_TOTAL`) reads those as they are.
+  - This applies to the Calculation and Comparison pages, the ±30% flags and the trend charts. Total assets, Total liabilities and the balance check come out the same, since only the split changes. The Prev column (`…_PREV`) is not swapped.
+  - No re-upload is needed: the stored files are read this way. Database imports are unchanged.
+  - The Admin page's FDI upload card carries a note about it: the Excel columns should be corrected, and when corrected files are uploaded the swap must be removed from the tool (`_totals()` in `calculations_fdi.py`) at the same time.
 - **Result panel: Current and Prev side by side.** A quarter's form also reports the previous period's figures (the `_PREV` columns). Each quarter now shows two columns:
   - **Current:** the quarter's own figures.
   - **Prev:** the previous period's figures as that quarter's form reports them.
@@ -158,11 +172,29 @@ Changes on branch `quarters-licence-search-access`, compared with `main` (`98571
   - Prev goes through the same checks as Current: the asset equation and 7.1 + 7.2 + 7.3. "How it is calculated" shows the working for both.
   - Prev reads `CURR_AS_Q3_TOTAL_PREV`, `NCURR_AS_Q4_TOTAL_PREV`, `CURR_LIAB_Q5_TOTAL_PREV`, `LNG_LIAB_Q6_TOTAL_PREV`, `EQ_Q7_TOTAL_PREV`, `EQ_Q7_7_1_PREV`, `EQ_Q7_7_2_PREV` and `EQ_Q7_7_3_VAL_PREV`.
   - A column the data lacks shows as a dash, and Prev then has no status. A quarter with no `_PREV` columns, such as an Excel-only quarter, says so.
-  - The "7. Equity" block is gone. Its 7.2 items D and E are now under Survey form details.
+  - The "7. Equity" block is gone. Its 7.2 items D and E are now under Survey form details on the Calculation page.
+- **FDI Comparison page (2026-11-02): only three sections:**
+  1. ISIC classification stability.
+  2. Asset equation comparison. The "Total equity Q… → Q…" bar follows it, as the Value added bar does on QES.
+  3. Trend charts.
+  - **Database figures only (2026-11-03).** Asset equation comparison now shows the five figures exactly as reported in the database: Current assets, Non-current assets, Current liabilities, Non-current liabilities and Total equity. The calculated Total assets, Total liabilities, Calculated equity and Difference are gone from this page (the Calculation page still shows them). The bar under the table (now Total equity, not Calculated equity) and the trend charts use the same reported figures.
+  - **Growth rate flag (2026-11-03).** In Asset equation comparison, each figure is compared with the previous selected quarter. When its growth rate is −30% or less, or +30% or more, the cell gets a red outline with the rate under the figure (e.g. "⚑ +45%"). A note under the table explains it, and the Guide lists it under FDI checks and in the colour legend. The oldest selected quarter, and a figure whose previous value is 0, have no rate.
+  - Removed from this page: "ISIC cross-check — FIS", "Large quarter-over-quarter movement (>30%)" and "Survey form details" (2026-10-30), then "Beginning vs end of period", "Equity details (7.1 + 7.2 + 7.3)" and "Validation" (2026-11-02).
+  - The Calculation page still shows Beginning vs end of period, the 7.1 + 7.2 + 7.3 check and Survey form details.
+  - The file's own Total assets / Total liabilities (older files only), shown next to the calculated totals in Validation, no longer show on any page.
+  - With the AES table also gone from QES, the annual AES / FIS ISIC uploads (Admin) no longer show on any page. Uploading them still works.
 
 ## 8. Guide and documentation
 
 - The in-app **Guide** is rewritten in English and Arabic: getting started, searching, what the colours mean, step-by-step QES and FDI walkthroughs, every check, and a glossary.
+- **Guide brought up to date (2026-11-03):**
+  - New opening paragraph: what the tool is for (audit survey data faster and more accurately by automating the calculations and the comparison with earlier quarters). The Home page's "Tool purpose" card (الغرض من الأداة) now says the same.
+  - The enumerator and the Controller are no longer mentioned (Record card, who can open which Frame IDs). The Home page's Access control card no longer says "(a Controller: their team's)" either.
+  - Getting started says admins and supervisors see all of the current quarter's Frame IDs on Home.
+  - QES checks add Total production 0 or negative, and Average compensation below 1,000, each with its flag.
+  - Total compensation is red when it is more than Total production only (not Expenditure), in the Employee comparison and the glossary.
+  - The QES Comparison example shows the real Financial comparison columns (Frame ID, Total production, Intermediate consumption, Value added).
+  - The QES and FDI walkthroughs mention Survey form details on the Calculation page.
 - Updated: the admin variable reference download, `Proactive_Reporting_QES_FDI_Variables.xlsx`, and `docs/Calculations_and_Comparisons_Reference.md` / `_AR.md`.
 
 ---

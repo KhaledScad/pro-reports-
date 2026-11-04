@@ -76,7 +76,7 @@
         <div class="field"><span>{{ t('paid_up_capital') }}</span><strong>{{ num(x.equity_7_2) }}</strong></div>
         <div class="field"><span>{{ t('other_equity') }}</span><strong>{{ num(x.equity_7_3) }}</strong></div>
         <div class="field"><span>{{ t('status') }}</span>
-          {% if x.status %}<strong class="{{ 'positive' if x.status == 'Balanced' else 'negative' }}">{{ t('balanced') if x.status == 'Balanced' else t('needs_review') }}</strong>
+          {% if x.status %}<strong class="{{ 'positive' if x.status == 'Balanced' else 'negative' }}">{{ t('balanced') if x.status == 'Balanced' else t('not_balanced') }}</strong>
           {% else %}<strong>{{ num(none) }}</strong>{% if x.get('in_file', true) %}<span class="sub">{{ t('prev_figures_missing') }}</span>{% endif %}{% endif %}</div>
       </div>
 {% endmacro %}
@@ -93,6 +93,9 @@
     <div class="formula-line" style="margin-top:12px;"><strong>{{ t('prev_period') }}</strong>{% if not c.prev.in_file %} <span class="muted small">&middot; {{ t('prev_not_in_file') }}</span>{% endif %}</div>
     {% if c.prev.in_file %}{{ equation_lines(c.prev) }}{% endif %}
   </details>
+  {% if c.status and c.status != 'Balanced' %}
+  <div class="notice bad small">{{ t('fdi_not_balanced_flag') }}</div>
+  {% endif %}
 
   <details class="result-panel" open data-remember="fdi-result-panel">
     <summary>{{ t('result') }} <span class="muted small">&middot; {{ c.period|period_label(lang) }}</span></summary>

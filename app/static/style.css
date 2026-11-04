@@ -220,6 +220,8 @@ body.rtl input.combo { padding-right: 12px; padding-left: 34px; background-posit
 .trend-up { background: var(--ok-bg); color: var(--ok-text); font-weight: 700; }
 .trend-down { background: var(--bad-bg); color: var(--bad-text); font-weight: 700; }
 .trend-same { background: var(--warn-bg); color: var(--warn-text); font-weight: 700; }
+.growth-flag { box-shadow: inset 0 0 0 2px var(--danger); }
+.growth-flag-note { display: block; font-size: 11px; color: var(--danger); font-weight: 700; white-space: nowrap; }
 
 .upload-card form { display: flex; flex-direction: column; gap: 8px; }
 

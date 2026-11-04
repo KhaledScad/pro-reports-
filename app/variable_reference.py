@@ -156,8 +156,8 @@ QES_ROWS = [
      "يغذي الاستهلاك الوسيط لكل الأنشطة (المصاريف التشغيلية + العمولات البنكية، + المواد الأولية للصناعة)؛ ويظهر أيضاً في تفاصيل المصروفات.", "Both"),
     ("Revenue, expenses & cost of goods", "FUND_FOR_RESEARCH", "—", "—", _NOT_USED_EN, _NOT_USED_AR, "—"),
     ("Employment", "Employee_Salary", "Total compensation", "إجمالي التعويضات",
-     "Total employee compensation for the quarter. Feeds Average compensation (÷ Employees ÷ 3). Flagged when it is more than Expenditure (Total_Expenses), since compensation is part of expenditure, and when it is more than Total production.",
-     "إجمالي تعويضات الموظفين خلال الربع. يغذي متوسط التعويضات (÷ عدد الموظفين ÷ 3). يُشار إليه بتنبيه عندما يكون أكبر من المصروفات (Total_Expenses)، لأن التعويضات جزء من المصروفات، وعندما يكون أكبر من الإنتاج الإجمالي.", "Both"),
+     "Total employee compensation for the quarter. Feeds Average compensation (÷ Employees ÷ 3). Flagged when it is more than Total production.",
+     "إجمالي تعويضات الموظفين خلال الربع. يغذي متوسط التعويضات (÷ عدد الموظفين ÷ 3). يُشار إليه بتنبيه عندما يكون أكبر من الإنتاج الإجمالي.", "Both"),
     ("Employment", "TOTAL_EMPLOYEES", "Employees", "عدد الموظفين",
      "Headcount for the quarter. Feeds Average compensation; also shown in the Employee comparison table with the period-over-period change (count and %).",
      "عدد الموظفين خلال الربع. يغذي متوسط التعويضات؛ ويظهر أيضاً في جدول مقارنة الموظفين مع التغيّر بين الفترات (بالعدد والنسبة).", "Both"),
@@ -170,17 +170,18 @@ QES_ROWS = [
 ]
 
 FDI_ROWS = [
-    ("Assets", "Total_of_Current_Assets", "Current assets", "الأصول المتداولة",
-     "Total current assets at the end of the quarter. Feeds Total assets.",
-     "إجمالي الأصول المتداولة في نهاية الربع. يغذي إجمالي الأصول.", "Both"),
-    ("Assets", "Total_of _Non-Current_Assets", "Non-current assets", "الأصول غير المتداولة",
-     "Total non-current assets (property, equipment, ...). Feeds Total assets. In the 20-10 layout the Q1 2026 copy has no quarter prefix; the tool attaches it to Q1 2026 by its position.",
-     "إجمالي الأصول غير المتداولة (ممتلكات، معدات، ...). يغذي إجمالي الأصول. في تخطيط 20-10 نسخة الربع الأول 2026 بلا بادئة الربع؛ تنسبها الأداة إلى الربع الأول 2026 حسب موقعها.", "Both"),
-    ("Liabilities", "Total_of_Current_Liabilities", "Current liabilities", "المطلوبات المتداولة",
-     "Obligations due within the year. Feeds Total liabilities.",
-     "الالتزامات المستحقة خلال السنة. يغذي إجمالي المطلوبات.", "Both"),
-    ("Liabilities", "Total_of_Long-Term_Liabilities", "Non-current liabilities", "المطلوبات غير المتداولة",
-     "Long-term liabilities. Feeds Total liabilities.", "المطلوبات طويلة الأجل. يغذي إجمالي المطلوبات.", "Both"),
+    ("Assets", "CURR_AS_Q3_TOTAL (database) / Total_of _Non-Current_Assets (Excel)", "Current assets", "الأصول المتداولة",
+     "Total current assets at the end of the quarter. Feeds Total assets. A database quarter reads CURR_AS_Q3_TOTAL. An Excel quarter reads Total_of _Non-Current_Assets: the FDI Excel files carry current and non-current swapped. In the 20-10 layout the Q1 2026 copy of Total_of _Non-Current_Assets has no quarter prefix; the tool attaches it to Q1 2026 by its position.",
+     "إجمالي الأصول المتداولة في نهاية الربع. يغذي إجمالي الأصول. يُقرأ ربع قاعدة البيانات من CURR_AS_Q3_TOTAL، وربع Excel من Total_of _Non-Current_Assets: لأن ملفات Excel لمسح FDI تحمل المتداولة وغير المتداولة بالعكس. في تخطيط 20-10 نسخة الربع الأول 2026 من Total_of _Non-Current_Assets بلا بادئة الربع؛ تنسبها الأداة إلى الربع الأول 2026 حسب موقعها.", "Both"),
+    ("Assets", "NCURR_AS_Q4_TOTAL (database) / Total_of_Current_Assets (Excel)", "Non-current assets", "الأصول غير المتداولة",
+     "Total non-current assets (property, equipment, ...). Feeds Total assets. A database quarter reads NCURR_AS_Q4_TOTAL. An Excel quarter reads Total_of_Current_Assets: the FDI Excel files carry current and non-current swapped.",
+     "إجمالي الأصول غير المتداولة (ممتلكات، معدات، ...). يغذي إجمالي الأصول. يُقرأ ربع قاعدة البيانات من NCURR_AS_Q4_TOTAL، وربع Excel من Total_of_Current_Assets: لأن ملفات Excel لمسح FDI تحمل المتداولة وغير المتداولة بالعكس.", "Both"),
+    ("Liabilities", "CURR_LIAB_Q5_TOTAL (database) / Total_of_Long-Term_Liabilities (Excel)", "Current liabilities", "المطلوبات المتداولة",
+     "Obligations due within the year. Feeds Total liabilities. A database quarter reads CURR_LIAB_Q5_TOTAL. An Excel quarter reads Total_of_Long-Term_Liabilities: the FDI Excel files carry current and non-current swapped.",
+     "الالتزامات المستحقة خلال السنة. يغذي إجمالي المطلوبات. يُقرأ ربع قاعدة البيانات من CURR_LIAB_Q5_TOTAL، وربع Excel من Total_of_Long-Term_Liabilities: لأن ملفات Excel لمسح FDI تحمل المتداولة وغير المتداولة بالعكس.", "Both"),
+    ("Liabilities", "LNG_LIAB_Q6_TOTAL (database) / Total_of_Current_Liabilities (Excel)", "Non-current liabilities", "المطلوبات غير المتداولة",
+     "Long-term liabilities. Feeds Total liabilities. A database quarter reads LNG_LIAB_Q6_TOTAL. An Excel quarter reads Total_of_Current_Liabilities: the FDI Excel files carry current and non-current swapped.",
+     "المطلوبات طويلة الأجل. يغذي إجمالي المطلوبات. يُقرأ ربع قاعدة البيانات من LNG_LIAB_Q6_TOTAL، وربع Excel من Total_of_Current_Liabilities: لأن ملفات Excel لمسح FDI تحمل المتداولة وغير المتداولة بالعكس.", "Both"),
     ("Equity", "Total_Equity", "Equity in form", "حقوق الملكية في الاستمارة",
      "Total equity as reported in the form: the figure Calculated equity (Total assets − Total liabilities) is checked against.",
      "إجمالي حقوق الملكية كما ورد في الاستمارة: الرقم الذي تُقارن به حقوق الملكية المحتسبة (إجمالي الأصول − إجمالي المطلوبات).", "Both"),
@@ -238,8 +239,8 @@ FDI_FORM_ROWS = [
 
     ("3. Current assets", _with_prev("CURR_AS_Q3_TOTAL"), "3 Total of current assets", "3 مجموع الأصول المتداولة",
      f"Total current assets at the end of the quarter; feeds Total assets. {_THIRTY_EN} "
-     "In the 20-10 Excel file: Total_of_Current_Assets.",
-     f"إجمالي الأصول المتداولة في نهاية الربع؛ يغذي إجمالي الأصول. {_THIRTY_AR} في ملف Excel 20-10: Total_of_Current_Assets.",
+     "Read for a database quarter. An Excel quarter reads this total from the 20-10 Excel file's Total_of _Non-Current_Assets: the FDI Excel files carry current and non-current swapped.",
+     f"إجمالي الأصول المتداولة في نهاية الربع؛ يغذي إجمالي الأصول. {_THIRTY_AR} يُقرأ لربع قاعدة البيانات. أما ربع Excel فيُقرأ هذا الإجمالي من Total_of _Non-Current_Assets في ملف Excel 20-10: لأن ملفات Excel لمسح FDI تحمل المتداولة وغير المتداولة بالعكس.",
      "Both"),
     ("3. Current assets", _with_prev("CURR_AS_Q3_A"),
      "A Current assets issued to foreign direct investors or to non-resident fellow enterprises",
@@ -254,8 +255,8 @@ FDI_FORM_ROWS = [
 
     ("4. Non-current assets", _with_prev("NCURR_AS_Q4_TOTAL"), "4 Total of non-current assets", "4 مجموع الأصول غير المتداولة",
      f"Total non-current assets at the end of the quarter; feeds Total assets. {_THIRTY_EN} "
-     "In the 20-10 Excel file: Total_of _Non-Current_Assets.",
-     f"إجمالي الأصول غير المتداولة في نهاية الربع؛ يغذي إجمالي الأصول. {_THIRTY_AR} في ملف Excel 20-10: Total_of _Non-Current_Assets.",
+     "Read for a database quarter. An Excel quarter reads this total from the 20-10 Excel file's Total_of_Current_Assets: the FDI Excel files carry current and non-current swapped.",
+     f"إجمالي الأصول غير المتداولة في نهاية الربع؛ يغذي إجمالي الأصول. {_THIRTY_AR} يُقرأ لربع قاعدة البيانات. أما ربع Excel فيُقرأ هذا الإجمالي من Total_of_Current_Assets في ملف Excel 20-10: لأن ملفات Excel لمسح FDI تحمل المتداولة وغير المتداولة بالعكس.",
      "Both"),
     ("4. Non-current assets", _with_prev("NCURR_AS_Q4_A"),
      "A Non-current assets issued to foreign direct investors or to non-resident fellow enterprises",
@@ -270,8 +271,8 @@ FDI_FORM_ROWS = [
 
     ("5. Current liabilities", _with_prev("CURR_LIAB_Q5_TOTAL"), "5 Total of current liabilities", "5 مجموع المطلوبات المتداولة",
      f"Total current liabilities at the end of the quarter; feeds Total liabilities. {_THIRTY_EN} "
-     "In the 20-10 Excel file: Total_of_Current_Liabilities.",
-     f"إجمالي المطلوبات المتداولة في نهاية الربع؛ يغذي إجمالي المطلوبات. {_THIRTY_AR} في ملف Excel 20-10: Total_of_Current_Liabilities.",
+     "Read for a database quarter. An Excel quarter reads this total from the 20-10 Excel file's Total_of_Long-Term_Liabilities: the FDI Excel files carry current and non-current swapped.",
+     f"إجمالي المطلوبات المتداولة في نهاية الربع؛ يغذي إجمالي المطلوبات. {_THIRTY_AR} يُقرأ لربع قاعدة البيانات. أما ربع Excel فيُقرأ هذا الإجمالي من Total_of_Long-Term_Liabilities في ملف Excel 20-10: لأن ملفات Excel لمسح FDI تحمل المتداولة وغير المتداولة بالعكس.",
      "Both"),
     ("5. Current liabilities", _with_prev("CURR_LIAB_Q5A"),
      "A Current liabilities issued from foreign direct investors or from non-resident fellow enterprises",
@@ -286,8 +287,8 @@ FDI_FORM_ROWS = [
 
     ("6. Long-term liabilities", _with_prev("LNG_LIAB_Q6_TOTAL"), "6 Total of long-term liabilities", "6 مجموع المطلوبات غير المتداولة",
      f"Total long-term liabilities at the end of the quarter; feeds Total liabilities. {_THIRTY_EN} "
-     "In the 20-10 Excel file: Total_of_Long-Term_Liabilities.",
-     f"إجمالي المطلوبات غير المتداولة في نهاية الربع؛ يغذي إجمالي المطلوبات. {_THIRTY_AR} في ملف Excel 20-10: Total_of_Long-Term_Liabilities.",
+     "Read for a database quarter. An Excel quarter reads this total from the 20-10 Excel file's Total_of_Current_Liabilities: the FDI Excel files carry current and non-current swapped.",
+     f"إجمالي المطلوبات غير المتداولة في نهاية الربع؛ يغذي إجمالي المطلوبات. {_THIRTY_AR} يُقرأ لربع قاعدة البيانات. أما ربع Excel فيُقرأ هذا الإجمالي من Total_of_Current_Liabilities في ملف Excel 20-10: لأن ملفات Excel لمسح FDI تحمل المتداولة وغير المتداولة بالعكس.",
      "Both"),
     ("6. Long-term liabilities", _with_prev("LNG_LIAB_Q6A"),
      "A Long-term liabilities issued from foreign direct investors or from non-resident fellow enterprises",

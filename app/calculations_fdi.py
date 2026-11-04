@@ -2,10 +2,14 @@
 FDI (Foreign Direct Investment Survey) calculation engine — asset equation.
 
 Column names follow the 20-10 variable list (app/survey_layouts.py); the
-older names from the v45 JS port are still accepted after them:
+older names from the v45 JS port are still accepted after them. A database
+quarter's four totals are its form codes; an Excel quarter's are the 20-10
+names with current and non-current swapped (see _totals()):
 
-  Total Assets       = Total_of_Current_Assets + Total_of_Non-Current_Assets
-  Total Liabilities  = Total_of_Current_Liabilities + Total_of_Long-Term_Liabilities
+  Total Assets       = CURR_AS_Q3_TOTAL + NCURR_AS_Q4_TOTAL
+                       (Excel: Total_of _Non-Current_Assets + Total_of_Current_Assets)
+  Total Liabilities  = CURR_LIAB_Q5_TOTAL + LNG_LIAB_Q6_TOTAL
+                       (Excel: Total_of_Long-Term_Liabilities + Total_of_Current_Liabilities)
   Calculated Equity  = Total Assets - Total Liabilities
   Equation Diff      = Calculated Equity - Total_Equity (equity in form)
   Equity items check = (EQ_Q7_7_1 + 7.2_Paid-up_Capital_Stock + 7.3_Other_Equity) vs Total_Equity
@@ -58,6 +62,11 @@ DIFFERENCE_FILE = ["Difference_In_Equation"]
 PAID_UP_CAPITAL = ["7.2_Paid-up_Capital_Stock", "Equity_7_2", "EQ_Q7_7_2"]
 OTHER_EQUITY = ["7.3_Other_Equity", "Equity_7_3", "EQ_Q7_7_3_VAL"]
 EQUITY_7_1 = ["EQ_Q7_7_1", "Equity_7_1"]
+
+# The database view's form codes for current assets, non-current assets,
+# current liabilities and non-current liabilities: a quarter that has them
+# is a database quarter (see _totals()).
+DB_TOTALS = ("CURR_AS_Q3_TOTAL", "NCURR_AS_Q4_TOTAL", "CURR_LIAB_Q5_TOTAL", "LNG_LIAB_Q6_TOTAL")
 
 # The previous period's figures as the quarter's own form reports them (the
 # database view's *_PREV columns): the "Prev" side of the result panel, put
@@ -116,15 +125,28 @@ def _equation(current_assets, non_current_assets, current_liab, non_current_liab
         "equity_items_total": equity_items_total,
         "equity_items_difference": equity_items_difference,
         "equity_items_status": None if items_ok is None else "Correct" if items_ok else "Flag / review",
-        "status": None if None in (eq_ok, items_ok) else "Balanced" if eq_ok and items_ok else "Needs review",
+        "status": None if None in (eq_ok, items_ok) else "Balanced" if eq_ok and items_ok else "Not balanced",
     }
+
+
+def _totals(row: dict, period: str) -> tuple[float, float, float, float]:
+    """Current assets, non-current assets, current liabilities and non-current
+    liabilities. A database quarter (one with the form codes) reads them as
+    they are. The FDI Excel files carry current and non-current swapped, for
+    assets and liabilities alike (2026-11-03): their Total_of_Current_Assets
+    holds non-current assets, and so on. So an Excel quarter reads each
+    current figure from the non-current column and the reverse. The *_PREV
+    columns are not swapped (calc_fdi_prev)."""
+    if find_key(row, period, DB_TOTALS):
+        return tuple(num_val(row, period, [code]) for code in DB_TOTALS)
+    return (num_val(row, period, NON_CURRENT_ASSETS), num_val(row, period, CURRENT_ASSETS),
+            num_val(row, period, NON_CURRENT_LIAB), num_val(row, period, CURRENT_LIAB))
 
 
 def calc_fdi_period(row: dict, period: str) -> dict:
     return {
         "period": period,
-        **_equation(num_val(row, period, CURRENT_ASSETS), num_val(row, period, NON_CURRENT_ASSETS),
-                    num_val(row, period, CURRENT_LIAB), num_val(row, period, NON_CURRENT_LIAB),
+        **_equation(*_totals(row, period),
                     num_val(row, period, EQUITY_IN_FORM), num_val(row, period, EQUITY_7_1),
                     num_val(row, period, PAID_UP_CAPITAL), num_val(row, period, OTHER_EQUITY)),
         "total_assets_file": num_val(row, period, TOTAL_ASSETS_FILE),
@@ -220,7 +242,7 @@ def calc_fdi_period_movement(row: dict, period: str) -> dict | None:
 # ---------------------------------------------------------------------
 # Survey-form items from the 20-10 variable list (form sections Q3-Q6),
 # each with the same item's previous-period value (the *_PREV column).
-# Display-only: the totals above (Total_of_Current_Assets, ...) are read
+# Display-only: the totals above (CURR_AS_Q3_TOTAL, or an Excel quarter's Total_of_... columns) are read
 # from their own columns — these items are only part of each total, so
 # they are never summed into it. The 20-10 layout carries them for the two
 # latest quarters only; the upload step gives them their quarter prefix.
