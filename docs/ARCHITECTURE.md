@@ -80,6 +80,8 @@ Old FISQ links (`/survey/fisq`, `/compare/fisq`) redirect to FDI.
 
 ### Databases (`data/` folder, not in git)
 
+AI tools are kept out of the data: `.claude/settings.json` denies Claude Code any read of `data/`, `uploads/`, `.db` files, the local working copies, `*.local.md` and the server logs. They work from the code and the variable definitions only (`survey_layouts.py`, `variable_reference.py`, the variables workbook, `sample_data/`).
+
 | File | Contents |
 |---|---|
 | `main.db` | `users` (accounts, roles, suspended flag), `logs` (activity log), `settings` (database connection, queries, import status), `controller_members` (controller teams) |

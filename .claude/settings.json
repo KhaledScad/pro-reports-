@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(data/**)",
+      "Edit(data/**)",
+      "Read(uploads/**)",
+      "Edit(uploads/**)",
+      "Read(**/*.db)",
+      "Read(**/*.db-journal)",
+      "Read(**/*.db-wal)",
+      "Read(~/AppData/Local/ProactiveReporting/**)",
+      "Read(docs/*.local.md)",
+      "Read(run_launch.*.log)",
+      "Bash(sqlite3 *)",
+      "PowerShell(sqlite3 *)"
+    ]
+  }
+}

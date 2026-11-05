@@ -1,6 +1,6 @@
 # Proactive Reporting — Change log
 
-Changes on branch `quarters-licence-search-access`, compared with `main` (`9857180`, "Expand activity logging and add admin log export"). Last updated 2026-11-03.
+Changes on branch `quarters-licence-search-access`, compared with `main` (`9857180`, "Expand activity logging and add admin log export"). Last updated 2026-11-05.
 
 **Before you deploy:** restart the app on the server and read [Upgrade notes](#upgrade-notes). The server loads the Python code and the page templates only when it starts.
 
@@ -160,11 +160,7 @@ Changes on branch `quarters-licence-search-access`, compared with `main` (`98571
 - **Equity items check:** 7.1 + 7.2 + 7.3 is compared with Total equity in the form, on the Calculation page.
 - Asset equation: Total assets − Total liabilities = Calculated equity, compared with the equity in the form, at the beginning and end of each quarter.
 - **Not balanced flag (2026-11-03).** When a quarter is not balanced (the equation difference or the 7.1 + 7.2 + 7.3 difference is not zero), its Status reads **Not balanced** (it was "Needs review") and a red box "Flag — This quarter is not balanced" sits under the quarter's formulas on the Calculation page. The Prev column's status uses the same words. The Guide shows the flag under FDI checks.
-- **Current and non-current swapped for Excel quarters (2026-11-03).** The FDI Excel files carry current and non-current the wrong way round, for assets and for liabilities. So every Excel quarter now reads Current assets from `Total_of _Non-Current_Assets`, Non-current assets from `Total_of_Current_Assets`, Current liabilities from `Total_of_Long-Term_Liabilities` and Non-current liabilities from `Total_of_Current_Liabilities`.
-  - A database quarter (one with `CURR_AS_Q3_TOTAL`, `NCURR_AS_Q4_TOTAL`, `CURR_LIAB_Q5_TOTAL`, `LNG_LIAB_Q6_TOTAL`) reads those as they are.
-  - This applies to the Calculation and Comparison pages, the ±30% flags and the trend charts. Total assets, Total liabilities and the balance check come out the same, since only the split changes. The Prev column (`…_PREV`) is not swapped.
-  - No re-upload is needed: the stored files are read this way. Database imports are unchanged.
-  - The Admin page's FDI upload card carries a note about it: the Excel columns should be corrected, and when corrected files are uploaded the swap must be removed from the tool (`_totals()` in `calculations_fdi.py`) at the same time.
+- **FDI totals read as the file has them (2026-11-04).** The 2026-11-03 change that read every Excel quarter's current and non-current figures crossed over is undone, at the user's request. Every quarter again reads Current assets from `Total_of_Current_Assets`, Non-current assets from `Total_of _Non-Current_Assets`, Current liabilities from `Total_of_Current_Liabilities` and Non-current liabilities from `Total_of_Long-Term_Liabilities`, as they are in the file (a database quarter's `CURR_AS_Q3_TOTAL` … come in under those names). The Admin page's note about the swap is gone.
 - **Result panel: Current and Prev side by side.** A quarter's form also reports the previous period's figures (the `_PREV` columns). Each quarter now shows two columns:
   - **Current:** the quarter's own figures.
   - **Prev:** the previous period's figures as that quarter's form reports them.
@@ -196,6 +192,7 @@ Changes on branch `quarters-licence-search-access`, compared with `main` (`98571
   - The QES Comparison example shows the real Financial comparison columns (Frame ID, Total production, Intermediate consumption, Value added).
   - The QES and FDI walkthroughs mention Survey form details on the Calculation page.
 - Updated: the admin variable reference download, `Proactive_Reporting_QES_FDI_Variables.xlsx`, and `docs/Calculations_and_Comparisons_Reference.md` / `_AR.md`.
+- **AI tools see the variables, never the data (2026-11-05).** `.claude/settings.json` stops Claude Code from opening the survey data in this project: `data/` (every database, accounts, settings and the database connection details), `uploads/`, any `.db` file, this computer's working copies (`%LOCALAPPDATA%\ProactiveReporting`), the `*.local.md` notes with record examples, the server logs, and `sqlite3`. It can still read the code and the variable definitions: `survey_layouts.py`, `variable_reference.py`, `Proactive_Reporting_QES_FDI_Variables.xlsx` and the dummy files in `sample_data/`. None of the blocked files are in git.
 
 ---
 
