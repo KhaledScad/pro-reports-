@@ -1,0 +1,355 @@
+{# Admin -> Feedback: what users sent from the Feedback page, read-only. The list
+   comes from /admin/feedback/entries as JSON, one page at a time and only what a
+   collapsed row shows; a note's whole card from /admin/feedback/entries/<ref>
+   when its row is opened. #feedback=FB-000123 in the page address opens that
+   note, even when it is on another page or hidden by the filter. #}
+<div class="card" id="feedback" style="margin-bottom:20px;">
+  <div class="fb-head">
+    <div>
+      <h3 style="margin:0;">{{ t('feedback_title') }}
+        <span class="pill {{ 'pill-active' if feedback_open else '' }}" style="margin-inline-start:8px;">{{ t('feedback_page_on') if feedback_open else t('feedback_page_off') }}</span></h3>
+      <div class="muted small" id="fb-count" aria-live="polite">{{ t('feedback_loading') }}</div>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      {# Open / close the Feedback page for users, supervisors and controllers. #}
+      <form method="post" action="/admin/feedback/page" style="margin:0;">
+        <input type="hidden" name="on" value="{{ '0' if feedback_open else '1' }}" />
+        <button type="submit" class="btn {{ 'ghost' if feedback_open else '' }} small">{{ t('feedback_page_turn_off') if feedback_open else t('feedback_page_turn_on') }}</button>
+      </form>
+      <button type="button" class="btn ghost small" id="fb-refresh">{{ t('feedback_refresh') }}</button>
+    </div>
+  </div>
+  <p class="muted small" style="margin:8px 0 0;">{{ t('feedback_page_hint') }}</p>
+  <p class="muted small" style="margin:4px 0 0;">{{ t('feedback_admin_hint') }}</p>
+  <div class="fb-tools">
+    <select id="fb-area-filter" aria-label="{{ t('feedback_filter_area') }}">
+      <option value="">{{ t('all') }}</option>
+      {% for a in feedback_areas %}<option value="{{ a }}">{{ t('feedback_area_' + a|lower) }}</option>{% endfor %}
+    </select>
+    <input type="search" id="fb-search" placeholder="{{ t('feedback_search') }}" aria-label="{{ t('feedback_search') }}" autocomplete="off" />
+  </div>
+  <div id="fb-pinned"></div>
+  <div id="fb-status" role="status" aria-live="polite"></div>
+  <div id="fb-list" class="fb-list"></div>
+  <div class="fb-pager" id="fb-pager" hidden>
+    <button type="button" class="btn ghost small" id="fb-prev">{{ t('feedback_prev') }}</button>
+    <span class="muted small" id="fb-page-label"></span>
+    <button type="button" class="btn ghost small" id="fb-next">{{ t('feedback_next') }}</button>
+  </div>
+</div>
+{% set feedback_msgs = {"loading": t('feedback_loading'), "count": t('feedback_count'), "count_one": t('feedback_count_one'),
+                         "matched": t('feedback_matched'), "none": t('feedback_none'), "none_match": t('feedback_none_match'),
+                         "load_error": t('feedback_load_error'), "retry": t('feedback_retry'), "not_found": t('feedback_not_found'),
+                         "from_link": t('feedback_from_link'), "page_of": t('feedback_page_of'), "copy": t('feedback_copy_ref'),
+                         "copied": t('feedback_copied'), "view": t('feedback_view'), "download": t('feedback_download'),
+                         "attachments": t('feedback_q_attachments'), "no_attachments": t('feedback_no_attachments'),
+                         "files_count": t('feedback_files_count'), "close": t('feedback_close')} %}
+<script>
+(function () {
+  var root = document.getElementById("feedback");
+  if (!root) return;
+  var MSG = {{ feedback_msgs|tojson }};
+  var ROLES = ["ADMIN", "SUPERVISOR", "CONTROLLER", "USER"];
+  var ICON = {  // fixed markup only; everything a user wrote is set as text
+    clip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>',
+    chevron: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'
+  };
+  var list = document.getElementById("fb-list");
+  var pinned = document.getElementById("fb-pinned");
+  var statusBox = document.getElementById("fb-status");
+  var countBox = document.getElementById("fb-count");
+  var pager = document.getElementById("fb-pager");
+  var pageLabel = document.getElementById("fb-page-label");
+  var prevBtn = document.getElementById("fb-prev");
+  var nextBtn = document.getElementById("fb-next");
+  var areaSel = document.getElementById("fb-area-filter");
+  var search = document.getElementById("fb-search");
+  var refreshBtn = document.getElementById("fb-refresh");
+  var state = { page: 1, open: null };  // open: the reference number of the expanded note
+  var details = {};                      // reference number -> its whole note, once loaded
+  var loadSeq = 0;
+
+  function fill(text, values) {
+    return text.replace(/\{(\w+)\}/g, function (_, k) { return values[k] != null ? values[k] : ""; });
+  }
+  function el(tag, cls, text) {
+    var node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text != null) node.textContent = text;
+    return node;
+  }
+  function getJSON(url) {
+    return fetch(url, { credentials: "same-origin", headers: { "X-Requested-With": "fetch", "Accept": "application/json" } })
+      .then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (data) { return { status: r.status, data: data }; });
+      });
+  }
+  function hashRef() {
+    var m = /^#feedback=(FB-\d+)$/i.exec(window.location.hash || "");
+    return m ? m[1].toUpperCase() : null;
+  }
+  function setHash(ref) {
+    try { history.replaceState(null, "", window.location.pathname + window.location.search + (ref ? "#feedback=" + ref : "")); } catch (e) {}
+  }
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise(function (resolve) {  // plain http: the older copy command
+      var box = document.createElement("textarea");
+      box.value = text;
+      box.setAttribute("readonly", "");
+      box.style.position = "fixed";
+      box.style.opacity = "0";
+      document.body.appendChild(box);
+      box.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(box);
+      resolve();
+    });
+  }
+  function errorLine(text, retry) {
+    var box = el("div", "notice bad small");
+    box.appendChild(el("span", null, text + " "));
+    if (retry) {
+      var btn = el("button", "btn ghost small", MSG.retry);
+      btn.type = "button";
+      btn.addEventListener("click", retry);
+      box.appendChild(btn);
+    }
+    return box;
+  }
+
+  // ---- one note's whole card --------------------------------------------
+  function loadDetail(ref) {
+    if (details[ref]) return Promise.resolve(details[ref]);
+    return getJSON("/admin/feedback/entries/" + encodeURIComponent(ref)).then(function (res) {
+      if (res.status === 404) return null;
+      if (res.status !== 200 || !res.data.ok) throw new Error("load");
+      details[ref] = res.data;
+      return res.data;
+    });
+  }
+  function card(d, item) {
+    var box = el("div", "fb-card");
+    var head = el("div", "fb-card-head");
+    var who = el("div", "fb-card-who");
+    var refLine = el("div", "fb-card-ref");
+    refLine.appendChild(el("strong", null, d.ref));
+    var copy = el("button", "btn ghost small", MSG.copy);
+    copy.type = "button";
+    copy.addEventListener("click", function () {
+      copyText(d.ref).then(function () {
+        copy.textContent = MSG.copied;
+        setTimeout(function () { copy.textContent = MSG.copy; }, 1500);
+      });
+    });
+    refLine.appendChild(copy);
+    who.appendChild(refLine);
+    var nameLine = el("div", "fb-card-name");
+    nameLine.appendChild(el("strong", null, d.name));
+    if (d.role) {
+      var known = ROLES.indexOf(d.role) >= 0;
+      nameLine.appendChild(el("span", "pill" + (known ? " pill-" + d.role.toLowerCase() : ""), d.role));
+    }
+    who.appendChild(nameLine);
+    who.appendChild(el("div", "muted small fb-card-id", d.user_id));
+    head.appendChild(who);
+    head.appendChild(el("div", "muted small fb-card-date", d.time));
+    box.appendChild(head);
+
+    var qa = el("dl", "fb-qa");  // the form's questions, labels from the same keys the form uses
+    d.questions.forEach(function (q) {
+      qa.appendChild(el("dt", null, q.label));
+      var answer = el("dd");
+      if (q.area) answer.appendChild(el("span", "pill fb-area", q.area_label));
+      if (q.text) answer.appendChild(el("div", "fb-answer", q.text));
+      if (!q.area && !q.text) answer.appendChild(el("span", "muted", "-"));
+      qa.appendChild(answer);
+    });
+    box.appendChild(qa);
+
+    var files = el("div", "fb-files");
+    files.appendChild(el("strong", null, MSG.attachments));
+    if (!d.files.length) files.appendChild(el("div", "muted small", MSG.no_attachments));
+    d.files.forEach(function (f) {
+      var line = el("div", "fb-file");
+      line.appendChild(el("span", "fb-file-name", f.name));
+      line.appendChild(el("span", "muted small", f.size));
+      var view = el("a", "btn ghost small", MSG.view);
+      view.href = f.view;
+      view.target = "_blank";
+      view.rel = "noopener";
+      var download = el("a", "btn ghost small", MSG.download);
+      download.href = f.download;
+      line.appendChild(view);
+      line.appendChild(download);
+      files.appendChild(line);
+    });
+    box.appendChild(files);
+
+    var actions = el("div", "inline-actions");
+    var close = el("button", "btn ghost small", MSG.close);
+    close.type = "button";
+    close.addEventListener("click", function () {
+      collapse(item);
+      item.querySelector(".fb-row").focus();
+    });
+    actions.appendChild(close);
+    box.appendChild(actions);
+    return box;
+  }
+
+  // ---- rows ---------------------------------------------------------------
+  function row(entry, fromLink) {
+    var item = el("div", "fb-item");
+    item.setAttribute("data-ref", entry.ref);
+    var id = (fromLink ? "fb-link-" : "fb-") + entry.ref;
+    var head = el("div", "fb-row");
+    head.id = id + "-row";
+    head.setAttribute("role", "button");
+    head.setAttribute("tabindex", "0");
+    head.setAttribute("aria-expanded", "false");
+    head.setAttribute("aria-controls", id + "-panel");
+    head.appendChild(el("span", "fb-ref", entry.ref));
+    head.appendChild(el("span", "fb-name", entry.name));
+    head.appendChild(el("span", "pill fb-area", entry.area_label || "-"));
+    head.appendChild(el("span", "fb-date", entry.time));
+    head.appendChild(el("span", "fb-preview", entry.preview || "-"));
+    var clip = el("span", "fb-clip");
+    if (entry.files) {
+      clip.innerHTML = ICON.clip;
+      clip.appendChild(document.createTextNode(String(entry.files)));
+      clip.title = fill(MSG.files_count, { n: entry.files });
+      clip.setAttribute("aria-label", clip.title);
+    }
+    head.appendChild(clip);
+    var chevron = el("span", "fb-chev");
+    chevron.innerHTML = ICON.chevron;
+    head.appendChild(chevron);
+    var panel = el("div", "fb-panel");
+    panel.id = id + "-panel";
+    panel.setAttribute("role", "region");
+    panel.setAttribute("aria-labelledby", head.id);
+    panel.hidden = true;
+    item.appendChild(head);
+    item.appendChild(panel);
+    head.addEventListener("click", function () { toggle(item); });
+    head.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") { e.preventDefault(); toggle(item); }
+    });
+    return item;
+  }
+  function summaryOf(d) {  // a row for a note loaded on its own (from the link)
+    var first = d.questions.filter(function (q) { return q.text; })[0];
+    var text = first ? first.text.replace(/\s+/g, " ").trim() : "";
+    var area = d.questions.filter(function (q) { return q.area; })[0];
+    return { ref: d.ref, name: d.name, area_label: area ? area.area_label : "", time: d.time,
+             preview: text.length > 160 ? text.slice(0, 159) + "…" : text, files: d.files.length };
+  }
+  function collapse(item) {
+    item.classList.remove("open");
+    item.querySelector(".fb-row").setAttribute("aria-expanded", "false");
+    item.querySelector(".fb-panel").hidden = true;
+    if (state.open === item.getAttribute("data-ref")) { state.open = null; setHash(null); }
+  }
+  function expand(item, scroll) {
+    var ref = item.getAttribute("data-ref");
+    root.querySelectorAll(".fb-item.open").forEach(function (other) { if (other !== item) collapse(other); });
+    var panel = item.querySelector(".fb-panel");
+    item.classList.add("open");
+    item.querySelector(".fb-row").setAttribute("aria-expanded", "true");
+    panel.hidden = false;
+    state.open = ref;
+    setHash(ref);
+    panel.textContent = "";
+    panel.appendChild(el("div", "muted small", MSG.loading));
+    loadDetail(ref).then(function (d) {
+      if (!item.classList.contains("open")) return;
+      panel.textContent = "";
+      panel.appendChild(d ? card(d, item) : errorLine(fill(MSG.not_found, { ref: ref })));
+      if (scroll) item.scrollIntoView({ block: "start", behavior: "smooth" });
+    }, function () {
+      panel.textContent = "";
+      panel.appendChild(errorLine(MSG.load_error, function () { expand(item, scroll); }));
+    });
+  }
+  function toggle(item) {
+    if (item.classList.contains("open")) collapse(item); else expand(item, false);
+  }
+
+  // ---- the list -----------------------------------------------------------
+  function reopen(ref, fromLink) {
+    pinned.textContent = "";
+    if (!ref) return;
+    var item = list.querySelector('.fb-item[data-ref="' + ref + '"]');
+    if (item) { expand(item, fromLink); return; }
+    // On another page or hidden by the filter: show it on its own, above the list.
+    loadDetail(ref).then(function (d) {
+      if (!d) {
+        if (state.open === ref) state.open = null;
+        pinned.appendChild(el("div", "notice small", fill(MSG.not_found, { ref: ref })));
+        return;
+      }
+      pinned.appendChild(el("div", "muted small fb-pinned-note", MSG.from_link));
+      var linked = row(summaryOf(d), true);
+      pinned.appendChild(linked);
+      expand(linked, true);
+    }, function () {
+      pinned.appendChild(errorLine(MSG.load_error, function () { reopen(ref, fromLink); }));
+    });
+  }
+  function load(linkRef) {
+    var seq = ++loadSeq;
+    var keep = linkRef || state.open;  // the note to show open again afterwards
+    statusBox.textContent = "";
+    statusBox.appendChild(el("div", "muted small", MSG.loading));
+    list.setAttribute("aria-busy", "true");
+    refreshBtn.disabled = true;
+    var params = new URLSearchParams({ page: String(state.page), area: areaSel.value, q: search.value.trim() });
+    getJSON("/admin/feedback/entries?" + params.toString()).then(function (res) {
+      if (seq !== loadSeq) return;
+      if (res.status !== 200 || !res.data.items) throw new Error("load");
+      var data = res.data;
+      state.page = data.page;
+      countBox.textContent = data.total === 1 ? MSG.count_one : fill(MSG.count, { n: data.total });
+      if (areaSel.value || search.value.trim()) countBox.textContent += " · " + fill(MSG.matched, { n: data.matched });
+      list.textContent = "";
+      data.items.forEach(function (entry) { list.appendChild(row(entry, false)); });
+      statusBox.textContent = "";
+      if (!data.items.length) statusBox.appendChild(el("div", "muted fb-empty", data.total ? MSG.none_match : MSG.none));
+      pager.hidden = data.pages <= 1;
+      pageLabel.textContent = fill(MSG.page_of, { page: data.page, pages: data.pages });
+      prevBtn.disabled = data.page <= 1;
+      nextBtn.disabled = data.page >= data.pages;
+      reopen(keep, !!linkRef);
+    }).catch(function () {
+      if (seq !== loadSeq) return;
+      statusBox.textContent = "";
+      statusBox.appendChild(errorLine(MSG.load_error, function () { load(linkRef); }));
+    }).then(function () {
+      if (seq !== loadSeq) return;
+      list.removeAttribute("aria-busy");
+      refreshBtn.disabled = false;
+    });
+  }
+  function restart() {  // a new filter, search or page: no note stays open
+    state.open = null;
+    setHash(null);
+    load(null);
+  }
+
+  refreshBtn.addEventListener("click", function () { details = {}; load(null); });
+  areaSel.addEventListener("change", function () { state.page = 1; restart(); });
+  var typing;
+  search.addEventListener("input", function () {
+    clearTimeout(typing);
+    typing = setTimeout(function () { state.page = 1; restart(); }, 300);
+  });
+  prevBtn.addEventListener("click", function () { state.page -= 1; restart(); });
+  nextBtn.addEventListener("click", function () { state.page += 1; restart(); });
+  window.addEventListener("hashchange", function () {
+    var ref = hashRef();
+    if (ref && ref !== state.open) reopen(ref, true);
+  });
+  load(hashRef());
+})();
+</script>

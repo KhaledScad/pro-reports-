@@ -4,11 +4,13 @@ import json
 import re
 import threading
 from collections import Counter
+from datetime import datetime, timedelta
 from pathlib import Path
 from urllib.parse import quote
 
 from fastapi import FastAPI, Request, Form, UploadFile, File, Query
-from fastapi.responses import RedirectResponse, HTMLResponse, StreamingResponse
+from fastapi.responses import RedirectResponse, HTMLResponse, StreamingResponse, JSONResponse, FileResponse, PlainTextResponse
+from starlette.datastructures import UploadFile as FormFile
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
@@ -20,9 +22,13 @@ from . import tempstore
 from . import i18n
 from . import variable_reference
 from . import db_import
+from . import maintenance
+from . import translate
+from . import feedback
+from .sanitize import plain_text
 from .logs_export import build_logs_workbook, build_users_workbook, build_assignments_workbook, build_import_history_workbook
 from .calc_common import (fmt, pct, period_label, get_periods, key_period, record_meta, assignment_meta, text_val,
-                          to_num, clean, latest_text, annual_isic_series, normalize_header)
+                          quarter_text, to_num, clean, latest_text, annual_isic_series, normalize_header)
 from .calculations_qes import calc_qes, qes_detail_groups, FIGURES as QES_FIGURES, LICENSE_NUMBER, ACTIVITY_EN, ACTIVITY_AR
 from .calculations_fdi import calc_fdi, calc_fdi_period_movement, fdi_component_groups, FIGURES as FDI_FIGURES
 
@@ -152,19 +158,23 @@ def client_ip(request: Request) -> str:
     return request.client.host if request.client else ""
 
 
-def maintenance_on() -> bool:
-    """Whether the maintenance notice shows (Admin -> Maintenance notice). On
-    until an admin turns it off."""
-    return db.get_settings().get("maintenance_notice", "1") == "1"
+def wants_json(request: Request) -> bool:
+    """A request from a page's own script (fetch with X-Requested-With),
+    which gets a JSON answer instead of a redirect."""
+    return request.headers.get("x-requested-with", "").lower() == "fetch"
 
 
 def render(request: Request, template: str, **ctx):
     lang = get_lang(request)
     ctx["user"] = auth.current_user(request)
     ctx["is_admin"] = auth.is_admin(ctx["user"])
-    # In English and Arabic at once on the sign-in page and every page for
-    # users, supervisors and controllers; admins get a short reminder instead.
-    ctx["maintenance_on"] = maintenance_on()
+    settings = db.get_settings()
+    # The maintenance notice (Admin -> Maintenance notice): in English and
+    # Arabic at once, on the sign-in page and every page, for everyone.
+    ctx["maintenance"] = maintenance.notice(settings)
+    ctx["maintenance_on"] = ctx["maintenance"]["on"]
+    # Admin -> Feedback can close the Feedback page (and its tab) for everyone but admins.
+    ctx["feedback_open"] = feedback.is_open(settings)
     ctx["survey_labels"] = SURVEY_LABELS
     ctx["lang"] = lang
     ctx["t"] = lambda key: i18n.t(key, lang)
@@ -220,7 +230,7 @@ def frame_choices(visible: list[dict]) -> list[dict]:
             "old": sorted({r["old_frame_id"] for r in by_frame[fid] if r.get("old_frame_id")}),
             "maps_to": next((r["new_frame_id"] for r in by_frame[fid] if r.get("new_frame_id")), ""),
             "name": latest_text(row, ["ESTABLISHMENT_NAME"]),
-            "license": latest_text(row, LICENSE_NUMBER),
+            "license": newest_licence(row),
             # every record's, not only the merged row's: a later upload's empty cell never unlinks a Frame ID
             "licenses": set().union(*(frame_licences(r["data"]) for r in by_frame[fid])),
             "names": set().union(*(frame_names(r["data"]) for r in by_frame[fid])),
@@ -229,14 +239,29 @@ def frame_choices(visible: list[dict]) -> list[dict]:
     return out
 
 
+def is_licence(value: str) -> bool:
+    """Values without a digit or shorter than 5 characters ("0", "-") are not
+    licence numbers."""
+    return len(value) >= 5 and any(ch.isdigit() for ch in value)
+
+
 def frame_licences(row: dict) -> set[str]:
     """Every licence number a Frame ID has had, in any quarter (lower-case) —
     an establishment's quarters can carry different ones, e.g. an IN- licence
     in Q2 and a CN- one in Q1, and another Frame ID (a database view's) may use
-    either. Values without a digit or shorter than 5 characters ("0", "-")
-    are not licence numbers and never link Frame IDs."""
+    either. Only real licence numbers (is_licence) link Frame IDs."""
     found = {text_val(row, p, LICENSE_NUMBER).strip().lower() for p in [*get_periods(row), None]}
-    return {v for v in found if len(v) >= 5 and any(ch.isdigit() for ch in v)}
+    return {v for v in found if is_licence(v)}
+
+
+def newest_licence(row: dict) -> str:
+    """The current licence number: the newest quarter's that is a real one,
+    then the row's plain column."""
+    for p in reversed(get_periods(row)):
+        value = quarter_text(row, p, LICENSE_NUMBER)
+        if is_licence(value):
+            return value
+    return latest_text(row, LICENSE_NUMBER)
 
 
 def frame_names(row: dict) -> set[str]:
@@ -306,9 +331,10 @@ def resolve_frame(choices: list[dict], frame_id: str, license: str) -> str:
 
 def search_choices(survey_type: str, frame_options: list[dict]) -> list[dict]:
     """What the Frame ID / License Number search lists offer: the current
-    distribution only (auth.current_frames). frame_options keeps every Frame
-    ID the user may open, for licence grouping and remembered searches."""
-    current = auth.current_frames(survey_type)
+    distribution (auth.current_frames) and the Frame IDs the database import
+    holds, which are the new ones. frame_options keeps every Frame ID the
+    user may open, for licence grouping and remembered searches."""
+    current = auth.current_frames(survey_type) | auth.database_frames(survey_type)
     return [f for f in frame_options if f["frame_id"].strip() in current]
 
 
@@ -371,7 +397,9 @@ def licence_row(visible: list[dict], frame_ids: list[str], figures: list[list[st
     for it — ties go to the earlier one — so two submissions are never mixed
     within one quarter. The quarter the database import holds comes from a
     Frame ID the import gives it to, even one whose figures are still empty,
-    and never from the Excel upload (database._database_quarters_only).
+    and never from the Excel upload (database._database_quarters_only): the
+    first Frame ID's own imported figures when it has any, so a search shows
+    the numbers imported for that Frame ID, whatever another one reported.
     Returns (row, sources): sources maps each quarter, in time order, to
     {"frame_id": where it came from, "also": other Frame IDs that reported
     figures for it too}. Both are empty if none is visible."""
@@ -388,8 +416,11 @@ def licence_row(visible: list[dict], frame_ids: list[str], figures: list[list[st
     row_periods = {fid: set(get_periods(r)) for fid, r in rows.items()}
     sources = {}
     for p in set().union(*row_periods.values()):
-        scores = {fid: (p in database_periods[fid], *figure_score(r, p, figures))
-                  for fid, r in rows.items() if p in row_periods[fid]}
+        scores = {}
+        for fid, r in rows.items():
+            if p in row_periods[fid]:
+                imported, reported = p in database_periods[fid], figure_score(r, p, figures)
+                scores[fid] = (imported, imported and fid == base and any(reported), *reported)
         owner = max(scores, key=scores.get)  # first of equals wins
         sources[p] = {"frame_id": owner, "also": [f for f, s in scores.items() if f != owner and s[-1]]}
         if owner != base:
@@ -402,6 +433,30 @@ def licence_row(visible: list[dict], frame_ids: list[str], figures: list[list[st
 _all_choices_cache: dict[str, tuple[list, list[dict]]] = {}
 
 
+def all_choices(survey_type: str) -> list[dict]:
+    """frame_choices of all of `survey_type`'s records, whoever may open them."""
+    records = db.all_records(survey_type)
+    cached = _all_choices_cache.get(survey_type)
+    if not cached or cached[0] is not records:
+        cached = _all_choices_cache[survey_type] = (records, frame_choices(records))
+    return cached[1]
+
+
+def openable_records(user: dict, survey_type: str) -> list[dict]:
+    """The records `user` can search and open: auth.visible_records, plus the
+    Frame IDs only the database import has that are one of their
+    establishments. The import names no usernames, so the assignment on the
+    Excel upload's Frame ID carries over to the establishment's imported one."""
+    visible = auth.visible_records(user, survey_type)
+    if auth.sees_all_records(user) or not visible:
+        return visible
+    own = frame_choices(visible)
+    mine = {f["frame_id"] for f in own}
+    imported = {f["frame_id"] for f in all_choices(survey_type)
+                if f["database"] and f["frame_id"] not in mine and any(same_establishment(f, o) for o in own)}
+    return visible + [r for r in db.all_records(survey_type) if r["frame_id"] in imported]
+
+
 def establishment_group(survey_type: str, frame_options: list[dict], frame_id: str) -> tuple[list[str], list[dict]]:
     """The Frame IDs to combine for `frame_id` and the records to read them
     from. A Frame ID the user may open (one of their frame_options) brings in
@@ -412,32 +467,32 @@ def establishment_group(survey_type: str, frame_options: list[dict], frame_id: s
     target = frame_id.strip().lower()
     if not any(f["frame_id"].strip().lower() == target for f in frame_options):
         return [frame_id], []
-    records = db.all_records(survey_type)
-    cached = _all_choices_cache.get(survey_type)
-    if not cached or cached[0] is not records:
-        cached = _all_choices_cache[survey_type] = (records, frame_choices(records))
-    return licence_group(cached[1], frame_id), records
+    return licence_group(all_choices(survey_type), frame_id), db.all_records(survey_type)
 
 
-def add_record_details(meta: dict, visible: list[dict], frame_options: list[dict], frame_ids: list[str],
+def add_record_details(meta: dict, row: dict, visible: list[dict], frame_options: list[dict], frame_ids: list[str],
                        sources: dict, lang: str) -> None:
-    """Fill in the Record card's licence number, every Frame ID this user can
-    open that shares it (with the quarters each one supplied), who the Frame
-    ID searched is assigned to, and the supervisor's name from the account list."""
+    """Fill in the Record card's licence number — the current one, from the
+    newest quarter of the combined `row`, with any it had before apart — every
+    Frame ID this user can open that shares it (with the quarters each one
+    supplied), who the Frame ID searched is assigned to, and the supervisor's
+    name from the account list."""
     current = next((f for f in frame_options if f["frame_id"] == frame_ids[0]), None)
-    newest = current["license"] if current else ""
-    others = sorted(l.upper() for l in (current or {}).get("licenses", set()) if l != newest.lower())
-    meta["license"] = " · ".join([newest, *others] if newest else others)  # every licence the Frame ID has had
+    meta["license"] = newest_licence(row)
+    licences = frame_licences(row) | (current or {}).get("licenses", set())
+    meta["earlier_licenses"] = sorted(l.upper() for l in licences - {meta["license"].strip().lower()})
     meta["old_frame_id"] = ", ".join((current or {}).get("old", ()))
     meta["license_frames"] = [{"frame_id": fid, "periods": [p for p, s in sources.items() if s["frame_id"] == fid]}
                               for fid in frame_ids]
     if len(frame_ids) > 1:
         # The auditor, enumerator and supervisor are the searched Frame ID's own,
         # from its current quarter — not those of another Frame ID with the same
-        # licence that supplied the combined row's current quarter.
-        target = frame_ids[0].strip().lower()
-        own = merged_row([r for r in visible if r["frame_id"].strip().lower() == target])
-        meta.update(assignment_meta(own, lang))
+        # licence that supplied the combined row's current quarter. A Frame ID
+        # only the database import has names no usernames, so what it leaves
+        # empty comes from the establishment's other Frame IDs.
+        people = [assignment_meta(merged_row([r for r in visible if r["frame_id"].strip().lower() == fid.strip().lower()]), lang)
+                  for fid in (frame_ids if current and current["database"] else frame_ids[:1])]
+        meta.update({k: next((p[k] for p in people if p[k]), "") for k in people[0]})
     meta["supervisor_name"] = auth.account_name(meta.get("supervisor_username", ""))
 
 
@@ -555,6 +610,138 @@ def guide(request: Request, tab: str = "qes"):
     return render(request, "guide.html", guide_tab="fdi" if tab == "fdi" else "qes")
 
 
+# -------------------------------------------------------------- feedback ---
+
+# The largest Feedback upload: every attachment at its limit, plus the answers.
+FEEDBACK_MAX_BODY = feedback.MAX_FILES * feedback.MAX_FILE_BYTES + 1024 * 1024
+
+
+def feedback_closed_for(user: dict) -> bool:
+    """The admin closed the Feedback page, and `user` is not an admin."""
+    return not feedback.is_open(db.get_settings()) and not auth.is_admin(user)
+
+
+@app.get("/feedback", response_class=HTMLResponse)
+def feedback_form(request: Request):
+    """The Feedback page, for every signed-in user — while it is open
+    (Admin -> Feedback); when closed, only admins get the form."""
+    user = require_login(request)
+    if not user:
+        return RedirectResponse("/login")
+    db.add_log(user["username"], user["authorization"], "FEEDBACK_VIEW", "", client_ip(request))
+    ref = request.query_params.get("ref", "")  # after a submission without the page's script
+    lang = get_lang(request)
+    return render(request, "feedback.html", questions=feedback.QUESTIONS, areas=feedback.AREAS,
+                  closed=feedback_closed_for(user),
+                  limits={"text": feedback.TEXT_MAX, "files": feedback.MAX_FILES, "bytes": feedback.MAX_FILE_BYTES},
+                  message=i18n.t("feedback_thanks", lang).replace("{ref}", ref) if re.fullmatch(r"FB-\d+", ref) else "",
+                  error=request.query_params.get("error", ""))
+
+
+def feedback_reply(request: Request, error: str = "", status: int = 400, ref: str = "", file_errors: list | None = None):
+    """The Feedback form's answer: JSON for its script (the form keeps what
+    was typed on an error and clears itself on success), else back to the page."""
+    lang = get_lang(request)
+    if wants_json(request):
+        if error:
+            return JSONResponse({"ok": False, "error": error, "file_errors": file_errors or []}, status_code=status)
+        return JSONResponse({"ok": True, "ref": ref, "message": i18n.t("feedback_thanks", lang).replace("{ref}", ref)})
+    return RedirectResponse(f"/feedback?error={quote(error)}" if error else f"/feedback?ref={quote(ref)}", status_code=303)
+
+
+@app.post("/feedback")
+async def feedback_submit(request: Request):
+    """Save a Feedback-page submission (multipart/form-data). Every question
+    is optional, but not all of them empty. The name, user ID and role come
+    from the signed-in account, never from the form. At most
+    feedback.MAX_PER_HOUR submissions per user per hour; attachments are
+    checked by their content, not just their extension (feedback.check_file)."""
+    user = require_login(request)
+    if not user:
+        if wants_json(request):
+            return JSONResponse({"ok": False, "error": "signed_out"}, status_code=401)
+        return RedirectResponse("/login", status_code=303)
+    lang = get_lang(request)
+    if feedback_closed_for(user):
+        return feedback_reply(request, i18n.t("feedback_closed", lang), status=403)
+    try:
+        length = int(request.headers.get("content-length") or 0)
+    except ValueError:
+        length = 0
+    if length > FEEDBACK_MAX_BODY:
+        return feedback_reply(request, i18n.t("feedback_error_too_large", lang), status=413)
+    since = datetime.utcnow() - timedelta(hours=1)
+    if db.feedback_count_since(user["username"], since) >= feedback.MAX_PER_HOUR:
+        return feedback_reply(request, i18n.t("feedback_error_rate", lang), status=429)
+    try:
+        form = await request.form(max_files=feedback.MAX_FILES * 2, max_fields=20)
+    except Exception:  # noqa: BLE001 — a malformed or oversized multipart body
+        return feedback_reply(request, i18n.t("feedback_error_too_large", lang))
+    stored: list[str] = []
+    try:
+        area = feedback.area_of(form.get("area"))
+        answers = {q["field"]: feedback.clean_answer(form.get(q["field"])) for q in feedback.QUESTIONS}
+        if any(len(text) > feedback.TEXT_MAX for text in answers.values()):
+            return feedback_reply(request, i18n.t("feedback_error_too_long", lang))
+        # An empty file box still sends a part with no file name: not an attachment.
+        uploads = [f for f in form.getlist("files") if isinstance(f, FormFile) and (f.filename or "").strip()]
+        if len(uploads) > feedback.MAX_FILES:
+            return feedback_reply(request, i18n.t("feedback_error_too_many", lang))
+        checked, file_errors = [], []
+        for index, upload in enumerate(uploads):  # index: the file's place in the form's list
+            name = feedback.safe_name(upload.filename)
+            data = await upload.read(feedback.MAX_FILE_BYTES + 1)
+            try:
+                ext, content_type = feedback.check_file(upload.filename, data)
+            except feedback.FileRejected as exc:
+                file_errors.append({"index": index, "name": name, "error": i18n.t(exc.args[0], lang)})
+                continue
+            checked.append({"original_name": name, "ext": ext, "content_type": content_type, "data": data})
+        if file_errors:
+            return feedback_reply(request, "; ".join(f"{e['name']}: {e['error']}" for e in file_errors),
+                                  file_errors=file_errors)
+        if not area and not any(answers.values()) and not checked:
+            return feedback_reply(request, i18n.t("feedback_error_empty", lang))
+        files = []
+        for f in checked:
+            stored.append(feedback.store(f["data"], f["ext"]))
+            files.append({"original_name": f["original_name"], "stored_name": stored[-1],
+                          "content_type": f["content_type"], "size": len(f["data"])})
+        ref = db.add_feedback({"user_id": user["username"], "user_name": user.get("name") or user["username"],
+                               "role": user["authorization"], "area": area,
+                               **{field: text or None for field, text in answers.items()}}, files)
+    except Exception:  # noqa: BLE001 — keep no attachment of a submission that was not saved
+        feedback.discard(stored)
+        return feedback_reply(request, i18n.t("feedback_failed", lang), status=500)
+    finally:
+        await form.close()
+    db.add_log(user["username"], user["authorization"], "FEEDBACK_SUBMITTED", f"{ref} ({len(files)} attachments)",
+               client_ip(request))
+    return feedback_reply(request, ref=ref)
+
+
+@app.get("/feedback/files/{stored_name}")
+def feedback_attachment(request: Request, stored_name: str, download: str = ""):
+    """A feedback attachment — for an admin, or the person who sent it.
+    View opens it in the browser (images, PDFs, text); ?download=1 saves it."""
+    user = require_login(request)
+    if not user:
+        return RedirectResponse("/login", status_code=303)
+    record = db.feedback_file(stored_name) if feedback.STORED_NAME.match(stored_name) else None
+    path = feedback.stored_path(stored_name) if record else None
+    if not record or not path:
+        return PlainTextResponse("Not found", status_code=404)
+    if not auth.is_admin(user) and auth.norm_user(record["user_id"]) != auth.norm_user(user["username"]):
+        db.add_log(user["username"], user["authorization"], "ADMIN_ACCESS_DENIED", f"/feedback/files ({record['ref']})",
+                   client_ip(request))
+        return PlainTextResponse("Forbidden", status_code=403)
+    db.add_log(user["username"], user["authorization"], "FEEDBACK_FILE_DOWNLOAD" if download else "FEEDBACK_FILE_VIEW",
+               record["ref"], client_ip(request))
+    return FileResponse(path, media_type=record["content_type"], filename=feedback.download_name(record["original_name"]),
+                        content_disposition_type="attachment" if download else "inline",
+                        headers={"X-Content-Type-Options": "nosniff"})
+
+
 # ----------------------------------------------------------------- admin ---
 
 @app.get("/admin", response_class=HTMLResponse)
@@ -598,6 +785,8 @@ def admin_page(request: Request):
                                                                           (u["name"] or u["username"]).lower()))})
     return render(request, "admin.html", counts=counts, annual_isic_counts=annual_isic_counts,
                   database_counts=database_counts, database=database,
+                  maintenance_form=maintenance.form_state(settings), maintenance_presets=maintenance.presets(),
+                  feedback_areas=feedback.AREAS,
                   controllers=controllers, assignment_lists={t: assignment_summary(t) for t in db.SURVEY_TYPES},
                   frame_maps={t: frame_map_summary(t) for t in db.SURVEY_TYPES},
                   quarter_uploads={t: db.quarter_uploads(t) for t in db.SURVEY_TYPES},
@@ -770,25 +959,56 @@ def _history_survey(survey: str) -> str:
     return survey.upper() if survey.upper() in db_import.DATASETS else ""
 
 
+def history_frame_ids(frames: list[dict], name: str, license: str) -> set[str]:
+    """The Frame IDs, old ones too, of the `frames` (frame_choices) whose
+    establishment name and licence number contain `name` and `license` (an
+    empty one matches any), with the database's Frame IDs of those
+    establishments: the history holds the database part's Frame IDs, and a
+    view's row can lack the licence number (same_establishment)."""
+    wanted_name, wanted_license = normalize_header(name), license.lower()
+    hits = [f for f in frames
+            if (not wanted_name or any(wanted_name in n for n in f["names"]))
+            and (not wanted_license or any(wanted_license in lic for lic in (*f["licenses"], f["license"].lower())))]
+    linked = [f for f in frames if f["database"] and any(same_establishment(f, h) for h in hits)]
+    return {fid for f in hits + linked for fid in (f["frame_id"], *f["old"])}
+
+
+def history_search(survey: str, frame_id: str, name: str, license: str, limit: int | None = None) -> tuple[list[dict], int]:
+    """db.import_history for the page's search boxes, each entry with its
+    establishment's name and licence number. The history holds only Frame
+    IDs, so these come from the data loaded now: a Frame ID no longer in it
+    has neither, and only its Frame ID finds it."""
+    frames = [f for s in db.SURVEY_TYPES for f in all_choices(s)]
+    only = history_frame_ids(frames, name, license) if name or license else None
+    entries, total = db.import_history(survey, frame_id, limit, only)
+    by_id: dict[str, dict] = {}
+    for f in frames:
+        for fid in (f["frame_id"], *f["old"]):
+            by_id.setdefault(fid, f)
+    return [{**e, "name": by_id.get(e["frame_id"], {}).get("name", ""),
+             "license": by_id.get(e["frame_id"], {}).get("license", "")} for e in entries], total
+
+
 @app.get("/admin/import-history", response_class=HTMLResponse)
-def admin_import_history(request: Request, survey: str = "", frame_id: str = ""):
+def admin_import_history(request: Request, survey: str = "", frame_id: str = "", name: str = "", license: str = ""):
     """Admin only: what each database import changed — per Frame ID, when new
-    or changed values came in (UAE time) and which, old -> new."""
+    or changed values came in (UAE time) and which, old -> new. Searched by
+    Frame ID, establishment name or licence number."""
     user = require_login(request)
     if not user or not auth.is_admin(user):
         if user:
             db.add_log(user["username"], user["authorization"], "ADMIN_ACCESS_DENIED", "/admin/import-history", client_ip(request))
         return RedirectResponse("/dashboard")
-    survey, frame_id = _history_survey(survey), frame_id.strip()
-    entries, total = db.import_history(survey, frame_id, IMPORT_HISTORY_SHOWN)
+    survey, frame_id, name, license = _history_survey(survey), frame_id.strip(), name.strip(), license.strip()
+    entries, total = history_search(survey, frame_id, name, license, IMPORT_HISTORY_SHOWN)
     db.add_log(user["username"], user["authorization"], "IMPORT_HISTORY_VIEW",
-               " ".join(f for f in (survey, frame_id) if f), client_ip(request))
+               " ".join(f for f in (survey, frame_id, name, license) if f), client_ip(request))
     return render(request, "import_history.html", entries=entries, total=total, survey=survey, frame_id=frame_id,
-                  surveys=db_import.DATASETS)
+                  name=name, license=license, surveys=db_import.DATASETS)
 
 
 @app.get("/admin/import-history.xlsx")
-def download_import_history(request: Request, survey: str = "", frame_id: str = ""):
+def download_import_history(request: Request, survey: str = "", frame_id: str = "", name: str = "", license: str = ""):
     """Admin only: the database import history (with the page's filters) as
     an Excel file, one row per changed value."""
     user = require_login(request)
@@ -796,7 +1016,7 @@ def download_import_history(request: Request, survey: str = "", frame_id: str = 
         if user:
             db.add_log(user["username"], user["authorization"], "ADMIN_ACCESS_DENIED", "/admin/import-history.xlsx", client_ip(request))
         return RedirectResponse("/dashboard")
-    entries, total = db.import_history(_history_survey(survey), frame_id)
+    entries, total = history_search(_history_survey(survey), frame_id.strip(), name.strip(), license.strip())
     content = build_import_history_workbook(entries)
     db.add_log(user["username"], user["authorization"], "IMPORT_HISTORY_EXPORTED", str(total), client_ip(request))
     return StreamingResponse(
@@ -1115,20 +1335,170 @@ def database_redirect(message: str = "", error: str = "") -> RedirectResponse:
     return RedirectResponse(f"/admin?section=database&{text}#database", status_code=303)
 
 
-@app.post("/admin/maintenance")
-def admin_maintenance(request: Request, on: str = Form("0")):
-    """Turn the maintenance notice on or off."""
+def admin_only(request: Request, path: str, api: bool = False) -> tuple[dict | None, JSONResponse | RedirectResponse | None]:
+    """(the signed-in admin, None), or (None, the answer for anyone else:
+    401/403 for a page's script or an `api` endpoint, else a redirect) —
+    logging a refused user."""
     user = require_login(request)
-    if not user or not auth.is_admin(user):
-        if user:
-            db.add_log(user["username"], user["authorization"], "ADMIN_ACCESS_DENIED", "/admin/maintenance", client_ip(request))
-        return RedirectResponse("/dashboard")
+    if user and auth.is_admin(user):
+        return user, None
+    if user:
+        db.add_log(user["username"], user["authorization"], "ADMIN_ACCESS_DENIED", path, client_ip(request))
+    if api or wants_json(request):
+        return None, JSONResponse({"ok": False, "error": "forbidden" if user else "signed_out"},
+                                  status_code=403 if user else 401)
+    return None, RedirectResponse("/dashboard" if user else "/login", status_code=303)
+
+
+def arabic_for(text: str) -> str:
+    """`text` in Arabic from the translation service — or from the cache,
+    when the same text was translated before. Raises TranslationError."""
+    cached = db.cached_translation(text)
+    if cached:
+        return cached
+    arabic = translate.to_arabic(text)
+    db.save_translation(text, arabic)
+    return arabic
+
+
+def maintenance_reply(request: Request, message: str = "", error: str = "", status: int = 400):
+    """The Maintenance notice card's answer: JSON for its script (which
+    keeps what the admin typed on an error), else back to the card."""
+    if wants_json(request):
+        if error:
+            return JSONResponse({"ok": False, "error": error}, status_code=status)
+        return JSONResponse({"ok": True, "message": message, "redirect": f"/admin?message={quote(message)}#maintenance"})
+    text = f"error={quote(error)}" if error else f"message={quote(message)}"
+    return RedirectResponse(f"/admin?{text}#maintenance", status_code=303)
+
+
+@app.post("/admin/maintenance")
+def admin_maintenance(request: Request, action: str = Form(""), on: str = Form(""), mode: str = Form(""),
+                      text_en: str = Form(""), text_ar: str = Form(""), ar_for: str = Form(""), ar_manual: str = Form("")):
+    """The Maintenance notice card: "save" the choice of what is under
+    maintenance (the live notice changes at once while it is on), turn the
+    notice "on" (saving the choice too) or "off". Others needs its English
+    text and an Arabic one before it can be saved or turned on
+    (maintenance.prepare); the Arabic is made here when the English changed
+    since it was last translated."""
+    user, refused = admin_only(request, "/admin/maintenance")
+    if refused:
+        return refused
+    lang = get_lang(request)
+    action = action if action in ("save", "on", "off") else ("on" if on == "1" else "off")
+    if action == "off":
+        db.save_settings({maintenance.KEY_ON: "0"})
+        db.add_log(user["username"], user["authorization"], "MAINTENANCE_NOTICE_OFF", "", client_ip(request))
+        return maintenance_reply(request, i18n.t("maintenance_turned_off", lang))
+    try:
+        values = maintenance.prepare(mode, text_en, text_ar, ar_for, ar_manual, arabic_for)
+    except maintenance.NoticeError as exc:
+        return maintenance_reply(request, error=i18n.t(exc.args[0], lang))
+    except translate.TranslationError as exc:
+        return maintenance_reply(request, error=i18n.t(f"translate_error_{exc.code}", lang), status=502)
+    was_on = maintenance.is_on(db.get_settings())
+    if action == "on":
+        values[maintenance.KEY_ON] = "1"
+    db.save_settings(values)
+    db.add_log(user["username"], user["authorization"], "MAINTENANCE_NOTICE_ON" if action == "on" else "MAINTENANCE_NOTICE_SAVED",
+               values[maintenance.KEY_MODE], client_ip(request))
+    if action == "on":
+        message = i18n.t("maintenance_turned_on", lang)
+    else:
+        message = i18n.t("maintenance_saved_live" if was_on else "maintenance_saved", lang)
+    return maintenance_reply(request, message)
+
+
+@app.post("/admin/maintenance/translate")
+def admin_maintenance_translate(request: Request, text: str = Form("")):
+    """"Translate / Preview Arabic" on the Maintenance notice card: the
+    English notice text in Arabic, as JSON. The translation service's key
+    stays on the server (translate.py)."""
+    user, refused = admin_only(request, "/admin/maintenance/translate")
+    if refused:
+        return refused
+    lang = get_lang(request)
+    english = plain_text(text)
+    if not english:
+        return JSONResponse({"ok": False, "error": i18n.t("maintenance_error_no_english", lang)}, status_code=400)
+    if len(english) > maintenance.MAX_LENGTH:
+        return JSONResponse({"ok": False, "error": i18n.t("maintenance_error_too_long", lang)}, status_code=400)
+    try:
+        arabic = plain_text(arabic_for(english))
+    except translate.TranslationError as exc:
+        return JSONResponse({"ok": False, "error": i18n.t(f"translate_error_{exc.code}", lang)}, status_code=502)
+    if len(arabic) > maintenance.MAX_LENGTH:
+        return JSONResponse({"ok": False, "error": i18n.t("maintenance_error_arabic_too_long", lang)}, status_code=400)
+    return JSONResponse({"ok": True, "arabic": arabic, "english": english})
+
+
+def feedback_area_label(area: str | None, lang: str) -> str:
+    """QES / FDI / QES and FDI / Other, as the form's dropdown names them."""
+    return i18n.t(f"feedback_area_{area.lower()}", lang) if area else ""
+
+
+@app.post("/admin/feedback/page")
+def admin_feedback_page(request: Request, on: str = Form("1")):
+    """Open or close the Feedback page for users, supervisors and controllers.
+    Closed, they see no Feedback tab and cannot send feedback; admins still
+    can, to check it. Notes already sent stay in Admin -> Feedback."""
+    user, refused = admin_only(request, "/admin/feedback/page")
+    if refused:
+        return refused
     on = on == "1"
-    db.save_settings({"maintenance_notice": "1" if on else "0"})
-    db.add_log(user["username"], user["authorization"], "MAINTENANCE_NOTICE_ON" if on else "MAINTENANCE_NOTICE_OFF", "",
+    db.save_settings({feedback.KEY_OPEN: "1" if on else "0"})
+    db.add_log(user["username"], user["authorization"], "FEEDBACK_PAGE_ON" if on else "FEEDBACK_PAGE_OFF", "",
                client_ip(request))
-    message = i18n.t("maintenance_turned_on" if on else "maintenance_turned_off", get_lang(request))
-    return RedirectResponse(f"/admin?message={quote(message)}", status_code=303)
+    message = i18n.t("feedback_page_turned_on" if on else "feedback_page_turned_off", get_lang(request))
+    return RedirectResponse(f"/admin?message={quote(message)}#feedback", status_code=303)
+
+
+@app.get("/admin/feedback/entries")
+def admin_feedback_entries(request: Request, page: int = 1, area: str = "", q: str = ""):
+    """Admin -> Feedback's list, as JSON: one page of rows, newest first —
+    only what a collapsed row shows; a row's whole note comes from
+    admin_feedback_entry when it is opened."""
+    user, refused = admin_only(request, "/admin/feedback/entries", api=True)
+    if refused:
+        return refused
+    lang = get_lang(request)
+    area, q = feedback.area_of(area) or "", q.strip()[:200]
+    rows, matched, total = db.feedback_page(area, q, page, feedback.PAGE_SIZE)
+    pages = max(1, -(-matched // feedback.PAGE_SIZE))
+    if page > pages:  # past the end (e.g. a filter narrowed the list): its last page
+        page = pages
+        rows, matched, total = db.feedback_page(area, q, page, feedback.PAGE_SIZE)
+    return JSONResponse({
+        "total": total, "matched": matched, "page": max(page, 1), "pages": pages,
+        "items": [{"ref": r["ref"], "name": r["user_name"] or "-", "area": r["area"] or "",
+                   "area_label": feedback_area_label(r["area"], lang), "time": db.uae_time(r["created_at"]),
+                   "preview": feedback.preview(r), "files": r["file_count"]} for r in rows],
+    })
+
+
+@app.get("/admin/feedback/entries/{ref}")
+def admin_feedback_entry(request: Request, ref: str):
+    """One feedback note, whole, as JSON: who sent it (from their account
+    when they sent it), every question of the form with its answer — the
+    labels from the same feedback.QUESTIONS / i18n keys the form uses — and
+    its attachments."""
+    user, refused = admin_only(request, "/admin/feedback/entries", api=True)
+    if refused:
+        return refused
+    lang = get_lang(request)
+    entry = db.feedback_entry(ref)
+    if not entry:
+        return JSONResponse({"ok": False, "error": "not_found"}, status_code=404)
+    return JSONResponse({
+        "ok": True, "ref": entry["ref"], "name": entry["user_name"] or "-", "user_id": entry["user_id"] or "-",
+        "role": (entry["role"] or "").upper(), "time": db.uae_time(entry["created_at"]),
+        "questions": [{"label": i18n.t(q["label"], lang), "area": (entry["area"] or "") if q["area"] else None,
+                       "area_label": feedback_area_label(entry["area"], lang) if q["area"] else "",
+                       "text": entry.get(q["field"]) or ""} for q in feedback.QUESTIONS],
+        "files": [{"name": f["original_name"], "size": feedback.size_label(f["size"]),
+                   "view": f"/feedback/files/{f['stored_name']}", "download": f"/feedback/files/{f['stored_name']}?download=1"}
+                  for f in entry["files"]],
+    })
 
 
 @app.post("/admin/database")
@@ -1240,7 +1610,7 @@ def survey_search(request: Request, survey_type: str, frame_id: str = "", licens
         return RedirectResponse("/dashboard")
     lang = get_lang(request)
 
-    visible = auth.visible_records(user, survey_type)
+    visible = openable_records(user, survey_type)
     frame_options = frame_choices(visible)
     frame_id = search_frame(request, survey_type, frame_options, frame_id, license)
 
@@ -1276,7 +1646,7 @@ def survey_search(request: Request, survey_type: str, frame_id: str = "", licens
                     error = "No quarter/year period was detected in the uploaded columns for this record."
                 else:
                     meta = record_meta(row, lang)
-                    add_record_details(meta, visible, frame_options, frame_ids, sources, lang)
+                    add_record_details(meta, row, visible, frame_options, frame_ids, sources, lang)
             else:
                 raw_fields = {k: v for k, v in row.items() if not str(k).startswith("__")}
             db.add_log(user["username"], user["authorization"], "SURVEY_FRAME_VIEW", f"{survey_type} / {' + '.join(frame_ids)}", client_ip(request))
@@ -1319,7 +1689,7 @@ def compare_view(request: Request, survey_type: str, frame_id: str = "", license
         return RedirectResponse("/dashboard")
     lang = get_lang(request)
 
-    visible = auth.visible_records(user, survey_type)
+    visible = openable_records(user, survey_type)
     frame_options = frame_choices(visible)
     frame_id = search_frame(request, survey_type, frame_options, frame_id, license)
     error = None
@@ -1348,7 +1718,7 @@ def compare_view(request: Request, survey_type: str, frame_id: str = "", license
             calcs = [calc_period_fn(p) for p in chosen]
             if calcs:
                 meta = record_meta(row, lang)
-                add_record_details(meta, visible, frame_options, frame_ids, sources, lang)
+                add_record_details(meta, row, visible, frame_options, frame_ids, sources, lang)
             db.add_log(user["username"], user["authorization"], "PROJECT_COMPARISON_VIEW", f"{survey_type} / {' + '.join(frame_ids)}", client_ip(request))
 
     # First-to-last change across the compared quarters: Added value (QES),

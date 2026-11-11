@@ -7,17 +7,190 @@
 {% if error %}<div class="notice bad">{{ error }}</div>{% endif %}
 {% endif %}
 
+{% set mf = maintenance_form %}
 <div class="card" id="maintenance" style="margin-bottom:20px;">
   <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
     <h3 style="margin:0;">{{ t('maintenance_title') }}
       <span class="pill {{ 'pill-controller' if maintenance_on else '' }}" style="margin-inline-start:8px;">{{ t('maintenance_is_on') if maintenance_on else t('maintenance_is_off') }}</span></h3>
-    <form method="post" action="/admin/maintenance" style="margin:0;">
-      <input type="hidden" name="on" value="{{ '0' if maintenance_on else '1' }}" />
-      <button type="submit" class="btn {{ '' if maintenance_on else 'ghost' }} small">{{ t('maintenance_turn_off') if maintenance_on else t('maintenance_turn_on') }}</button>
-    </form>
+    <button type="submit" form="maintenance-form" name="action" value="{{ 'off' if maintenance_on else 'on' }}"
+            class="btn {{ '' if maintenance_on else 'ghost' }} small">{{ t('maintenance_turn_off_' + mf.mode) if maintenance_on else t('maintenance_turn_on') }}</button>
   </div>
-  <p class="muted small" style="margin-bottom:0;">{{ t('maintenance_hint') }}</p>
+  {# The notice of the current selection, as everyone will see it (updates as the admin edits). #}
+  <div class="small" style="font-weight:700; margin-top:12px;">{{ t('maintenance_preview') }}</div>
+  <div class="notice maintenance" id="maintenance-preview" style="margin-top:6px;">
+    {% if mf.mode == 'other' %}
+    {% for l in ('en', 'ar') %}
+    <div dir="{{ 'rtl' if l == 'ar' else 'ltr' }}" lang="{{ l }}"><strong>{{ maintenance_presets.other.heading[l] }}</strong> &mdash; <span>{{ mf.text_en if l == 'en' else mf.text_ar }} {{ maintenance_presets.other.notify[l] }}</span></div>
+    {% endfor %}
+    {% else %}
+    {% for l, line in maintenance_presets[mf.mode].items() %}
+    <div dir="{{ 'rtl' if l == 'ar' else 'ltr' }}" lang="{{ l }}"><strong>{{ line.heading }}</strong> &mdash; <span>{{ line.text }}</span></div>
+    {% endfor %}
+    {% endif %}
+  </div>
+  <p class="muted small" style="margin:0;">{{ t('maintenance_hint') }}</p>
+
+  <form id="maintenance-form" method="post" action="/admin/maintenance" autocomplete="off" style="margin-top:6px;">
+    <label for="maintenance_mode">{{ t('maintenance_mode_label') }}</label>
+    <select id="maintenance_mode" name="mode" style="max-width:560px;">
+      {% for m in mf.modes %}<option value="{{ m }}" {% if m == mf.mode %}selected{% endif %}>{{ t('maintenance_mode_' + m) }}</option>{% endfor %}
+    </select>
+    <div id="maintenance-custom" {% if mf.mode != 'other' %}hidden{% endif %}>
+      <label for="maintenance_text_en">{{ t('maintenance_custom_en') }}</label>
+      <textarea id="maintenance_text_en" name="text_en" class="plain" rows="3" maxlength="{{ mf.max_length }}" dir="ltr" lang="en"
+                aria-describedby="maintenance-en-hint maintenance-en-count">{{ mf.text_en }}</textarea>
+      <span class="char-count" id="maintenance-en-count" aria-live="polite">{{ mf.text_en|length }} / {{ mf.max_length }}</span>
+      <p class="muted small" id="maintenance-en-hint" style="margin:4px 0 0;">{{ t('maintenance_custom_hint') }}</p>
+      <div class="inline-actions" style="margin-top:8px;">
+        <button type="button" class="btn ghost small" id="maintenance-translate">{{ t('maintenance_translate') }}</button>
+      </div>
+      <label for="maintenance_text_ar">{{ t('maintenance_ar_preview') }}</label>
+      <textarea id="maintenance_text_ar" name="text_ar" class="plain" rows="3" maxlength="{{ mf.max_length }}" dir="rtl" lang="ar" readonly
+                aria-describedby="maintenance-ar-hint" placeholder="{{ t('maintenance_ar_empty') }}">{{ mf.text_ar }}</textarea>
+      <div class="inline-actions" style="margin-top:6px; align-items:center;">
+        <button type="button" class="btn ghost small" id="maintenance-edit-ar">{{ t('maintenance_edit_ar') }}</button>
+      </div>
+      <p class="muted small" id="maintenance-ar-hint" style="margin:6px 0 0;">{{ t('maintenance_ar_hint') }}</p>
+      <p class="small" id="maintenance-stale" style="margin:6px 0 0; color:var(--warning); font-weight:700;" hidden>{{ t('maintenance_ar_stale') }}</p>
+      <input type="hidden" name="ar_for" value="{{ mf.ar_for }}" />
+      <input type="hidden" name="ar_manual" value="{{ '1' if mf.ar_manual else '0' }}" />
+    </div>
+    <div class="notice bad small" id="maintenance-error" role="alert" hidden></div>
+    <div class="inline-actions">
+      <button type="submit" name="action" value="save" class="btn small" id="maintenance-save">{{ t('maintenance_save') }}</button>
+    </div>
+  </form>
 </div>
+{% set maintenance_msgs = {"translate": t('maintenance_translate'), "translating": t('maintenance_translating'),
+                            "saving": t('maintenance_saving'), "no_english": t('maintenance_error_no_english'),
+                            "network": t('translate_error_network'), "failed": t('maintenance_error_failed'),
+                            "kept": t('maintenance_ar_kept'),
+                            "en_empty": tr('maintenance_en_empty', 'en'), "ar_empty": tr('maintenance_ar_empty', 'ar')} %}
+<script>
+(function () {
+  // Maintenance notice: the dropdown picks what is under maintenance; Others
+  // takes the admin's English text, whose Arabic the server makes (Translate,
+  // or on Save / Turn on when the English changed since). The admin may
+  // correct the Arabic (Edit Arabic); that version is then kept.
+  var form = document.getElementById("maintenance-form");
+  if (!form) return;
+  var P = {{ maintenance_presets|tojson }};
+  var MSG = {{ maintenance_msgs|tojson }};
+  var mode = form.elements.mode, en = form.elements.text_en, ar = form.elements.text_ar;
+  var arFor = form.elements.ar_for, arManual = form.elements.ar_manual;
+  var custom = document.getElementById("maintenance-custom");
+  var count = document.getElementById("maintenance-en-count");
+  var stale = document.getElementById("maintenance-stale");
+  var errorBox = document.getElementById("maintenance-error");
+  var translateBtn = document.getElementById("maintenance-translate");
+  var preview = document.getElementById("maintenance-preview");
+  var max = parseInt(en.getAttribute("maxlength"), 10) || 500;
+  var busy = false;
+
+  function clean(s) { return (s || "").replace(/\s+/g, " ").trim(); }
+  function showError(text) { errorBox.textContent = text || ""; errorBox.hidden = !text; }
+  function line(lang, heading, text) {
+    var div = document.createElement("div");
+    div.setAttribute("dir", lang === "ar" ? "rtl" : "ltr");
+    div.setAttribute("lang", lang);
+    var strong = document.createElement("strong");
+    strong.textContent = heading;
+    var span = document.createElement("span");
+    span.textContent = text;
+    div.appendChild(strong);
+    div.appendChild(document.createTextNode(" — "));
+    div.appendChild(span);
+    return div;
+  }
+  function draw() {
+    var m = mode.value, other = m === "other";
+    custom.hidden = !other;
+    count.textContent = en.value.length + " / " + max;
+    stale.hidden = !(other && clean(ar.value) && clean(arFor.value) !== clean(en.value));
+    preview.textContent = "";
+    ["en", "ar"].forEach(function (lang) {
+      if (other) {
+        var own = clean(lang === "en" ? en.value : ar.value) || MSG[lang + "_empty"];
+        preview.appendChild(line(lang, P.other.heading[lang], own + " " + P.other.notify[lang]));
+      } else {
+        preview.appendChild(line(lang, P[m][lang].heading, P[m][lang].text));
+      }
+    });
+  }
+  function post(url, data) {
+    return fetch(url, { method: "POST", body: data, credentials: "same-origin", headers: { "X-Requested-With": "fetch" } })
+      .then(function (r) { return r.json().catch(function () { return { ok: false, error: MSG.failed }; }); });
+  }
+
+  translateBtn.addEventListener("click", function () {
+    if (!clean(en.value)) { showError(MSG.no_english); en.focus(); return; }
+    if (arManual.value === "1" && clean(ar.value) && clean(arFor.value) === clean(en.value)) {
+      showError(MSG.kept);  // the admin's own Arabic, for this same English: not replaced
+      return;
+    }
+    var data = new FormData();
+    data.append("text", en.value);
+    translateBtn.disabled = true;
+    translateBtn.setAttribute("aria-busy", "true");
+    translateBtn.textContent = MSG.translating;
+    post("/admin/maintenance/translate", data).then(function (res) {
+      if (!res.ok) { showError(res.error || MSG.failed); return; }
+      ar.value = res.arabic;
+      arFor.value = res.english;
+      arManual.value = "0";
+      ar.readOnly = true;
+      showError("");
+      draw();
+    }, function () { showError(MSG.network); }).then(function () {
+      translateBtn.disabled = false;
+      translateBtn.removeAttribute("aria-busy");
+      translateBtn.textContent = MSG.translate;
+    });
+  });
+  document.getElementById("maintenance-edit-ar").addEventListener("click", function () {
+    ar.readOnly = false;
+    ar.focus();
+  });
+  ar.addEventListener("input", function () {
+    // The admin's own Arabic, written for the English as it is now: kept as it is.
+    arManual.value = "1";
+    arFor.value = clean(en.value);
+    draw();
+  });
+  en.addEventListener("input", draw);
+  mode.addEventListener("change", function () { showError(""); draw(); });
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (busy) return;
+    var button = e.submitter, action = (button && button.value) || "save";
+    if (action !== "off" && mode.value === "other" && !clean(en.value)) {
+      showError(MSG.no_english);
+      en.focus();
+      return;
+    }
+    var data = new FormData(form);
+    data.set("action", action);
+    var buttons = document.querySelectorAll('#maintenance button');
+    busy = true;
+    buttons.forEach(function (b) { b.disabled = true; });
+    var label = button ? button.textContent : "";
+    if (button) { button.setAttribute("aria-busy", "true"); button.textContent = MSG.saving; }
+    post(form.action, data).then(function (res) {
+      if (res.ok) { window.location.href = res.redirect; return true; }
+      showError(res.error || MSG.failed);
+    }, function () { showError(MSG.failed); }).then(function (leaving) {
+      if (leaving) return;
+      busy = false;
+      buttons.forEach(function (b) { b.disabled = false; });
+      if (button) { button.removeAttribute("aria-busy"); button.textContent = label; }
+    });
+  });
+  draw();
+})();
+</script>
+
+{% include "_feedback_admin.html" %}
 
 <div class="grid grid-2">
   <div class="card upload-card">

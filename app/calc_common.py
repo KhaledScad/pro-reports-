@@ -76,8 +76,9 @@ def row_keys(row: dict) -> list[str]:
 
 def _key_matches_suffix(key: str, suffix: str) -> bool:
     nk, ns = normalize_header(key), normalize_header(suffix)
-    # "Current_Assets" must never pick up "Non-Current_Assets" (or liabilities alike).
-    return nk == ns or (nk.endswith(ns) and not nk[:-len(ns)].endswith("non"))
+    # "Current_Assets" must never pick up "Non-Current_Assets" (or liabilities alike),
+    # and a name as short as "IC" matches only whole: too many columns end in those letters.
+    return nk == ns or (len(ns) > 2 and nk.endswith(ns) and not nk[:-len(ns)].endswith("non"))
 
 
 def find_key(row: dict, period: str | None, suffixes: Iterable[str]) -> str | None:
@@ -185,11 +186,19 @@ def frame_id_of(row: dict) -> str:
     return ""
 
 
+def quarter_text(row: dict, period: str | None, suffixes) -> str:
+    """`period`'s own value for `suffixes`. Unlike text_val, a plain column
+    does not stand in for a quarter that lacks one, so it never outranks an
+    earlier quarter's value (with no `period`: as text_val)."""
+    k = find_key(row, period, suffixes)
+    return clean(row[k]) if k and (not period or key_period(k) == period) else ""
+
+
 def latest_text(row: dict, suffixes) -> str:
     """First non-empty value for `suffixes`, newest quarter first, then the
     plain (no quarter prefix) column."""
     for p in [*reversed(get_periods(row)), None]:
-        value = text_val(row, p, suffixes)
+        value = quarter_text(row, p, suffixes)
         if value:
             return value
     return ""
@@ -201,7 +210,7 @@ def newest_texts(row: dict, *fields) -> list[str]:
     a (columns, fallback columns) pair; the fallback counts only within the
     same quarter, never in place of a newer quarter's value."""
     for p in [*reversed(get_periods(row)), None]:
-        values = [text_val(row, p, first) or (text_val(row, p, second) if second else "") for first, second in fields]
+        values = [quarter_text(row, p, first) or (quarter_text(row, p, second) if second else "") for first, second in fields]
         if any(values):
             return values
     return [""] * len(fields)

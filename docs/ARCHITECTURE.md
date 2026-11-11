@@ -60,6 +60,10 @@ The code lives in the shared folder `G:\proactive_reporting_app` and runs on one
 | `app/calculations_qes.py`, `calculations_fdi.py` | The survey formulas and checks |
 | `app/survey_layouts.py` | The exact QES / FDI column lists (20-10 variable list) |
 | `app/variable_reference.py`, `logs_export.py` | Admin Excel downloads: variable reference, activity log, users |
+| `app/maintenance.py` | The maintenance notice: the admin's choice (FDI / QES / both / Others), its English and Arabic texts, the rules for saving Others |
+| `app/translate.py` | English → Arabic for the notice's Others text (Azure AI Translator; key from `TRANSLATOR_KEY`, server side only) |
+| `app/feedback.py` | The Feedback form's questions (`QUESTIONS`, shared by the form and Admin → Feedback), limits, attachment checks (real type from the content) and storage |
+| `app/sanitize.py` | Plain text from form input: no HTML tags or control characters (the notice, feedback answers) |
 
 ### Pages
 
@@ -70,7 +74,8 @@ The code lives in the shared folder `G:\proactive_reporting_app` and runs on one
 | Calculation | `/survey/qes`, `/survey/fdi` | Frame IDs the user can open |
 | Comparison | `/compare/qes`, `/compare/fdi` | Frame IDs the user can open |
 | Guide | `/guide` | everyone |
-| Admin | `/admin` and `/admin/...` | **ADMIN only**: uploads, users, controller teams, database connection, activity log, exports |
+| Feedback | `/feedback` (form, multipart POST); `/feedback/files/<stored name>` (an attachment) | every signed-in user; an attachment opens only for an admin or the person who sent it |
+| Admin | `/admin` and `/admin/...` | **ADMIN only**: maintenance notice, feedback list (`/admin/feedback/entries` JSON, 403 for anyone else), uploads, users, controller teams, database connection, activity log, exports |
 
 Old FISQ links (`/survey/fisq`, `/compare/fisq`) redirect to FDI.
 
@@ -84,7 +89,8 @@ AI tools are kept out of the data: `.claude/settings.json` denies Claude Code an
 
 | File | Contents |
 |---|---|
-| `main.db` | `users` (accounts, roles, suspended flag), `logs` (activity log), `settings` (database connection, queries, import status), `controller_members` (controller teams) |
+| `main.db` | `users` (accounts, roles, suspended flag), `logs` (activity log), `settings` (database connection, queries, import status, the maintenance notice: `maintenance_notice` on/off, `maintenance_mode`, and for Others `maintenance_text_en` / `_text_ar` / `_ar_for` / `_ar_manual`; `feedback_page`, the Feedback page on/off), `translation_cache` (English → Arabic results, so a text is translated once), `controller_members` (controller teams) |
+| `feedback.db` | `feedback`: one row per Feedback-page note — `ref` (FB-000123, unique, from the row id), `created_at` (UTC), `user_id`, `user_name`, `role` (all from the signed-in account), `area` (QES / FDI / BOTH / OTHER or empty), `improve_text`, `ux_text`, `suggestion_text`. `feedback_files`: one row per attachment — `original_name`, `stored_name` (random; the file is `uploads/feedback/<stored_name>`), `content_type`, `size` |
 | `qes.db`, `fdi.db` | One `records` table each: `frame_id`, `source_file`, `uploaded_at`, `data` (all columns of one row as JSON) |
 | `history.db` | `import_history`: one row per Frame ID per database import that changed it — `time` (UTC), `survey`, `frame_id`, `change_type` (new / updated / removed), `quarter`, `fields` (JSON `[column, old, new]` list), `username`. Its own file, because `main.db` changes every minute and is copied whole to the share each time |
 | `aes.db`, `fis.db` | Annual ISIC codes (`{YYYY}_ISIC4`), uploaded on the Admin page. No page shows them since the ISIC cross-check tables were removed from the comparison pages |
@@ -166,7 +172,7 @@ No Java runtime is needed. The password is kept in `main.db` (local to the serve
 
    Earlier quarters (Q4 2025 – Q2 2026) come only from Excel. Without a database import, Excel supplies every quarter.
 4. **Merge per Frame ID.** A Frame ID's records are merged in that order.
-5. **Licence group.** A page for one Frame ID also includes every other Frame ID the Frame ID map ties to it, and every one that shares **any licence number** with it, from any quarter (one establishment can carry two). The user must be allowed to open the Frame ID they searched; the other Frame IDs then come along even when they aren't assigned to the user, which is how a database view that files the current quarter under an older Frame ID reaches the current one. Each quarter is taken whole from the Frame ID that reported the most figures for it, and the page notes where each quarter came from.
+5. **Licence group.** A page for one Frame ID also includes every other Frame ID the Frame ID map ties to it, and every one that shares **any licence number** with it, from any quarter (one establishment can carry two). The user must be allowed to open the Frame ID they searched; the other Frame IDs then come along even when they aren't assigned to the user, which is how a database view that files the current quarter under an older Frame ID reaches the current one. Each quarter is taken whole from the Frame ID that reported the most figures for it, except that the Frame ID searched keeps its own figures in the database quarter when it has any, and the page notes where each quarter came from.
    - **Database rows without a licence number** (the QES view leaves `LIC_NO` empty for some establishments) join the Frame ID that has had the very same establishment name (`same_establishment`; compared ignoring case, spaces, punctuation and أ/ا, ة/ه, ى/ي). A name links only a database-only Frame ID with a Frame ID from the Excel upload, and only when one of the two has no licence number; two Frame IDs whose licence numbers differ are never linked by name.
    - **The database quarter always comes from a database Frame ID** in the group, even when its figures are still empty (e.g. an FDI row with status *In Progress*), so its status, ISIC and names show instead of the Excel row's.
 6. **Calculate** each quarter with the survey's formulas (see `docs/Calculations_and_Comparisons_Reference.md`).
@@ -184,7 +190,7 @@ No Java runtime is needed. The password is kept in `main.db` (local to the serve
 | **CONTROLLER** | Frame IDs assigned to the employees an admin placed in their team | their team's, per employee | no |
 | **USER** | only Frame IDs assigned to them in the current quarter | their own | no |
 
-The admin and supervisor list comes from `auth.all_current_frames`, and everyone else's from `auth.current_frames` (the auditor list, or the current quarter's assignment columns).
+The admin and supervisor list comes from `auth.all_current_frames`, and everyone else's from `auth.current_frames` (the auditor list, or the current quarter's assignment columns). The search lists (`app.search_choices`) offer `auth.current_frames` and the database import's Frame IDs (`auth.database_frames`), limited to what the user may open: `app.openable_records`, which adds to `auth.visible_records` the Frame IDs only the import has that are one of the user's establishments.
 
 A **suspended** account cannot sign in, and is signed out on its next click. Role changes apply on the user's next click.
 
@@ -214,8 +220,11 @@ Sessions are signed cookies (`SessionMiddleware`). The signing key comes from th
 | Python packages | `pip install -r requirements.txt`. `oracledb` / `pyodbc` are only needed for the database connection |
 | Load earlier quarters | Admin → upload the Excel workbook (replaces the Excel part only) |
 | Load the current quarter | Admin → Database connection: query, Test query, Import; set auto-refresh minutes |
-| Check what changed | Admin → status line per dataset; Admin → Database connection → **Import history** (per Frame ID, old → new values, UAE time; admin only); Action logs (`QES_DB_IMPORTED`, `FDI_DB_IMPORTED`) |
+| Check what changed | Admin → status line per dataset; Admin → Database connection → **Import history** (per Frame ID, old → new values, UAE time; search by Frame ID, name or license number; admin only); Action logs (`QES_DB_IMPORTED`, `FDI_DB_IMPORTED`) |
 | Exports | Admin → full activity log, users, variable reference (.xlsx) |
+| Maintenance notice | Admin → Maintenance notice: pick what is under maintenance, Save (live at once while on), Turn on / off |
+| Translation for the notice's Others text | Set `TRANSLATOR_KEY`, `TRANSLATOR_REGION` (and, for a custom endpoint, `TRANSLATOR_ENDPOINT`) in the environment of `python run.py`, then restart. Without them, the admin writes the Arabic |
+| Read feedback | Admin → Feedback (below the Maintenance notice); a note's link is `/admin#feedback=FB-000123`. **Turn the page off / on** there: off, only admins see the Feedback tab |
 | Change history | `docs/CHANGELOG.md` |
 
 ---

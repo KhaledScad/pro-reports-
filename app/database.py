@@ -57,7 +57,11 @@ ANNUAL_ISIC_SOURCES = ["AES", "FIS"]
 # whole to the share each time, so the history's size never slows that.
 HISTORY_DB = "history"
 
-ALL_DB_NAMES = ["main"] + SURVEY_TYPES + ANNUAL_ISIC_SOURCES + [HISTORY_DB]
+# feedback.db: what users send from the Feedback page (Admin -> Feedback);
+# the attachments themselves are files under uploads/feedback/ (feedback.py).
+FEEDBACK_DB = "feedback"
+
+ALL_DB_NAMES = ["main"] + SURVEY_TYPES + ANNUAL_ISIC_SOURCES + [HISTORY_DB, FEEDBACK_DB]
 
 # Surveys renamed after their data was first stored: new name -> the old
 # name their database files still have. FDI was called FISQ until October 2026.
@@ -216,8 +220,12 @@ def init_db() -> None:
         user_cols = {row["name"] for row in conn.execute("PRAGMA table_info(users)").fetchall()}
         if "suspended" not in user_cols:
             conn.execute("ALTER TABLE users ADD COLUMN suspended INTEGER NOT NULL DEFAULT 0")
-        # Admin settings (the database connection and its queries — see db_import.py).
+        # Admin settings (the database connection and its queries — see db_import.py;
+        # the maintenance notice — see maintenance.py).
         conn.execute("CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT)")
+        # English -> Arabic results of the translation service (translate.py),
+        # so the same maintenance-notice text is never translated twice.
+        conn.execute("CREATE TABLE IF NOT EXISTS translation_cache (source TEXT PRIMARY KEY, arabic TEXT NOT NULL, time TEXT)")
         # The admin's auditor list per survey (Admin -> Auditor assignments):
         # while a survey has one, it decides which Frame IDs a USER opens.
         conn.execute("""
@@ -307,6 +315,44 @@ def init_db() -> None:
             )
         """)
         conn.execute("CREATE INDEX IF NOT EXISTS idx_history_frame_id ON import_history(frame_id)")
+
+    # One row per Feedback-page submission, one feedback_files row per attachment.
+    with get_conn(FEEDBACK_DB) as conn:
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS feedback (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                ref TEXT,
+                created_at TEXT NOT NULL,
+                user_id TEXT,
+                user_name TEXT,
+                role TEXT,
+                area TEXT,
+                improve_text TEXT,
+                ux_text TEXT,
+                suggestion_text TEXT
+            )
+        """)
+        feedback_cols = {row["name"] for row in conn.execute("PRAGMA table_info(feedback)").fetchall()}
+        for col in ("ref", "user_id", "suggestion_text"):  # Migration: a table made before these columns existed
+            if col not in feedback_cols:
+                conn.execute(f"ALTER TABLE feedback ADD COLUMN {col} TEXT")
+        # Reference numbers for rows saved without one, oldest first (ids
+        # follow the order rows were saved in, so that is creation order).
+        for row in conn.execute("SELECT id FROM feedback WHERE ref IS NULL OR ref = '' ORDER BY created_at, id").fetchall():
+            conn.execute("UPDATE feedback SET ref = ? WHERE id = ?", (feedback_ref(row["id"]), row["id"]))
+        conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_feedback_ref ON feedback(ref)")
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_feedback_user ON feedback(user_id, created_at)")
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS feedback_files (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                feedback_id INTEGER NOT NULL REFERENCES feedback(id),
+                original_name TEXT NOT NULL,
+                stored_name TEXT NOT NULL UNIQUE,
+                content_type TEXT NOT NULL,
+                size INTEGER NOT NULL
+            )
+        """)
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_feedback_files ON feedback_files(feedback_id)")
 
     sync_now()  # make sure a freshly created/bootstrapped DB is durable right away
     _start_background_sync()
@@ -687,10 +733,12 @@ def add_import_history(survey: str, entries: list[dict], username: str) -> None:
         )
 
 
-def import_history(survey: str = "", frame_id: str = "", limit: int | None = None) -> tuple[list[dict], int]:
+def import_history(survey: str = "", frame_id: str = "", limit: int | None = None,
+                   only: set[str] | None = None) -> tuple[list[dict], int]:
     """(entries, how many match) of the database import history, newest
-    first — of one survey, and of Frame IDs containing `frame_id`, if given;
-    at most `limit` entries. Each entry's fields are [[column, old, new], ...]."""
+    first — of one survey, of Frame IDs containing `frame_id`, and of the
+    Frame IDs in `only`, if given; at most `limit` entries. Each entry's
+    fields are [[column, old, new], ...]."""
     where, params = [], []
     if survey:
         where.append("survey = ?")
@@ -698,6 +746,9 @@ def import_history(survey: str = "", frame_id: str = "", limit: int | None = Non
     if frame_id.strip():
         where.append("frame_id LIKE ?")
         params.append(f"%{frame_id.strip()}%")
+    if only is not None:
+        where.append("frame_id IN (SELECT value FROM json_each(?))")
+        params.append(json.dumps(sorted(only)))
     clause = f" WHERE {' AND '.join(where)}" if where else ""
     with get_conn(HISTORY_DB) as conn:
         total = conn.execute(f"SELECT COUNT(*) AS c FROM import_history{clause}", params).fetchone()["c"]
@@ -717,6 +768,98 @@ def save_settings(values: dict[str, str]) -> None:
     with get_conn("main") as conn:
         conn.executemany("INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)", list(values.items()))
     sync_now()
+
+
+def cached_translation(source: str) -> str | None:
+    """The Arabic the translation service gave for `source` before, if any."""
+    with get_conn("main") as conn:
+        row = conn.execute("SELECT arabic FROM translation_cache WHERE source = ?", (source,)).fetchone()
+    return row["arabic"] if row else None
+
+
+def save_translation(source: str, arabic: str) -> None:
+    with get_conn("main") as conn:
+        conn.execute("INSERT OR REPLACE INTO translation_cache (source, arabic, time) VALUES (?, ?, ?)",
+                     (source, arabic, datetime.utcnow().isoformat(timespec="seconds") + "Z"))
+
+
+# ------------------------------------------------------------- feedback ---
+
+def feedback_ref(row_id: int) -> str:
+    """A feedback row's reference number: FB- and its id, six digits (FB-000123)."""
+    return f"FB-{row_id:06d}"
+
+
+def add_feedback(entry: dict, files: list[dict]) -> str:
+    """Save one Feedback-page submission and its attachments' records; its
+    reference number. The number comes from the row's own AUTOINCREMENT id,
+    in the same transaction, so two submissions can never share one."""
+    now = datetime.utcnow().isoformat(timespec="seconds") + "Z"
+    with get_conn(FEEDBACK_DB) as conn:
+        cur = conn.execute(
+            "INSERT INTO feedback (created_at, user_id, user_name, role, area, improve_text, ux_text, suggestion_text) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            (now, entry["user_id"], entry["user_name"], entry["role"], entry.get("area"),
+             entry.get("improve_text"), entry.get("ux_text"), entry.get("suggestion_text")),
+        )
+        ref = feedback_ref(cur.lastrowid)
+        conn.execute("UPDATE feedback SET ref = ? WHERE id = ?", (ref, cur.lastrowid))
+        conn.executemany(
+            "INSERT INTO feedback_files (feedback_id, original_name, stored_name, content_type, size) VALUES (?, ?, ?, ?, ?)",
+            [(cur.lastrowid, f["original_name"], f["stored_name"], f["content_type"], f["size"]) for f in files],
+        )
+    sync_now()
+    return ref
+
+
+def feedback_count_since(user_id: str, since_utc: datetime) -> int:
+    """How many feedback notes `user_id` sent since then (the hourly limit)."""
+    since = since_utc.isoformat(timespec="seconds") + "Z"
+    with get_conn(FEEDBACK_DB) as conn:
+        return conn.execute("SELECT COUNT(*) AS c FROM feedback WHERE user_id = ? COLLATE NOCASE AND created_at >= ?",
+                            (user_id, since)).fetchone()["c"]
+
+
+def feedback_page(area: str = "", search: str = "", page: int = 1, per_page: int = 10) -> tuple[list[dict], int, int]:
+    """(one page of feedback rows, newest first — each with its attachment
+    count —, how many match, how many there are in all). `area` QES / FDI /
+    BOTH / OTHER; `search` matches the reference number, name, user ID or answers."""
+    where, params = [], []
+    if area:
+        where.append("area = ?")
+        params.append(area)
+    if search.strip():
+        term = "%" + re.sub(r"([\\%_])", r"\\\1", search.strip()) + "%"
+        cols = ("ref", "user_name", "user_id", "improve_text", "ux_text", "suggestion_text")
+        where.append("(" + " OR ".join(f"{col} LIKE ? ESCAPE '\\'" for col in cols) + ")")
+        params += [term] * len(cols)
+    clause = f" WHERE {' AND '.join(where)}" if where else ""
+    with get_conn(FEEDBACK_DB) as conn:
+        total = conn.execute("SELECT COUNT(*) AS c FROM feedback").fetchone()["c"]
+        matched = conn.execute(f"SELECT COUNT(*) AS c FROM feedback{clause}", params).fetchone()["c"]
+        rows = conn.execute(
+            f"SELECT f.*, (SELECT COUNT(*) FROM feedback_files ff WHERE ff.feedback_id = f.id) AS file_count "
+            f"FROM feedback f{clause} ORDER BY f.created_at DESC, f.id DESC LIMIT ? OFFSET ?",
+            params + [per_page, (max(page, 1) - 1) * per_page]).fetchall()
+    return [dict(r) for r in rows], matched, total
+
+
+def feedback_entry(ref: str) -> dict | None:
+    """One feedback note by reference number, with its attachments' records."""
+    with get_conn(FEEDBACK_DB) as conn:
+        row = conn.execute("SELECT * FROM feedback WHERE ref = ? COLLATE NOCASE", (ref.strip(),)).fetchone()
+        if not row:
+            return None
+        files = conn.execute("SELECT * FROM feedback_files WHERE feedback_id = ? ORDER BY id", (row["id"],)).fetchall()
+    return {**dict(row), "files": [dict(f) for f in files]}
+
+
+def feedback_file(stored_name: str) -> dict | None:
+    """An attachment's record plus who sent it (user_id) and its note's ref."""
+    with get_conn(FEEDBACK_DB) as conn:
+        row = conn.execute("SELECT ff.*, f.user_id, f.ref FROM feedback_files ff JOIN feedback f ON f.id = ff.feedback_id "
+                           "WHERE ff.stored_name = ?", (stored_name,)).fetchone()
+    return dict(row) if row else None
 
 
 # -------------------------------------------------------------- records ---
@@ -979,8 +1122,11 @@ def _normalize_stored_columns(survey_type: str, records: list[dict]) -> None:
     placement (excel_utils.normalize_quarter_columns) still carries the merged
     file's raw names — Right_Q2_2026_Total_Revenue, Right_Licence_Number, and
     a Q2_2026_ block that may really hold Q4 2025. Place them on read the way
-    an upload now does; data placed at upload comes through unchanged."""
-    from .excel_utils import QuarterLayout  # deferred: keeps openpyxl off the DB import path
+    an upload now does; data placed at upload comes through unchanged. A
+    Frame ID stored as a decimal (1206003918.0) gets its plain text too, so
+    it meets the database import's 1206003918."""
+    from .calc_common import normalize_header
+    from .excel_utils import QuarterLayout, _frame_id_text  # deferred: keeps openpyxl off the DB import path
 
     by_sheet: dict[tuple, list[dict]] = {}
     for r in records:
@@ -990,8 +1136,12 @@ def _normalize_stored_columns(survey_type: str, records: list[dict]) -> None:
         if key not in _quarter_layout_cache:
             _quarter_layout_cache[key] = QuarterLayout([r["data"] for r in group])
         layout = _quarter_layout_cache[key]
+        frame_columns = [k for k in key[3] if normalize_header(k) in ("frameid", "frame")]
         for r in group:
+            r["frame_id"] = _frame_id_text(r["frame_id"])
             r["data"] = layout.apply(r["data"])
+            for k in frame_columns:
+                r["data"][k] = _frame_id_text(r["data"][k])
 
 
 _period_cache: dict[str, tuple[list, str | None]] = {}

@@ -68,6 +68,7 @@ def build_users_workbook(users: list[dict]) -> bytes:
 
 
 IMPORT_HISTORY_COLUMNS = [("Time (UAE)", 22, "time"), ("Survey", 10, "survey"), ("Frame ID", 18, "frame_id"),
+                          ("Name", 30, "name"), ("License Number", 18, "license"),
                           ("Change", 12, "change_type"), ("Quarter", 12, "quarter"), ("Column", 34, "column"),
                           ("Old value", 24, "old"), ("New value", 24, "new"), ("By", 16, "username")]
 

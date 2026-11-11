@@ -340,13 +340,17 @@ def current_frames(survey_type: str) -> set[str]:
     return frames
 
 
+def database_frames(survey_type: str) -> set[str]:
+    """Every Frame ID the database import holds for the current quarter."""
+    return {r["frame_id"].strip() for r in db.all_records(survey_type) if db.from_database(r)}
+
+
 def all_current_frames(survey_type: str) -> set[str]:
     """What an admin's or supervisor's Home page lists: every Frame ID the
     database import holds for the current quarter (e.g. all 630 rows of a QES
     import), or, without a database import, the current distribution
     (current_frames)."""
-    database = {r["frame_id"].strip() for r in db.all_records(survey_type) if db.from_database(r)}
-    return database or current_frames(survey_type)
+    return database_frames(survey_type) or current_frames(survey_type)
 
 
 def listed_frames(survey_type: str, tokens: set[str]) -> set[str] | None:

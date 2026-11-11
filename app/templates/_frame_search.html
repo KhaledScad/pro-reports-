@@ -1,8 +1,9 @@
 {# Frame ID / License Number search, shared by the QES/FDI calculation and comparison pages.
    Both are searchable dropdowns: click to open the list, or type part of a number or
    establishment name to filter it. They list only the Frame IDs this user can open
-   (auth.visible_records: an admin all of them, anyone else those assigned to them),
-   and of those only the current distribution (search_options, app.search_choices).
+   (app.openable_records: an admin all of them, anyone else those assigned to them and
+   their establishments' imported Frame IDs), and of those only the current distribution
+   and the database import's Frame IDs (search_options, app.search_choices).
    An old Frame ID (the admin's Frame ID map) is in its new one's label, so typing it finds it.
    Picking one clears the other; the server opens the Frame ID if both are sent. #}
 {% set options = search_options if search_options is defined else frame_options %}

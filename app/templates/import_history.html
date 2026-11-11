@@ -17,12 +17,17 @@
       </select></div>
     <div><label for="frame_id">{{ t('import_history_search') }}</label>
       <input type="text" id="frame_id" name="frame_id" value="{{ frame_id }}" autocomplete="off" /></div>
+    <div><label for="name">{{ t('import_history_search_name') }}</label>
+      <input type="text" id="name" name="name" value="{{ name }}" autocomplete="off" /></div>
+    <div><label for="license">{{ t('import_history_search_license') }}</label>
+      <input type="text" id="license" name="license" value="{{ license }}" autocomplete="off" /></div>
     <button type="submit" class="btn">{{ t('filter') }}</button>
-    <a class="btn ghost" href="/admin/import-history.xlsx?survey={{ survey|urlencode }}&amp;frame_id={{ frame_id|urlencode }}">{{ t('import_history_download') }}</a>
+    <a class="btn ghost" href="/admin/import-history.xlsx?survey={{ survey|urlencode }}&amp;frame_id={{ frame_id|urlencode }}&amp;name={{ name|urlencode }}&amp;license={{ license|urlencode }}">{{ t('import_history_download') }}</a>
   </form>
+  <p class="muted small">{{ t('import_history_search_hint') }}</p>
 
   {% if not entries %}
-  <p class="muted">{{ t('import_history_none') }}</p>
+  <p class="muted">{{ t('import_history_no_match') if survey or frame_id or name or license else t('import_history_none') }}</p>
   {% else %}
   {% if total > entries|length %}
   <p class="muted small">{{ t('import_history_shown').replace('{shown}', entries|length|string).replace('{total}', total|string) }}</p>
@@ -30,6 +35,7 @@
   <div class="table-wrap" style="max-height:680px; margin-top:12px;">
     <table>
       <thead><tr><th>{{ t('time_uae') }}</th><th>{{ t('import_history_survey') }}</th><th>{{ t('frame_id') }}</th>
+        <th>{{ t('name') }}</th><th>{{ t('license_number') }}</th>
         <th>{{ t('import_history_change') }}</th><th>{{ t('import_history_quarter') }}</th><th>{{ t('import_history_what') }}</th>
         <th>{{ t('import_history_by') }}</th></tr></thead>
       <tbody>
@@ -38,6 +44,8 @@
           <td style="white-space:nowrap;">{{ e.time|uae_clock }}</td>
           <td>{{ e.survey }}</td>
           <td><a href="/admin/import-history?frame_id={{ e.frame_id|urlencode }}">{{ e.frame_id }}</a></td>
+          <td>{{ e.name or '-' }}</td>
+          <td>{{ e.license or '-' }}</td>
           <td><span class="pill {{ 'positive' if e.change_type == 'new' else 'negative' if e.change_type == 'removed' else '' }}">{{ t('import_history_' ~ e.change_type) }}</span></td>
           <td style="white-space:nowrap;">{{ e.quarter|period_label if e.quarter else '-' }}</td>
           <td dir="ltr" style="font-size:12px;">

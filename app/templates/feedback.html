@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+{% block title %}{{ t('feedback_title') }} - {{ t('app_title') }}{% endblock %}
+{% block content %}
+{# The Feedback page, for every signed-in user. Every question is optional, but
+   not all of them empty. The questions come from feedback.QUESTIONS — the same
+   list, and label keys, that Admin -> Feedback shows the answers with. The name
+   is shown only: the server takes it from the signed-in account. #}
+<h2>{{ t('feedback_title') }}</h2>
+<p class="muted">{{ t('feedback_intro') }}</p>
+{% if message %}<div class="notice ok">{{ message }}</div>{% endif %}
+{% if error %}<div class="notice bad">{{ error }}</div>{% endif %}
+{% if closed %}
+<div class="notice">{{ t('feedback_closed') }}</div>
+{% else %}
+{% if not feedback_open %}<div class="notice">{{ t('feedback_closed_admin_note') }} <a href="/admin#feedback">{{ t('nav_admin') }}</a></div>{% endif %}
+
+{% macro question(q) %}
+    {% if q.area %}
+    {# The area dropdown comes first, right above its question. #}
+    <label for="fb-area" style="margin-top:20px;">{{ t('feedback_area') }}</label>
+    <select id="fb-area" name="area" style="max-width:280px;">
+      <option value="">{{ t('feedback_area_placeholder') }}</option>
+      {% for a in areas %}<option value="{{ a }}">{{ t('feedback_area_' + a|lower) }}</option>{% endfor %}
+    </select>
+    {% endif %}
+    <fieldset class="fb-question">
+      <legend>{{ t(q.label) }}</legend>
+      <label for="fb-{{ q.key }}" class="sr-only">{{ t('feedback_your_answer') }}</label>
+      <textarea id="fb-{{ q.key }}" name="{{ q.field }}" class="plain" rows="5" maxlength="{{ limits.text }}"
+                data-counter="fb-{{ q.key }}-count" aria-describedby="fb-{{ q.key }}-count"></textarea>
+      <span class="char-count" id="fb-{{ q.key }}-count">0 / {{ limits.text }}</span>
+    </fieldset>
+{% endmacro %}
+
+<div class="card">
+  <form id="feedback-form" class="feedback-form" method="post" action="/feedback" enctype="multipart/form-data" novalidate>
+    <label for="fb-name" style="margin-top:0;">{{ t('feedback_name') }}</label>
+    <input type="text" id="fb-name" value="{{ user.name or user.username }}" readonly aria-readonly="true"
+           aria-describedby="fb-name-hint" style="max-width:420px;" />
+    <span class="muted small" id="fb-name-hint">{{ t('feedback_name_hint') }}</span>
+
+    {% for q in questions if not q.after_files %}{{ question(q) }}{% endfor %}
+
+    <fieldset class="fb-question">
+      <legend>{{ t('feedback_q_attachments') }}</legend>
+      <div class="dropzone" id="fb-drop" role="button" tabindex="0" aria-describedby="fb-files-hint" hidden>{{ t('feedback_drop') }}</div>
+      <input type="file" id="fb-files" name="files" multiple aria-describedby="fb-files-hint"
+             accept=".png,.jpg,.jpeg,.gif,.webp,.pdf,.txt,image/png,image/jpeg,image/gif,image/webp,application/pdf,text/plain" />
+      <p class="muted small" id="fb-files-hint" style="margin:6px 0 0;">{{ t('feedback_files_hint') }}</p>
+      <ul class="file-list" id="fb-file-list" aria-live="polite"></ul>
+    </fieldset>
+
+    {% for q in questions if q.after_files %}{{ question(q) }}{% endfor %}
+
+    <div class="inline-actions" style="align-items:center; margin-top:18px;">
+      <button type="submit" class="btn" id="fb-submit">{{ t('feedback_submit') }}</button>
+      <span class="muted small" id="fb-submit-hint" aria-live="polite"></span>
+    </div>
+    <div id="fb-result" role="status" aria-live="polite"></div>
+  </form>
+</div>
+{% set feedback_form_msgs = {"remove": t('feedback_remove_file'), "submitting": t('feedback_submitting'),
+                              "empty_hint": t('feedback_empty_hint'), "fix_files": t('feedback_fix_files_hint'),
+                              "failed": t('feedback_failed'), "bad_type": t('feedback_file_bad_type'),
+                              "too_big": t('feedback_file_too_big'), "empty": t('feedback_file_empty'),
+                              "extra": t('feedback_file_extra')} %}
+<script>
+(function () {
+  // Picked files are kept here (not in the file box), so each can be checked,
+  // listed and removed on its own; Submit sends them with the answers as
+  // multipart/form-data. The server checks everything again.
+  var form = document.getElementById("feedback-form");
+  if (!form) return;
+  var MSG = {{ feedback_form_msgs|tojson }};
+  var LIMIT = {{ limits|tojson }};
+  var EXTENSIONS = ["png", "jpg", "jpeg", "gif", "webp", "pdf", "txt"];
+  var TYPES = ["image/png", "image/jpeg", "image/gif", "image/webp", "application/pdf", "text/plain", ""];
+  var input = document.getElementById("fb-files");
+  var drop = document.getElementById("fb-drop");
+  var listBox = document.getElementById("fb-file-list");
+  var submit = document.getElementById("fb-submit");
+  var hint = document.getElementById("fb-submit-hint");
+  var result = document.getElementById("fb-result");
+  var area = form.elements.area;
+  var texts = Array.prototype.slice.call(form.querySelectorAll("textarea[data-counter]"));
+  var files = [];  // {file, url (image thumbnail), serverError}
+  var busy = false;
+
+  input.hidden = true;  // the drop area stands in for the file box
+  drop.hidden = false;
+
+  function el(tag, cls, text) {
+    var node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text != null) node.textContent = text;
+    return node;
+  }
+  function sizeLabel(n) {
+    if (n < 1024) return n + " B";
+    if (n < 1048576) return Math.round(n / 1024) + " KB";
+    return (n / 1048576).toFixed(1) + " MB";
+  }
+  function extOf(name) {
+    var m = /\.([^.]+)$/.exec(name || "");
+    return m ? m[1].toLowerCase() : "";
+  }
+  function errorOf(entry, index) {
+    if (entry.serverError) return entry.serverError;
+    if (index >= LIMIT.files) return MSG.extra;
+    var file = entry.file;
+    if (EXTENSIONS.indexOf(extOf(file.name)) < 0 || TYPES.indexOf(file.type) < 0) return MSG.bad_type;
+    if (!file.size) return MSG.empty;
+    if (file.size > LIMIT.bytes) return MSG.too_big;
+    return "";
+  }
+  function drawFiles() {
+    listBox.textContent = "";
+    files.forEach(function (entry, index) {
+      var error = errorOf(entry, index);
+      var item = el("li", "file-item" + (error ? " invalid" : ""));
+      var thumb;
+      if (entry.url && !error) {
+        thumb = el("img", "file-thumb");
+        thumb.src = entry.url;
+        thumb.alt = "";
+      } else {
+        thumb = el("span", "file-thumb", (extOf(entry.file.name) || "?").toUpperCase().slice(0, 4));
+      }
+      item.appendChild(thumb);
+      var info = el("div", "file-info");
+      info.appendChild(el("div", "file-name", entry.file.name));
+      info.appendChild(el("div", "file-meta", sizeLabel(entry.file.size)));
+      if (error) info.appendChild(el("div", "file-error", error));
+      item.appendChild(info);
+      var remove = el("button", "btn ghost small", MSG.remove);
+      remove.type = "button";
+      remove.setAttribute("aria-label", MSG.remove + ": " + entry.file.name);
+      remove.addEventListener("click", function () {
+        if (entry.url) URL.revokeObjectURL(entry.url);
+        files.splice(files.indexOf(entry), 1);
+        drawFiles();
+        update();
+        drop.focus();
+      });
+      item.appendChild(remove);
+      listBox.appendChild(item);
+    });
+  }
+  function update() {
+    texts.forEach(function (box) {
+      document.getElementById(box.getAttribute("data-counter")).textContent = box.value.length + " / " + LIMIT.text;
+    });
+    var filled = !!area.value || files.length > 0 || texts.some(function (box) { return box.value.trim(); });
+    var invalid = files.some(function (entry, index) { return !!errorOf(entry, index); });
+    submit.disabled = busy || !filled || invalid;
+    hint.textContent = invalid ? MSG.fix_files : (filled ? "" : MSG.empty_hint);
+  }
+  function addFiles(list) {
+    Array.prototype.forEach.call(list, function (file) {
+      var image = /^image\/(png|jpeg|gif|webp)$/.test(file.type);
+      files.push({ file: file, url: image ? URL.createObjectURL(file) : null, serverError: "" });
+    });
+    drawFiles();
+    update();
+  }
+  function show(kind, text) {
+    result.textContent = "";
+    result.appendChild(el("div", "notice " + kind, text));
+  }
+  function reset() {
+    files.forEach(function (entry) { if (entry.url) URL.revokeObjectURL(entry.url); });
+    files = [];
+    area.value = "";
+    texts.forEach(function (box) { box.value = ""; });
+    drawFiles();
+  }
+
+  drop.addEventListener("click", function () { input.click(); });
+  drop.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") { e.preventDefault(); input.click(); }
+  });
+  input.addEventListener("change", function () { addFiles(input.files); input.value = ""; });
+  ["dragenter", "dragover"].forEach(function (type) {
+    drop.addEventListener(type, function (e) { e.preventDefault(); drop.classList.add("dragover"); });
+  });
+  ["dragleave", "dragend", "drop"].forEach(function (type) {
+    drop.addEventListener(type, function () { drop.classList.remove("dragover"); });
+  });
+  drop.addEventListener("drop", function (e) {
+    e.preventDefault();
+    if (e.dataTransfer && e.dataTransfer.files) addFiles(e.dataTransfer.files);
+  });
+  // A file dropped just outside the drop area must not open in the tab (and lose what was typed).
+  document.addEventListener("dragover", function (e) { e.preventDefault(); });
+  document.addEventListener("drop", function (e) { e.preventDefault(); });
+  area.addEventListener("change", update);
+  texts.forEach(function (box) { box.addEventListener("input", update); });
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    update();
+    if (submit.disabled) return;
+    busy = true;
+    update();
+    var label = submit.textContent;
+    submit.textContent = MSG.submitting;
+    submit.setAttribute("aria-busy", "true");
+    result.textContent = "";
+    var data = new FormData();
+    data.append("area", area.value);
+    texts.forEach(function (box) { data.append(box.name, box.value); });
+    files.forEach(function (entry) { data.append("files", entry.file, entry.file.name); });
+    fetch(form.action, { method: "POST", body: data, credentials: "same-origin", headers: { "X-Requested-With": "fetch" } })
+      .then(function (r) { return r.json().catch(function () { return { ok: false }; }); })
+      .then(function (res) {
+        if (res.ok) {
+          reset();
+          show("ok", res.message);
+          return;
+        }
+        // Mark the files the server refused, so they can be removed; the rest stays as typed.
+        (res.file_errors || []).forEach(function (fe) {
+          if (files[fe.index]) files[fe.index].serverError = fe.error;
+        });
+        drawFiles();
+        show("bad", res.error || MSG.failed);
+      }, function () { show("bad", MSG.failed); })
+      .then(function () {
+        busy = false;
+        submit.textContent = label;
+        submit.removeAttribute("aria-busy");
+        update();
+      });
+  });
+  update();
+})();
+</script>
+{% endif %}
+{% endblock %}

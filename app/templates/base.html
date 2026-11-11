@@ -41,6 +41,7 @@
       <a href="/survey/qes" class="{{ 'active' if '/qes' in request.url.path }}">QES</a>
       <a href="/survey/fdi" class="{{ 'active' if '/fdi' in request.url.path }}">FDI</a>
       <a href="/guide" class="{{ 'active' if request.url.path == '/guide' }}">{{ t('nav_guide') }}</a>
+      {% if feedback_open or is_admin %}<a href="/feedback" class="{{ 'active' if request.url.path == '/feedback' }}">{{ t('nav_feedback') }}</a>{% endif %}
       {% if is_admin %}<a href="/admin" class="{{ 'active' if request.url.path == '/admin' }}">{{ t('nav_admin') }}</a>{% endif %}
     </nav>
     <div class="session-box">
@@ -57,11 +58,10 @@
     {% endif %}
   </header>
   <main>
-    {% if maintenance_on %}
+    {% if maintenance and maintenance.on %}
     <div class="notice maintenance" role="alert">
-      {% for l in ('en', 'ar') %}
-      <div dir="{{ 'rtl' if l == 'ar' else 'ltr' }}" lang="{{ l }}"><strong>{{ tr('maintenance_qes_heading', l) }}</strong> &mdash; {{ tr('maintenance_qes_text', l) }}
-        <strong>{{ tr('maintenance_heading', l) }}</strong> &mdash; {{ tr('maintenance_text', l) }}</div>
+      {% for l, line in maintenance.lines.items() %}
+      <div dir="{{ 'rtl' if l == 'ar' else 'ltr' }}" lang="{{ l }}"><strong>{{ line.heading }}</strong> &mdash; {{ line.text }}</div>
       {% endfor %}
       {% if is_admin %}<div class="small">{{ t('maintenance_admin_note') }} <a href="/admin#maintenance">{{ t('nav_admin') }}</a></div>{% endif %}
     </div>

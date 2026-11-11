@@ -91,10 +91,10 @@ def read_workbook(file_bytes: bytes, only_sheet: str | None = None) -> dict[str,
 def get_frame_id(row: dict) -> str:
     for key, value in row.items():
         if _is_frame_header_cell(key):
-            return str(value).strip()
+            return _frame_id_text(value)
     if row:
         first_key = next(iter(row))
-        return str(row[first_key]).strip()
+        return _frame_id_text(row[first_key])
     return ""
 
 
@@ -477,10 +477,9 @@ def rows_for_quarter(file_bytes: bytes, sheet_name: str | None, quarter: str) ->
 
 
 def _frame_id_text(value) -> str:
-    """A Frame ID as text — Excel may hand a number over as 1206003918.0."""
-    if isinstance(value, float) and value.is_integer():
-        value = int(value)
-    return str(value).strip()
+    """A Frame ID as text — Excel may hand a number over as 1206003918.0, and
+    an earlier upload may have stored it that way."""
+    return re.sub(r"^(\d+)\.0+$", r"\1", clean(value))
 
 
 def parse_assignment_sheet(file_bytes: bytes, sheet_name: str | None = None) -> list[dict]:
