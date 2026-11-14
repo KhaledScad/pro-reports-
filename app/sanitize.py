@@ -1,5 +1,5 @@
-"""Plain text from what someone typed into a form — what the Admin
-maintenance notice and the Feedback page store.
+"""Plain text from what someone typed into a form — what Admin ->
+Disclaimers and the Feedback page store.
 
 Pages escape it again whenever they show it (Jinja autoescape; scripts set
 textContent, never innerHTML), so this only keeps HTML tags and invisible

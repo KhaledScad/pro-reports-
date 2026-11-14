@@ -22,8 +22,7 @@ from . import tempstore
 from . import i18n
 from . import variable_reference
 from . import db_import
-from . import maintenance
-from . import translate
+from . import disclaimers
 from . import feedback
 from .sanitize import plain_text
 from .logs_export import build_logs_workbook, build_users_workbook, build_assignments_workbook, build_import_history_workbook
@@ -159,9 +158,10 @@ def client_ip(request: Request) -> str:
 
 
 def wants_json(request: Request) -> bool:
-    """A request from a page's own script (fetch with X-Requested-With),
-    which gets a JSON answer instead of a redirect."""
-    return request.headers.get("x-requested-with", "").lower() == "fetch"
+    """A request from a page's own script (fetch with X-Requested-With, or
+    asking for JSON only), which gets a JSON answer instead of a redirect."""
+    return (request.headers.get("x-requested-with", "").lower() == "fetch"
+            or request.headers.get("accept", "").lower().startswith("application/json"))
 
 
 def render(request: Request, template: str, **ctx):
@@ -169,10 +169,9 @@ def render(request: Request, template: str, **ctx):
     ctx["user"] = auth.current_user(request)
     ctx["is_admin"] = auth.is_admin(ctx["user"])
     settings = db.get_settings()
-    # The maintenance notice (Admin -> Maintenance notice): in English and
-    # Arabic at once, on the sign-in page and every page, for everyone.
-    ctx["maintenance"] = maintenance.notice(settings)
-    ctx["maintenance_on"] = ctx["maintenance"]["on"]
+    # Admin -> Disclaimers: the ones for this user's role and this page, at the top of it.
+    ctx["disclaimers"] = [{**d, "lines": disclaimers.lines(d["message"])}
+                          for d in disclaimers.visible(db.list_disclaimers(), ctx["user"], request.url.path)]
     # Admin -> Feedback can close the Feedback page (and its tab) for everyone but admins.
     ctx["feedback_open"] = feedback.is_open(settings)
     ctx["survey_labels"] = SURVEY_LABELS
@@ -785,18 +784,21 @@ def admin_page(request: Request):
                                                                           (u["name"] or u["username"]).lower()))})
     return render(request, "admin.html", counts=counts, annual_isic_counts=annual_isic_counts,
                   database_counts=database_counts, database=database,
-                  maintenance_form=maintenance.form_state(settings), maintenance_presets=maintenance.presets(),
+                  disclaimer_list=[{**d, "lines": disclaimers.lines(d["message"])} for d in db.list_disclaimers()],
+                  disclaimer_roles=disclaimers.ROLES, disclaimer_placements=disclaimers.PLACEMENTS,
+                  disclaimer_max=disclaimers.MAX_LENGTH,
                   feedback_areas=feedback.AREAS,
                   controllers=controllers, assignment_lists={t: assignment_summary(t) for t in db.SURVEY_TYPES},
                   frame_maps={t: frame_map_summary(t) for t in db.SURVEY_TYPES},
                   quarter_uploads={t: db.quarter_uploads(t) for t in db.SURVEY_TYPES},
                   upload_quarters={t: db_import.quarter_choices(kind=t) for t in db.SURVEY_TYPES},
-                  users=account_users, user_roles=USER_ROLES, logs=with_account_names(db.recent_logs(LOG_DAYS_SHOWN)),
+                  users=account_users, user_roles=USER_ROLES, **action_logs_view(request.query_params),
                   message=request.query_params.get("message"), error=request.query_params.get("error"),
                   section=request.query_params.get("section", ""))
 
 
-LOG_DAYS_SHOWN = 7  # the Admin page's Action logs table; the .xlsx download has everything
+LOG_DAYS_SHOWN = 30  # one month: the Admin page's Action logs table without a From time; every entry is kept, and the .xlsx download has them all
+LOGS_SHOWN = 2000  # the Action logs table's rows at most; the .xlsx download has every match
 
 
 def with_account_names(logs: list[dict]) -> list[dict]:
@@ -804,6 +806,55 @@ def with_account_names(logs: list[dict]) -> list[dict]:
     username has no account (e.g. a failed login with an unknown name)."""
     names = {auth.norm_user(u["username"]): u.get("name") or "" for u in db.list_users()}
     return [{**entry, "name": names.get(auth.norm_user(entry.get("username")), "")} for entry in logs]
+
+
+def _uae_box(value: str, end: bool = False) -> tuple[str, str]:
+    """A From / To box in UAE time — 2026-11-14T08:30, or a bare date — as
+    (the box's value, the logs' UTC time text). To counts up to the end of
+    its minute (a bare date: of its day). ("", "") when empty or not a time."""
+    value = value.strip()
+    try:
+        moment, step = datetime.strptime(value, "%Y-%m-%dT%H:%M"), timedelta(minutes=1)
+    except ValueError:
+        try:
+            moment, step = datetime.strptime(value, "%Y-%m-%d"), timedelta(days=1)
+        except ValueError:
+            return "", ""
+        value = f"{value}T{'23:59' if end else '00:00'}"
+    utc = moment - db.UAE_TZ.utcoffset(None) + (step if end else timedelta())
+    return value, utc.isoformat(timespec="seconds") + "Z"
+
+
+def log_filter(params) -> dict:
+    """The Action logs filter in the query string: authorization, username or
+    name, and From / To in UAE time; with the query string that repeats it."""
+    from_box, start = _uae_box(params.get("log_from", ""))
+    to_box, end = _uae_box(params.get("log_to", ""), end=True)
+    f = {"role": params.get("log_role", "").strip(), "user": params.get("log_user", "").strip(),
+         "from": from_box, "to": to_box, "start": start, "end": end}
+    f["active"] = any(f[k] for k in ("role", "user", "from", "to"))
+    f["query"] = "&".join(f"log_{k}={quote(f[k])}" for k in ("role", "user", "from", "to") if f[k])
+    return f
+
+
+def filtered_logs(f: dict, limit: int | None = None, days: int | None = None) -> tuple[list[dict], int]:
+    """The log entries `f` (log_filter) matches, newest first, with account
+    names. The username box also matches the accounts whose name contains it.
+    Without a From time: the last `days` days, if given, else any time."""
+    text = normalize_header(f["user"])
+    named = [u["username"] for u in db.list_users() if text and text in normalize_header(u.get("name") or "")]
+    start = f["start"] or ((datetime.utcnow() - timedelta(days=days)).isoformat(timespec="seconds") + "Z" if days else "")
+    rows, total = db.search_logs(f["role"], f["user"], named, start, f["end"], limit)
+    return with_account_names(rows), total
+
+
+def action_logs_view(params) -> dict:
+    """The Admin page's Action logs card: its filter, the roles it offers and
+    the newest entries it matches (the last LOG_DAYS_SHOWN days without a From time)."""
+    f = log_filter(params)
+    logs, total = filtered_logs(f, LOGS_SHOWN, LOG_DAYS_SHOWN)
+    return {"logs": logs, "logs_total": total, "log_filter": f, "log_days": LOG_DAYS_SHOWN,
+            "log_roles": sorted(set(db.log_roles()) | ({f["role"]} - {""}))}
 
 
 def _public_user(user: dict | None) -> dict | None:
@@ -935,16 +986,19 @@ def admin_save_team(request: Request, controller: str, members: list[str] = Form
 
 @app.get("/admin/logs/export.xlsx")
 def download_logs_export(request: Request):
-    """Admin-only full activity-log export — every entry ever recorded,
-    not just the most recent 200 shown on the Admin page."""
+    """Admin-only activity-log export, oldest first: every entry ever
+    recorded or, with the Action logs filter, every entry it matches (any
+    time without a From time)."""
     user = require_login(request)
     if not user or not auth.is_admin(user):
         if user:
             db.add_log(user["username"], user["authorization"], "ADMIN_ACCESS_DENIED", "/admin/logs/export.xlsx", client_ip(request))
         return RedirectResponse("/dashboard")
-    logs = with_account_names(db.all_logs())
+    f = log_filter(request.query_params)
+    logs = filtered_logs(f)[0][::-1] if f["active"] else with_account_names(db.all_logs())
     content = build_logs_workbook(logs)
-    db.add_log(user["username"], user["authorization"], "LOGS_EXPORTED", str(len(logs)), client_ip(request))
+    db.add_log(user["username"], user["authorization"], "LOGS_EXPORTED",
+               str(len(logs)) + (f" / {f['query']}" if f["active"] else ""), client_ip(request))
     return StreamingResponse(
         iter([content]),
         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -1350,86 +1404,57 @@ def admin_only(request: Request, path: str, api: bool = False) -> tuple[dict | N
     return None, RedirectResponse("/dashboard" if user else "/login", status_code=303)
 
 
-def arabic_for(text: str) -> str:
-    """`text` in Arabic from the translation service — or from the cache,
-    when the same text was translated before. Raises TranslationError."""
-    cached = db.cached_translation(text)
-    if cached:
-        return cached
-    arabic = translate.to_arabic(text)
-    db.save_translation(text, arabic)
-    return arabic
+def disclaimers_redirect(message: str = "", error: str = "", anchor: str = "disclaimers") -> RedirectResponse:
+    text = f"message={quote(message)}" if message else f"error={quote(error)}"
+    return RedirectResponse(f"/admin?section=disclaimers&{text}#{anchor}", status_code=303)
 
 
-def maintenance_reply(request: Request, message: str = "", error: str = "", status: int = 400):
-    """The Maintenance notice card's answer: JSON for its script (which
-    keeps what the admin typed on an error), else back to the card."""
-    if wants_json(request):
-        if error:
-            return JSONResponse({"ok": False, "error": error}, status_code=status)
-        return JSONResponse({"ok": True, "message": message, "redirect": f"/admin?message={quote(message)}#maintenance"})
-    text = f"error={quote(error)}" if error else f"message={quote(message)}"
-    return RedirectResponse(f"/admin?{text}#maintenance", status_code=303)
-
-
-@app.post("/admin/maintenance")
-def admin_maintenance(request: Request, action: str = Form(""), on: str = Form(""), mode: str = Form(""),
-                      text_en: str = Form(""), text_ar: str = Form(""), ar_for: str = Form(""), ar_manual: str = Form("")):
-    """The Maintenance notice card: "save" the choice of what is under
-    maintenance (the live notice changes at once while it is on), turn the
-    notice "on" (saving the choice too) or "off". Others needs its English
-    text and an Arabic one before it can be saved or turned on
-    (maintenance.prepare); the Arabic is made here when the English changed
-    since it was last translated."""
-    user, refused = admin_only(request, "/admin/maintenance")
+def save_disclaimer_form(request: Request, disclaimer_id: int | None, message: str, roles: list[str],
+                         placement: str, active: str) -> RedirectResponse:
+    """Add (no id) or change a disclaimer from its Admin form."""
+    user, refused = admin_only(request, "/admin/disclaimers")
     if refused:
         return refused
     lang = get_lang(request)
-    action = action if action in ("save", "on", "off") else ("on" if on == "1" else "off")
-    if action == "off":
-        db.save_settings({maintenance.KEY_ON: "0"})
-        db.add_log(user["username"], user["authorization"], "MAINTENANCE_NOTICE_OFF", "", client_ip(request))
-        return maintenance_reply(request, i18n.t("maintenance_turned_off", lang))
+    anchor = f"disclaimer-{disclaimer_id}" if disclaimer_id else "disclaimer-new"
     try:
-        values = maintenance.prepare(mode, text_en, text_ar, ar_for, ar_manual, arabic_for)
-    except maintenance.NoticeError as exc:
-        return maintenance_reply(request, error=i18n.t(exc.args[0], lang))
-    except translate.TranslationError as exc:
-        return maintenance_reply(request, error=i18n.t(f"translate_error_{exc.code}", lang), status=502)
-    was_on = maintenance.is_on(db.get_settings())
-    if action == "on":
-        values[maintenance.KEY_ON] = "1"
-    db.save_settings(values)
-    db.add_log(user["username"], user["authorization"], "MAINTENANCE_NOTICE_ON" if action == "on" else "MAINTENANCE_NOTICE_SAVED",
-               values[maintenance.KEY_MODE], client_ip(request))
-    if action == "on":
-        message = i18n.t("maintenance_turned_on", lang)
-    else:
-        message = i18n.t("maintenance_saved_live" if was_on else "maintenance_saved", lang)
-    return maintenance_reply(request, message)
+        entry = disclaimers.prepare(message, roles, placement, active == "1")
+    except disclaimers.DisclaimerError as exc:
+        return disclaimers_redirect(error=i18n.t(exc.args[0], lang), anchor=anchor)
+    saved = db.save_disclaimer(entry, user["username"], disclaimer_id)
+    if saved is None:
+        return disclaimers_redirect(error=i18n.t("disclaimer_error_not_found", lang))
+    db.add_log(user["username"], user["authorization"], "DISCLAIMER_ADDED" if disclaimer_id is None else "DISCLAIMER_SAVED",
+               f"#{saved}: {entry['placement']}, {','.join(entry['roles'])}, {'on' if entry['active'] else 'off'}",
+               client_ip(request))
+    return disclaimers_redirect(i18n.t("disclaimer_added" if disclaimer_id is None else "disclaimer_saved", lang),
+                                anchor=f"disclaimer-{saved}")
 
 
-@app.post("/admin/maintenance/translate")
-def admin_maintenance_translate(request: Request, text: str = Form("")):
-    """"Translate / Preview Arabic" on the Maintenance notice card: the
-    English notice text in Arabic, as JSON. The translation service's key
-    stays on the server (translate.py)."""
-    user, refused = admin_only(request, "/admin/maintenance/translate")
+@app.post("/admin/disclaimers")
+def admin_add_disclaimer(request: Request, message: str = Form(""), roles: list[str] = Form(default=[]),
+                         placement: str = Form("all"), active: str = Form("0")):
+    """Admin -> Disclaimers: add one."""
+    return save_disclaimer_form(request, None, message, roles, placement, active)
+
+
+@app.post("/admin/disclaimers/{disclaimer_id}")
+def admin_save_disclaimer(request: Request, disclaimer_id: int, message: str = Form(""),
+                          roles: list[str] = Form(default=[]), placement: str = Form("all"), active: str = Form("0")):
+    """Admin -> Disclaimers: change one (message, roles, pages, on / off)."""
+    return save_disclaimer_form(request, disclaimer_id, message, roles, placement, active)
+
+
+@app.post("/admin/disclaimers/{disclaimer_id}/delete")
+def admin_delete_disclaimer(request: Request, disclaimer_id: int):
+    user, refused = admin_only(request, "/admin/disclaimers")
     if refused:
         return refused
     lang = get_lang(request)
-    english = plain_text(text)
-    if not english:
-        return JSONResponse({"ok": False, "error": i18n.t("maintenance_error_no_english", lang)}, status_code=400)
-    if len(english) > maintenance.MAX_LENGTH:
-        return JSONResponse({"ok": False, "error": i18n.t("maintenance_error_too_long", lang)}, status_code=400)
-    try:
-        arabic = plain_text(arabic_for(english))
-    except translate.TranslationError as exc:
-        return JSONResponse({"ok": False, "error": i18n.t(f"translate_error_{exc.code}", lang)}, status_code=502)
-    if len(arabic) > maintenance.MAX_LENGTH:
-        return JSONResponse({"ok": False, "error": i18n.t("maintenance_error_arabic_too_long", lang)}, status_code=400)
-    return JSONResponse({"ok": True, "arabic": arabic, "english": english})
+    if not db.delete_disclaimer(disclaimer_id):
+        return disclaimers_redirect(error=i18n.t("disclaimer_error_not_found", lang))
+    db.add_log(user["username"], user["authorization"], "DISCLAIMER_DELETED", f"#{disclaimer_id}", client_ip(request))
+    return disclaimers_redirect(i18n.t("disclaimer_deleted", lang))
 
 
 def feedback_area_label(area: str | None, lang: str) -> str:

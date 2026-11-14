@@ -210,7 +210,8 @@
     data.append("area", area.value);
     texts.forEach(function (box) { data.append(box.name, box.value); });
     files.forEach(function (entry) { data.append("files", entry.file, entry.file.name); });
-    fetch(form.action, { method: "POST", body: data, credentials: "same-origin", headers: { "X-Requested-With": "fetch" } })
+    fetch(form.action, { method: "POST", body: data, credentials: "same-origin",
+                         headers: { "X-Requested-With": "fetch", "Accept": "application/json" } })
       .then(function (r) { return r.json().catch(function () { return { ok: false }; }); })
       .then(function (res) {
         if (res.ok) {

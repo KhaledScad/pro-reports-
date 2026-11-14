@@ -60,8 +60,7 @@ The code lives in the shared folder `G:\proactive_reporting_app` and runs on one
 | `app/calculations_qes.py`, `calculations_fdi.py` | The survey formulas and checks |
 | `app/survey_layouts.py` | The exact QES / FDI column lists (20-10 variable list) |
 | `app/variable_reference.py`, `logs_export.py` | Admin Excel downloads: variable reference, activity log, users |
-| `app/maintenance.py` | The maintenance notice: the admin's choice (FDI / QES / both / Others), its English and Arabic texts, the rules for saving Others |
-| `app/translate.py` | English → Arabic for the notice's Others text (Azure AI Translator; key from `TRANSLATOR_KEY`, server side only) |
+| `app/disclaimers.py` | Admin → Disclaimers: the roles and placements, which disclaimers a user sees on a page, the rules for saving one |
 | `app/feedback.py` | The Feedback form's questions (`QUESTIONS`, shared by the form and Admin → Feedback), limits, attachment checks (real type from the content) and storage |
 | `app/sanitize.py` | Plain text from form input: no HTML tags or control characters (the notice, feedback answers) |
 
@@ -75,7 +74,7 @@ The code lives in the shared folder `G:\proactive_reporting_app` and runs on one
 | Comparison | `/compare/qes`, `/compare/fdi` | Frame IDs the user can open |
 | Guide | `/guide` | everyone |
 | Feedback | `/feedback` (form, multipart POST); `/feedback/files/<stored name>` (an attachment) | every signed-in user; an attachment opens only for an admin or the person who sent it |
-| Admin | `/admin` and `/admin/...` | **ADMIN only**: maintenance notice, feedback list (`/admin/feedback/entries` JSON, 403 for anyone else), uploads, users, controller teams, database connection, activity log, exports |
+| Admin | `/admin` and `/admin/...` | **ADMIN only**: disclaimers (`/admin/disclaimers`), feedback list (`/admin/feedback/entries` JSON, 403 for anyone else), uploads, users, controller teams, database connection, activity log, exports |
 
 Old FISQ links (`/survey/fisq`, `/compare/fisq`) redirect to FDI.
 
@@ -89,7 +88,7 @@ AI tools are kept out of the data: `.claude/settings.json` denies Claude Code an
 
 | File | Contents |
 |---|---|
-| `main.db` | `users` (accounts, roles, suspended flag), `logs` (activity log), `settings` (database connection, queries, import status, the maintenance notice: `maintenance_notice` on/off, `maintenance_mode`, and for Others `maintenance_text_en` / `_text_ar` / `_ar_for` / `_ar_manual`; `feedback_page`, the Feedback page on/off), `translation_cache` (English → Arabic results, so a text is translated once), `controller_members` (controller teams) |
+| `main.db` | `users` (accounts, roles, suspended flag), `logs` (activity log), `settings` (database connection, queries, import status, `feedback_page` — the Feedback page on/off; the old maintenance-notice keys `maintenance_*` are no longer used), `disclaimers` (Admin → Disclaimers: `message` — English and Arabic in one text —, `roles` — comma-separated ADMIN / SUPERVISOR / CONTROLLER / USER —, `placement` — all / home / surveys / qes / fdi —, `active`, `updated_at` (UTC), `updated_by`), `controller_members` (controller teams). A `translation_cache` table left by the removed maintenance notice is unused |
 | `feedback.db` | `feedback`: one row per Feedback-page note — `ref` (FB-000123, unique, from the row id), `created_at` (UTC), `user_id`, `user_name`, `role` (all from the signed-in account), `area` (QES / FDI / BOTH / OTHER or empty), `improve_text`, `ux_text`, `suggestion_text`. `feedback_files`: one row per attachment — `original_name`, `stored_name` (random; the file is `uploads/feedback/<stored_name>`), `content_type`, `size` |
 | `qes.db`, `fdi.db` | One `records` table each: `frame_id`, `source_file`, `uploaded_at`, `data` (all columns of one row as JSON) |
 | `history.db` | `import_history`: one row per Frame ID per database import that changed it — `time` (UTC), `survey`, `frame_id`, `change_type` (new / updated / removed), `quarter`, `fields` (JSON `[column, old, new]` list), `username`. Its own file, because `main.db` changes every minute and is copied whole to the share each time |
@@ -103,6 +102,8 @@ SQLite cannot write reliably over a network share, so every database exists twic
 2. a **durable copy** in `G:\proactive_reporting_app\data`. It's copied to the local disk at startup when the local copy is missing, and synced back every 60 seconds and at shutdown.
 
 If the server machine is reset, the next start restores the local copy from the durable one, so at most the last minute of activity is at risk.
+
+A copy the share refuses at the moment (a lock, "attempt to write a readonly database") is skipped and retried on the next sync, and the other databases are still copied; the change that caused it has already succeeded on the local copy. The server console prints such a skip once per database, and again when it is copied.
 
 ### The Excel part and the database part
 
@@ -221,10 +222,10 @@ Sessions are signed cookies (`SessionMiddleware`). The signing key comes from th
 | Load earlier quarters | Admin → upload the Excel workbook (replaces the Excel part only) |
 | Load the current quarter | Admin → Database connection: query, Test query, Import; set auto-refresh minutes |
 | Check what changed | Admin → status line per dataset; Admin → Database connection → **Import history** (per Frame ID, old → new values, UAE time; search by Frame ID, name or license number; admin only); Action logs (`QES_DB_IMPORTED`, `FDI_DB_IMPORTED`) |
-| Exports | Admin → full activity log, users, variable reference (.xlsx) |
-| Maintenance notice | Admin → Maintenance notice: pick what is under maintenance, Save (live at once while on), Turn on / off |
-| Translation for the notice's Others text | Set `TRANSLATOR_KEY`, `TRANSLATOR_REGION` (and, for a custom endpoint, `TRANSLATOR_ENDPOINT`) in the environment of `python run.py`, then restart. Without them, the admin writes the Arabic |
-| Read feedback | Admin → Feedback (below the Maintenance notice); a note's link is `/admin#feedback=FB-000123`. **Turn the page off / on** there: off, only admins see the Feedback tab |
+| Read the activity log | Admin → Action logs: the last 30 days by default (every entry is kept, none deleted); filter by authorization, username or name, and From / To in UAE time to look at any period |
+| Exports | Admin → activity log (all of it, or only the entries the filter matches), users, variable reference (.xlsx) |
+| Disclaimers | Admin → Disclaimers (top card): add one, write the English and Arabic in its message box, tick the roles, pick the pages, Save; switch it off or Delete it there |
+| Read feedback | Admin → Feedback (below Disclaimers); a note's link is `/admin#feedback=FB-000123`. **Turn the page off / on** there: off, only admins see the Feedback tab |
 | Change history | `docs/CHANGELOG.md` |
 
 ---

@@ -129,22 +129,38 @@ def _hydrate_from_durable() -> None:
 
 
 _synced_stamps: dict[str, tuple] = {}
+_sync_errors: dict[str, str] = {}  # the last copy error of each database, so it is printed once
 
 
 def sync_now() -> None:
     """Push the local working copies out to the durable location — only the
     ones that changed since the last push: a full copy of qes.db alone takes
     most of a second over the network share. Called periodically, after
-    important writes, and on app shutdown."""
+    important writes, and on app shutdown.
+
+    A database whose durable copy can't be written at the moment (the share
+    refuses it: "attempt to write a readonly database", a lock) is skipped
+    and copied on a later sync; the others are still copied. It never
+    raises: the change is already in the local copy, so the request that
+    made it has succeeded — before, such a failure made it report an error
+    (e.g. "The notice could not be saved") although the change was saved."""
     for name in ALL_DB_NAMES:
         local, durable = _local_path(name), _durable_path(name)
-        if not local.exists():
-            continue
-        stamp = _file_stamp(local)
-        if _synced_stamps.get(name) == stamp:
-            continue
-        _sqlite_copy(local, durable)
-        _synced_stamps[name] = stamp
+        try:
+            if not local.exists():
+                continue
+            stamp = _file_stamp(local)
+            if _synced_stamps.get(name) == stamp:
+                continue
+            _sqlite_copy(local, durable)
+            _synced_stamps[name] = stamp
+            if _sync_errors.pop(name, None):
+                print(f"[sync] {name}.db copied to {DURABLE_DATA_DIR} again.", flush=True)
+        except (sqlite3.Error, OSError) as exc:
+            if _sync_errors.get(name) != str(exc):
+                print(f"[sync] {name}.db could not be copied to {DURABLE_DATA_DIR} yet ({exc}); "
+                      f"it is kept on this machine and copied on a later sync.", flush=True)
+            _sync_errors[name] = str(exc)
 
 
 def _start_background_sync() -> None:
@@ -220,12 +236,21 @@ def init_db() -> None:
         user_cols = {row["name"] for row in conn.execute("PRAGMA table_info(users)").fetchall()}
         if "suspended" not in user_cols:
             conn.execute("ALTER TABLE users ADD COLUMN suspended INTEGER NOT NULL DEFAULT 0")
-        # Admin settings (the database connection and its queries — see db_import.py;
-        # the maintenance notice — see maintenance.py).
+        # Admin settings (the database connection and its queries — see db_import.py).
         conn.execute("CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT)")
-        # English -> Arabic results of the translation service (translate.py),
-        # so the same maintenance-notice text is never translated twice.
-        conn.execute("CREATE TABLE IF NOT EXISTS translation_cache (source TEXT PRIMARY KEY, arabic TEXT NOT NULL, time TEXT)")
+        # Admin -> Disclaimers (disclaimers.py): roles is a comma-separated list
+        # (ADMIN,SUPERVISOR,...), placement all / home / surveys / qes / fdi.
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS disclaimers (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                message TEXT NOT NULL,
+                roles TEXT NOT NULL,
+                placement TEXT NOT NULL,
+                active INTEGER NOT NULL DEFAULT 1,
+                updated_at TEXT,
+                updated_by TEXT
+            )
+        """)
         # The admin's auditor list per survey (Admin -> Auditor assignments):
         # while a survey has one, it decides which Frame IDs a USER opens.
         conn.execute("""
@@ -698,15 +723,40 @@ def add_log(username: str, role: str, action: str, details: str = "", ip_address
         )
 
 
-def recent_logs(days: int = 7) -> list[dict]:
-    """Every log entry from the last `days` days, newest first — for the
-    Admin page. Times are stored as UTC ISO strings, so they compare as text."""
-    cutoff = (datetime.utcnow() - timedelta(days=days)).isoformat(timespec="seconds") + "Z"
+def search_logs(role: str = "", user: str = "", also: tuple | list = (), start: str = "", end: str = "",
+                limit: int | None = None) -> tuple[list[dict], int]:
+    """(entries, how many match) of the activity log, newest first — for the
+    Admin page's Action logs: of one role (authorization), of usernames that
+    contain `user` or are listed in `also`, and from `start` up to, not
+    including, `end`; at most `limit` entries. Times are stored as UTC ISO
+    strings, so they compare as text."""
+    where, params = [], []
+    if role:
+        where.append("role = ?")
+        params.append(role)
+    if user:
+        pattern = "%" + user.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+        where.append("(username LIKE ? ESCAPE '\\' OR lower(username) IN (SELECT lower(value) FROM json_each(?)))")
+        params += [pattern, json.dumps(list(also))]
+    if start:
+        where.append("time >= ?")
+        params.append(start)
+    if end:
+        where.append("time < ?")
+        params.append(end)
+    clause = f" WHERE {' AND '.join(where)}" if where else ""
     with get_conn("main") as conn:
-        rows = conn.execute(
-            "SELECT * FROM logs WHERE time >= ? ORDER BY id DESC", (cutoff,)
-        ).fetchall()
-    return [dict(r) for r in rows]
+        total = conn.execute(f"SELECT COUNT(*) AS c FROM logs{clause}", params).fetchone()["c"]
+        rows = conn.execute(f"SELECT * FROM logs{clause} ORDER BY id DESC" + (" LIMIT ?" if limit else ""),
+                            params + ([limit] if limit else [])).fetchall()
+    return [dict(r) for r in rows], total
+
+
+def log_roles() -> list[str]:
+    """The roles (authorizations) the activity log holds, for its filter."""
+    with get_conn("main") as conn:
+        rows = conn.execute("SELECT DISTINCT role FROM logs WHERE COALESCE(role, '') != '' ORDER BY role").fetchall()
+    return [r["role"] for r in rows]
 
 
 def all_logs() -> list[dict]:
@@ -770,17 +820,36 @@ def save_settings(values: dict[str, str]) -> None:
     sync_now()
 
 
-def cached_translation(source: str) -> str | None:
-    """The Arabic the translation service gave for `source` before, if any."""
+# ---------------------------------------------------------- disclaimers ---
+
+def list_disclaimers() -> list[dict]:
+    """Every disclaimer, oldest first (the order they show in), with roles as a list."""
     with get_conn("main") as conn:
-        row = conn.execute("SELECT arabic FROM translation_cache WHERE source = ?", (source,)).fetchone()
-    return row["arabic"] if row else None
+        rows = conn.execute("SELECT * FROM disclaimers ORDER BY id").fetchall()
+    return [{**dict(r), "roles": [x for x in (r["roles"] or "").split(",") if x], "active": bool(r["active"])} for r in rows]
 
 
-def save_translation(source: str, arabic: str) -> None:
+def save_disclaimer(entry: dict, username: str, disclaimer_id: int | None = None) -> int | None:
+    """Add a disclaimer (no id), or change one; its id — None when there is no such disclaimer."""
+    now = datetime.utcnow().isoformat(timespec="seconds") + "Z"
+    values = (entry["message"], ",".join(entry["roles"]), entry["placement"], 1 if entry["active"] else 0, now, username)
     with get_conn("main") as conn:
-        conn.execute("INSERT OR REPLACE INTO translation_cache (source, arabic, time) VALUES (?, ?, ?)",
-                     (source, arabic, datetime.utcnow().isoformat(timespec="seconds") + "Z"))
+        if disclaimer_id is None:
+            cur = conn.execute("INSERT INTO disclaimers (message, roles, placement, active, updated_at, updated_by) "
+                               "VALUES (?, ?, ?, ?, ?, ?)", values)
+            disclaimer_id = cur.lastrowid
+        elif not conn.execute("UPDATE disclaimers SET message = ?, roles = ?, placement = ?, active = ?, updated_at = ?, "
+                              "updated_by = ? WHERE id = ?", values + (disclaimer_id,)).rowcount:
+            return None
+    sync_now()
+    return disclaimer_id
+
+
+def delete_disclaimer(disclaimer_id: int) -> bool:
+    with get_conn("main") as conn:
+        removed = conn.execute("DELETE FROM disclaimers WHERE id = ?", (disclaimer_id,)).rowcount
+    sync_now()
+    return bool(removed)
 
 
 # ------------------------------------------------------------- feedback ---
