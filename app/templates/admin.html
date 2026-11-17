@@ -558,10 +558,32 @@
 <div class="card" id="logs" style="margin-top:20px;">
   <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
     <h3 style="margin:0;">{{ t('action_logs') }}</h3>
-    <a class="btn ghost small" href="/admin/logs/export.xlsx{{ '?' ~ log_filter.query if log_filter.query }}">{{ t('download_logs_filtered') if log_filter.active else t('download_logs') }}</a>
+    {% set system_logs = log_filter.tab == 'system' %}
+    <a class="btn ghost small" href="/admin/logs/export.xlsx{{ '?' ~ log_filter.query if log_filter.query }}">{{ t('download_logs_filtered') if log_filter.active else (t('download_logs_system') if system_logs else t('download_logs')) }}</a>
   </div>
+  <div class="sub-nav" style="margin-top:10px;">
+    <a class="{{ '' if system_logs else 'active' }}" href="/admin#logs">{{ t('logs_tab_user') }}</a>
+    <a class="{{ 'active' if system_logs }}" href="/admin?log_tab=system#logs">{{ t('logs_tab_system') }}</a>
+  </div>
+  {% if system_logs %}
+  <p class="muted small">{{ t('logs_system_hint') }} <a href="/admin/import-history{{ '?survey=' ~ log_filter.survey if log_filter.survey }}">{{ t('import_history_open') }}</a></p>
+  {% else %}
   <p class="muted small">{{ t('action_logs_hint') }}</p>
+  {% endif %}
   <form method="get" action="/admin#logs" class="inline-actions" style="align-items:flex-end;">
+    {% if system_logs %}
+    <input type="hidden" name="log_tab" value="system" />
+    <div><label for="log_survey">{{ t('import_history_survey') }}</label>
+      <select id="log_survey" name="log_survey">
+        <option value="">{{ t('all') }}</option>
+        {% for s in log_surveys %}<option value="{{ s }}" {% if s == log_filter.survey %}selected{% endif %}>{{ s }}</option>{% endfor %}
+      </select></div>
+    <div><label for="log_result">{{ t('logs_filter_result') }}</label>
+      <select id="log_result" name="log_result">
+        <option value="">{{ t('all') }}</option>
+        {% for r in ('changes', 'unchanged', 'failed') %}<option value="{{ r }}" {% if r == log_filter.result %}selected{% endif %}>{{ t('logs_result_' ~ r) }}</option>{% endfor %}
+      </select></div>
+    {% else %}
     <div><label for="log_role">{{ t('authorization') }}</label>
       <select id="log_role" name="log_role">
         <option value="">{{ t('all') }}</option>
@@ -569,15 +591,30 @@
       </select></div>
     <div><label for="log_user">{{ t('logs_filter_user') }}</label>
       <input type="text" id="log_user" name="log_user" value="{{ log_filter.user }}" autocomplete="off" /></div>
+    {% endif %}
     <div><label for="log_from">{{ t('logs_filter_from') }}</label>
       <input type="datetime-local" id="log_from" name="log_from" value="{{ log_filter.from }}" /></div>
     <div><label for="log_to">{{ t('logs_filter_to') }}</label>
       <input type="datetime-local" id="log_to" name="log_to" value="{{ log_filter.to }}" /></div>
     <button type="submit" class="btn">{{ t('filter') }}</button>
-    {% if log_filter.active %}<a class="btn ghost" href="/admin#logs">{{ t('logs_filter_clear') }}</a>{% endif %}
+    {% if log_filter.active %}<a class="btn ghost" href="/admin{{ '?log_tab=system' if system_logs }}#logs">{{ t('logs_filter_clear') }}</a>{% endif %}
   </form>
   <p class="muted small">{% if not log_filter.from %}{{ t('logs_last_days').replace('{days}', log_days|string) }} {% endif %}{{ (t('logs_shown') if logs_total > logs|length else t('logs_count')).replace('{shown}', logs|length|string).replace('{total}', logs_total|string) }}</p>
-  {% if not logs %}<p class="muted">{{ t('logs_none') }}</p>{% else %}
+  {% if not logs %}<p class="muted">{{ t('logs_none') }}</p>
+  {% elif system_logs %}
+  <div class="table-wrap" style="max-height:420px;">
+    <table>
+      <thead><tr><th>{{ t('time_uae') }}</th><th>{{ t('import_history_survey') }}</th><th>{{ t('logs_filter_result') }}</th><th>{{ t('details') }}</th><th>{{ t('import_history_by') }}</th></tr></thead>
+      <tbody>
+        {% for l in logs %}
+        <tr><td style="white-space:nowrap;">{{ l.time|uae_time }}</td><td>{{ l.action.split('_')[0] }}</td>
+          <td><span class="pill {{ 'positive' if l.result == 'changes' else 'negative' if l.result == 'failed' else '' }}">{{ t('logs_result_' ~ l.result) }}</span></td>
+          <td>{{ l.details }}</td><td>{{ l.username }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
   <div class="table-wrap" style="max-height:420px;">
     <table>
       <thead><tr><th>{{ t('time_uae') }}</th><th>{{ t('username') }}</th><th>{{ t('name') }}</th><th>{{ t('role') }}</th><th>{{ t('action') }}</th><th>{{ t('details') }}</th><th>{{ t('ip_address') }}</th></tr></thead>

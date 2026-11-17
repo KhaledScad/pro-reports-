@@ -723,14 +723,57 @@ def add_log(username: str, role: str, action: str, details: str = "", ip_address
         )
 
 
+def add_repeated_log(username: str, role: str, action: str, details: str, same: tuple[str, ...] = ()) -> None:
+    """add_log for a check that repeats — an automatic database import that
+    found no changes. When the newest entry of `action` (or of `same`) is
+    that same check, it is replaced by one at the current time that counts
+    the checks since the first ("… — checked 12 times since 09:00:00 16 Nov
+    2026"), so the log keeps one line per run of unchanged imports."""
+    actions = (action, *same)
+    with get_conn("main") as conn:
+        last = conn.execute(f"SELECT * FROM logs WHERE action IN ({', '.join('?' for _ in actions)}) "
+                            "ORDER BY id DESC LIMIT 1", actions).fetchone()
+        count, since = 1, ""
+        if last and last["action"] == action and last["username"] == username and (last["details"] or "").startswith(details):
+            m = re.search(r" — checked (\d+) times since (.+)$", last["details"])
+            count, since = (int(m.group(1)) + 1, m.group(2)) if m else (2, uae_clock(last["time"]))
+            conn.execute("DELETE FROM logs WHERE id = ?", (last["id"],))
+        conn.execute(
+            "INSERT INTO logs (time, username, role, action, details, ip_address) VALUES (?, ?, ?, ?, ?, ?)",
+            (datetime.utcnow().isoformat(timespec="seconds") + "Z", username, role, action,
+             details + (f" — checked {count} times since {since}" if count > 1 else ""), ""),
+        )
+
+
+# The database imports in the log (db_import.import_dataset): the Admin page's
+# System logs, by result. An import that changed no value is "unchanged" too.
+_IMPORTED = "action LIKE '%\\_DB\\_IMPORTED' ESCAPE '\\'"
+_IMPORT_FAILED = "action LIKE '%\\_DB\\_IMPORT\\_FAILED' ESCAPE '\\'"
+_NO_CHANGES = "(details LIKE '%: no changes since the last import%' OR details LIKE '%(0 updated, 0 new, 0 removed)%')"
+IMPORT_LOG = f"({_IMPORTED} OR {_IMPORT_FAILED})"
+IMPORT_RESULTS = {"changes": f"({_IMPORTED} AND NOT {_NO_CHANGES})",
+                  "unchanged": f"({_IMPORTED} AND {_NO_CHANGES})",
+                  "failed": _IMPORT_FAILED}
+
+
 def search_logs(role: str = "", user: str = "", also: tuple | list = (), start: str = "", end: str = "",
-                limit: int | None = None) -> tuple[list[dict], int]:
+                limit: int | None = None, system: bool | None = None, survey: str = "",
+                result: str = "") -> tuple[list[dict], int]:
     """(entries, how many match) of the activity log, newest first — for the
     Admin page's Action logs: of one role (authorization), of usernames that
     contain `user` or are listed in `also`, and from `start` up to, not
-    including, `end`; at most `limit` entries. Times are stored as UTC ISO
-    strings, so they compare as text."""
+    including, `end`; at most `limit` entries. `system` True keeps only the
+    database imports (each with its `result`, an IMPORT_RESULTS key), of one
+    `survey` and one `result` if given; False leaves them out. Times are
+    stored as UTC ISO strings, so they compare as text."""
     where, params = [], []
+    if system is not None:
+        where.append(IMPORT_LOG if system else f"NOT {IMPORT_LOG}")
+    if survey:
+        where.append("action LIKE ? ESCAPE '\\'")
+        params.append(survey.replace("_", "\\_") + "\\_DB\\_IMPORT%")
+    if result in IMPORT_RESULTS:
+        where.append(IMPORT_RESULTS[result])
     if role:
         where.append("role = ?")
         params.append(role)
@@ -745,17 +788,21 @@ def search_logs(role: str = "", user: str = "", also: tuple | list = (), start: 
         where.append("time < ?")
         params.append(end)
     clause = f" WHERE {' AND '.join(where)}" if where else ""
+    columns = ("*, CASE WHEN {failed} THEN 'failed' WHEN {unchanged} THEN 'unchanged' ELSE 'changes' END AS result"
+               .format(**IMPORT_RESULTS) if system else "*")
     with get_conn("main") as conn:
         total = conn.execute(f"SELECT COUNT(*) AS c FROM logs{clause}", params).fetchone()["c"]
-        rows = conn.execute(f"SELECT * FROM logs{clause} ORDER BY id DESC" + (" LIMIT ?" if limit else ""),
+        rows = conn.execute(f"SELECT {columns} FROM logs{clause} ORDER BY id DESC" + (" LIMIT ?" if limit else ""),
                             params + ([limit] if limit else [])).fetchall()
     return [dict(r) for r in rows], total
 
 
 def log_roles() -> list[str]:
-    """The roles (authorizations) the activity log holds, for its filter."""
+    """The roles (authorizations) of the activity log's user entries (not the
+    database imports), for its filter."""
     with get_conn("main") as conn:
-        rows = conn.execute("SELECT DISTINCT role FROM logs WHERE COALESCE(role, '') != '' ORDER BY role").fetchall()
+        rows = conn.execute(f"SELECT DISTINCT role FROM logs WHERE COALESCE(role, '') != '' AND NOT {IMPORT_LOG} "
+                            "ORDER BY role").fetchall()
     return [r["role"] for r in rows]
 
 

@@ -446,7 +446,8 @@ def import_dataset(kind: str, username: str = "SYSTEM", role: str = "SYSTEM", ip
                    automatic: bool = False) -> tuple[bool, str]:
     """Run `kind`'s query and load its rows in place of the current dataset.
     Returns (ok, message). An automatic run that finds the same data as the
-    last import rewrites nothing and logs nothing."""
+    last import rewrites nothing; the log keeps one line per run of such
+    imports, with how many there were (database.add_repeated_log)."""
     with _import_lock:
         settings = db.get_settings()
         try:
@@ -461,7 +462,10 @@ def import_dataset(kind: str, username: str = "SYSTEM", role: str = "SYSTEM", ip
                     and db.last_load(kind, database=True)[1] == settings.get(f"loaded_at_{kind}")):
                 message = f"{kind}: no changes since the last import ({len(records)} records, 0 updated)."
                 _save_status(kind, True, message)
-                if not automatic:
+                if automatic:
+                    db.add_repeated_log(username, role, f"{kind}_DB_IMPORTED", f"{message.rstrip('.')} (auto-refresh)",
+                                        same=(f"{kind}_DB_IMPORT_FAILED",))
+                else:
                     db.add_log(username, role, f"{kind}_DB_IMPORTED", message, ip)
                 return True, message
             # Worked out before the old database part is replaced.

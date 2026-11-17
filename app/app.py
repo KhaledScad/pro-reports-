@@ -826,35 +826,46 @@ def _uae_box(value: str, end: bool = False) -> tuple[str, str]:
 
 
 def log_filter(params) -> dict:
-    """The Action logs filter in the query string: authorization, username or
-    name, and From / To in UAE time; with the query string that repeats it."""
+    """The Action logs filter in the query string: which logs (user, or
+    system: the database imports); authorization and username or name (user
+    logs) or survey and result (system logs); From / To in UAE time. With
+    the query string that repeats it."""
     from_box, start = _uae_box(params.get("log_from", ""))
     to_box, end = _uae_box(params.get("log_to", ""), end=True)
-    f = {"role": params.get("log_role", "").strip(), "user": params.get("log_user", "").strip(),
-         "from": from_box, "to": to_box, "start": start, "end": end}
-    f["active"] = any(f[k] for k in ("role", "user", "from", "to"))
-    f["query"] = "&".join(f"log_{k}={quote(f[k])}" for k in ("role", "user", "from", "to") if f[k])
+    system = params.get("log_tab", "") == "system"
+    survey, result = params.get("log_survey", "").strip().upper(), params.get("log_result", "").strip()
+    f = {"tab": "system" if system else "user", "from": from_box, "to": to_box, "start": start, "end": end,
+         "role": "" if system else params.get("log_role", "").strip(),
+         "user": "" if system else params.get("log_user", "").strip(),
+         "survey": survey if system and survey in db_import.DATASETS else "",
+         "result": result if system and result in db.IMPORT_RESULTS else ""}
+    keys = ("role", "user", "survey", "result", "from", "to")
+    f["active"] = any(f[k] for k in keys)
+    f["query"] = "&".join((["log_tab=system"] if system else []) + [f"log_{k}={quote(f[k])}" for k in keys if f[k]])
     return f
 
 
 def filtered_logs(f: dict, limit: int | None = None, days: int | None = None) -> tuple[list[dict], int]:
     """The log entries `f` (log_filter) matches, newest first, with account
-    names. The username box also matches the accounts whose name contains it.
-    Without a From time: the last `days` days, if given, else any time."""
+    names: the user logs, or the database imports with their result. The
+    username box also matches the accounts whose name contains it. Without a
+    From time: the last `days` days, if given, else any time."""
     text = normalize_header(f["user"])
     named = [u["username"] for u in db.list_users() if text and text in normalize_header(u.get("name") or "")]
     start = f["start"] or ((datetime.utcnow() - timedelta(days=days)).isoformat(timespec="seconds") + "Z" if days else "")
-    rows, total = db.search_logs(f["role"], f["user"], named, start, f["end"], limit)
+    rows, total = db.search_logs(f["role"], f["user"], named, start, f["end"], limit,
+                                 system=f["tab"] == "system", survey=f["survey"], result=f["result"])
     return with_account_names(rows), total
 
 
 def action_logs_view(params) -> dict:
-    """The Admin page's Action logs card: its filter, the roles it offers and
-    the newest entries it matches (the last LOG_DAYS_SHOWN days without a From time)."""
+    """The Admin page's Action logs card: its filter, the roles and surveys it
+    offers and the newest entries it matches (the last LOG_DAYS_SHOWN days
+    without a From time)."""
     f = log_filter(params)
     logs, total = filtered_logs(f, LOGS_SHOWN, LOG_DAYS_SHOWN)
     return {"logs": logs, "logs_total": total, "log_filter": f, "log_days": LOG_DAYS_SHOWN,
-            "log_roles": sorted(set(db.log_roles()) | ({f["role"]} - {""}))}
+            "log_roles": sorted(set(db.log_roles()) | ({f["role"]} - {""})), "log_surveys": db_import.DATASETS}
 
 
 def _public_user(user: dict | None) -> dict | None:
@@ -987,18 +998,19 @@ def admin_save_team(request: Request, controller: str, members: list[str] = Form
 @app.get("/admin/logs/export.xlsx")
 def download_logs_export(request: Request):
     """Admin-only activity-log export, oldest first: every entry ever
-    recorded or, with the Action logs filter, every entry it matches (any
-    time without a From time)."""
+    recorded or, with the Action logs filter or from the System logs, every
+    entry it matches (any time without a From time)."""
     user = require_login(request)
     if not user or not auth.is_admin(user):
         if user:
             db.add_log(user["username"], user["authorization"], "ADMIN_ACCESS_DENIED", "/admin/logs/export.xlsx", client_ip(request))
         return RedirectResponse("/dashboard")
     f = log_filter(request.query_params)
-    logs = filtered_logs(f)[0][::-1] if f["active"] else with_account_names(db.all_logs())
+    some = f["active"] or f["tab"] == "system"
+    logs = filtered_logs(f)[0][::-1] if some else with_account_names(db.all_logs())
     content = build_logs_workbook(logs)
     db.add_log(user["username"], user["authorization"], "LOGS_EXPORTED",
-               str(len(logs)) + (f" / {f['query']}" if f["active"] else ""), client_ip(request))
+               str(len(logs)) + (f" / {f['query']}" if some else ""), client_ip(request))
     return StreamingResponse(
         iter([content]),
         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
