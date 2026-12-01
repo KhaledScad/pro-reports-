@@ -1,0 +1,67 @@
+# Tests
+
+Automated tests for the Proactive Reporting tool. They use **dummy and made-up data only**, in temporary folders. They never read or change `data/`, `uploads/`, the network share or the Oracle database.
+
+## Run them
+
+From the project folder:
+
+```
+.venv\Scripts\python.exe -m tests          all tests (about 4–5 minutes from the share; most of it is loading the app)
+.venv\Scripts\python.exe -m tests -v       the same, listing each test
+.venv\Scripts\python.exe -m unittest tests.test_calculations     one file
+```
+
+They use Python's own `unittest`, so they need nothing beyond the app's own packages.
+
+## How they stay away from real data
+
+`tests/__init__.py` runs before any app code. It does five things:
+- It points both database copies and the uploads folder at a new temporary folder, which is removed when the run ends.
+- It switches off the copy to the share, the start-up hydration and the auto-refresh.
+- It makes any database-server connection fail.
+- It fixes "today" at 2026-12-01.
+- It stops the run at once if any app folder is still a real one.
+
+The app reads its folders from `PR_DATA_DIR`, `PR_LOCAL_DATA_DIR` and `PR_UPLOAD_DIR`. When these are unset, it uses its usual folders.
+
+## Golden files
+
+`tests/golden/*.json` hold the results recorded from the code **before the refactor**. They include:
+- the QES / FDI calculations for every dummy Frame ID
+- the text of each page
+- the access rules for each role
+- upload and import messages, logs and feedback
+
+A test fails when its result differs from its golden file. That is how each refactor phase proves it changed nothing.
+
+Re-record them only for an intended change, such as an approved fix. Then review the differences in git before committing:
+
+```
+set PR_UPDATE_GOLDEN=1
+.venv\Scripts\python.exe -m tests
+set PR_UPDATE_GOLDEN=
+```
+
+## Files
+
+| File | What it checks |
+|---|---|
+| `test_isolation.py` | the guard rails above |
+| `test_calculations.py` | QES and FDI results for all 40 dummy records; the ±30 % flag, trends, number, header and quarter helpers |
+| `test_excel.py` | reading survey sheets (whole file, one quarter), the Account sheet, the auditor list, the Frame ID map, `sample_data/` |
+| `test_access.py` | which Frame IDs each role opens; auditor list; controller team; Frame ID map |
+| `test_pages.py` | the visible text of the main pages, in English and Arabic |
+| `test_admin.py` | every `/admin` route refuses non-admins; sign-in and out; account actions |
+| `test_uploads.py` | the two-step Admin uploads and the downloads |
+| `test_db_import.py` | the database import with a fake query (no server); the JDBC URL and query checks |
+| `test_logs_feedback.py` | log filters and the user / system logs; feedback; disclaimers |
+| `support.py`, `asgi_client.py` | shared helpers; a small in-process HTTP client (no server, no network) |
+
+## Smoke run (optional)
+
+```
+.venv\Scripts\python.exe -m tests.smoke.run_smoke
+```
+
+This starts its **own** server on a free local port, with temporary folders. It then signs in, uploads made-up accounts and the dummy files, and opens the main pages over real HTTP. It never talks to the live server. It replaces the old `smoke_test.py` and `verify_dummy.py`.

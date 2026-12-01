@@ -249,6 +249,19 @@ Changes on branch `quarters-licence-search-access`, compared with `main` (`98571
 - Night and Space are dark appearances (their buttons have dark text on light blue); the others are light. Charts follow the dark or light base, and the links take each appearance's action color.
 - Code: `app/templates/base.html` (the list and its script), `app/static/style.css` (one block of colors per appearance, and `.scenery`), the drawings in `app/static/scenery/*.svg`. The Guide's Getting started text names the list. Every color and drawing is described in [docs/appearances.md](appearances.md).
 
+## 11. Automated tests (2026-12-01)
+
+- **The refactor plan** is in `ARCHITECTURE_REVIEW.md`. This is its Phase 0.
+- **`tests/` folder:** 53 tests, run with `.venv\Scripts\python.exe -m tests`.
+- **What they pin, so that later phases can prove they changed nothing:**
+  - the calculations for all 40 dummy records
+  - the access rules for each role
+  - the main pages in English and Arabic
+  - uploads, downloads, the database import (with a fake query), logs, feedback and disclaimers
+- **Dummy and made-up data only**, in temporary folders. The copy to the share and any database connection are switched off.
+- **New settings:** the app reads three optional environment variables, `PR_DATA_DIR`, `PR_LOCAL_DATA_DIR` and `PR_UPLOAD_DIR`, so the tests can use temporary folders. Unset, nothing changes.
+- **`smoke_test.py` and `verify_dummy.py` are now `tests/smoke/run_smoke.py`.** It starts its own server with temporary folders instead of using the live one.
+
 ## Upgrade notes
 
 1. **Restart the app** on the server after pulling these changes. Until then it runs the old Python code. Templates read from the shared folder may not match that code, so FDI pages can fail and new admin buttons won't work.

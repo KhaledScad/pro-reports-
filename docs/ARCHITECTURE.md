@@ -227,6 +227,7 @@ Sessions are signed cookies (`SessionMiddleware`). The signing key comes from th
 | Disclaimers | Admin → Disclaimers (top card): add one, write the English and Arabic in its message box, tick the roles, pick the pages, Save; switch it off or Delete it there |
 | Read feedback | Admin → Feedback (below Disclaimers); a note's link is `/admin#feedback=FB-000123`. **Turn the page off / on** there: off, only admins see the Feedback tab |
 | Appearances (colors and side drawings) | Header → Appearance list; every color and drawing in `docs/appearances.md` |
+| Run the tests | `.venv\Scripts\python.exe -m tests`. They use dummy data in temporary folders and never touch `data/`, `uploads/`, the share or Oracle. See `tests/README.md` |
 | Change history | `docs/CHANGELOG.md` |
 
 ---
