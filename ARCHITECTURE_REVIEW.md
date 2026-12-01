@@ -3,7 +3,7 @@
 **Date:** 2026-12-01
 **Scope:** all tracked source code (`app/`, root scripts, templates, static files, docs), on branch `quarters-licence-search-access`.
 **Method:** static reading of the code only. No data files, uploads, SQLite databases or the Oracle database were opened.
-**Status:** proposal. **No code has been changed.** The plan below waits for approval.
+**Status:** plan approved on 2026-12-01. **Phase 0 is done.** The progress, the decisions and the working rules are in [section 6](#6-progress-decisions-and-working-rules).
 
 ---
 
@@ -448,5 +448,76 @@ Delete the items in the L1 table, one commit per item. The only exception is `no
 5. **Single instance (H7):** is the server ever started from two machines at once? If so, Phase 8's lock moves up to Phase 1.
 6. **Dead files:** OK to delete `barchart.js` and `no-copy.js`? `no-copy.js` blocks copying from results and is currently not loaded.
 7. **Phase 8 schema change:** OK to add columns to the survey databases, after a backup of `data/` that you make yourself?
+
+---
+
+## 6. Progress, decisions and working rules
+
+### 6.1 Decisions (2026-12-01)
+
+| # | Question | Decision |
+|---|---|---|
+| 1 | Plan and order | **Approved, in this order.** |
+| 2 | ±30 % boundary | Use **one shared function**, so both tables always match. **Still open:** is exactly 30 % flagged or not? The answer is needed by Phase 4. |
+| 3 | Sign-in throttle | **Yes:** wait after 5 failed sign-ins in 15 minutes. |
+| 4 | HTTPS | **Add support, off by default (configurable).** The owner confirms a certificate with IT. |
+| 5 | Two machines at once | **Still open** (yes / no / possibly). If yes or possibly, add a lock file so a second instance refuses to start, and move it up to Phase 1. |
+| 6 | Dead code | **Yes**, delete `barchart.js`, `no-copy.js` and the rest of the L1 list. |
+| 7 | Phase 8 column changes | **Yes.** The owner has backed up `data/`. Phase 8 still needs the owner's go-ahead before it starts. |
+
+### 6.2 Working rules for every phase (set by the owner)
+
+**Data protection**
+- **Never** open, read, print, copy or summarise real data: `data/`, `uploads/`, database files, the network share, Oracle, `.env` or credentials.
+- **Never** delete, overwrite, move or migrate real data files. Never run the sync or connect to the share or Oracle.
+- Tests use temporary folders and fake or dummy data only, and never point at real paths.
+- Don't change URLs, database file names or the stored data format. The exception is Phase 8, after the owner's approval.
+- Never commit data files, databases or secrets to git.
+- If a step needs real data or a real connection, **stop and ask**.
+
+**Quality**
+- Change no features or behaviour. Only change structure, cleanliness and the approved security fixes.
+- Make small, focused changes, with a commit after each logical step and a clear message.
+- Keep naming consistent, remove duplication, and keep functions short and readable. Comment only where the logic is not obvious.
+- After each phase:
+  1. Run all the tests and confirm the results are identical.
+  2. Summarise what changed.
+  3. **Stop and wait for the owner.**
+
+### 6.3 Progress
+
+| Phase | Status | Commits |
+|---|---|---|
+| 0: safety net | **Done 2026-12-01** | `6c0ed16`, `381486d`, `17b81ac`, `93539b7`, `7d18216` |
+| 1: security fixes | Waiting for the owner | — |
+| 2 – 10 | Not started | — |
+
+**Phase 0: what was done**
+- **Folder settings:** the app reads three optional environment variables, `PR_DATA_DIR`, `PR_LOCAL_DATA_DIR` and `PR_UPLOAD_DIR`. When they are unset, the folders are exactly as before. This is the only app change.
+- **`tests/`:** 53 tests, using the standard library's `unittest`, so nothing new was installed. Run them with `.venv\Scripts\python.exe -m tests`. Details are in [tests/README.md](tests/README.md).
+- **Isolation (`tests/__init__.py`):** temporary folders, no copy to the share, a blocked database connection, a fixed date (2026-12-01), and a hard stop if any app folder is a real one.
+- **Golden files (`tests/golden/`, 88 files):** today's results, which every later phase must reproduce. They cover:
+  - calculations for all 40 dummy records
+  - the access rules for each role
+  - 44 pages in English and Arabic
+  - the refusal of every `/admin` route for non-admins
+  - sign-in and account actions
+  - uploads and downloads
+  - the database import with a fake query
+  - logs, feedback and disclaimers
+- **Smoke run:** `tests/smoke/run_smoke.py` replaces `smoke_test.py` and `verify_dummy.py`. It starts its own server with temporary folders.
+
+**Phase 0: results**
+
+| Run | Result |
+|---|---|
+| Recording run | 53 tests OK |
+| Normal run 1 | 53 tests OK, identical to the golden files |
+| Normal run 2 | 53 tests OK, identical |
+| Smoke run on its own server | 17 of 17 checks passed |
+
+**Behaviour pinned as it is today (to change only on purpose):**
+- **±30 % flag:** the Asset equation table flags exactly ±30 % (`>=`), while the flags table does not (`>`). Phase 4 makes this one shared function (decision 2).
+- **Auditor list matching:** with an auditor list, a username is also matched by the full names the data pairs with it. In the dummy data, auditor1 is paired with "Fatima Auditor", so auditor1 also gets Fatima's listed Frame ID.
 
 *These findings come from reading the code, not from running it against real data. Line numbers refer to the working tree on 2026-12-01.*
