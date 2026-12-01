@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 600" preserveAspectRatio="xMidYMax meet">
+  <!-- Liwa dunes with a palm, a crescent and a star -->
+  <defs><linearGradient id="fade-x"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.22" stop-color="#fff"/></linearGradient>
+    <mask id="fade" maskUnits="userSpaceOnUse" x="0" y="0" width="300" height="600"><rect width="300" height="600" fill="url(#fade-x)"/></mask></defs>
+  <g mask="url(#fade)">
+  <defs><mask id="crescent"><circle cx="196" cy="196" r="26" fill="#fff"/><circle cx="207" cy="189" r="22" fill="#000"/></mask></defs>
+  <circle cx="196" cy="196" r="26" fill="#dcc58f" mask="url(#crescent)"/>
+  <polygon points="236.0,213.0 238.2,218.9 244.6,219.2 239.6,223.2 241.3,229.3 236.0,225.8 230.7,229.3 232.4,223.2 227.4,219.2 233.8,218.9" fill="#dcc58f"/>
+  <path d="M0 600 V450 C50 470 100 476 150 456 C200 436 250 430 300 446 V600 Z" fill="#efe4cd"/>
+  <g transform="translate(222 516) scale(1.2)">
+    <path d="M0 0 C3 -20 2 -42 -1 -60" fill="none" stroke="#cdb48c" stroke-width="5" stroke-linecap="round"/>
+    <g fill="#cfc795" transform="translate(-1 -60)">
+      <path d="M0 0 Q-22 -12 -42 10 Q-20 -2 0 0 Z"/><path d="M0 0 Q-18 -24 -34 -26 Q-14 -14 0 0 Z"/>
+      <path d="M0 0 Q2 -28 10 -36 Q6 -16 0 0 Z"/><path d="M0 0 Q20 -22 38 -22 Q16 -12 0 0 Z"/>
+      <path d="M0 0 Q24 -10 44 12 Q22 0 0 0 Z"/>
+    </g>
+  </g>
+  <path d="M0 600 V510 C60 530 120 528 170 512 C220 496 260 500 300 514 V600 Z" fill="#e7d7b8"/>
+  </g>
+</svg>

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 600" preserveAspectRatio="xMidYMax meet">
+  <!-- Jebel Hafeet, its winding road, and palms at its foot (Green Mubazzarah) -->
+  <defs><linearGradient id="fade-x"><stop offset="0.78" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <mask id="fade" maskUnits="userSpaceOnUse" x="0" y="0" width="300" height="600"><rect width="300" height="600" fill="url(#fade-x)"/></mask></defs>
+  <g mask="url(#fade)">
+  <path d="M0 600 V455 C30 440 48 420 70 396 C92 372 104 340 124 312 C136 294 146 270 158 256 C166 248 172 250 180 262 C196 286 214 318 238 346 C258 370 280 392 300 404 V600 Z" fill="#e9dfcd"/>
+  <path d="M158 256 C166 248 172 250 180 262 C196 286 214 318 238 346 C258 370 280 392 300 404 V600 H200 C206 520 190 440 172 380 C164 340 160 300 158 256 Z" fill="#dfd2bb"/>
+  <path d="M120 600 C150 588 196 584 190 568 C184 552 110 556 106 538 C102 520 196 524 196 506 C196 488 114 494 114 476 C114 458 186 462 186 446 C186 430 126 434 126 418 C126 402 178 404 178 390 C178 376 140 378 140 364 C140 350 170 352 170 340 C170 328 148 328 148 316 C148 306 166 306 164 294 C162 284 154 282 156 272 C158 264 162 262 162 258" fill="none" stroke="#f9f5ec" stroke-width="2.2" stroke-linecap="round" opacity=".95"/>
+  <path d="M0 600 V540 C40 528 80 534 120 546 C160 556 200 548 240 538 C266 532 286 534 300 538 V600 Z" fill="#dfe3cc"/>
+  <g transform="translate(40 562) scale(0.8)">
+    <path d="M0 0 C3 -20 2 -42 -1 -60" fill="none" stroke="#cdb99c" stroke-width="5" stroke-linecap="round"/>
+    <g fill="#bcc7a3" transform="translate(-1 -60)">
+      <path d="M0 0 Q-22 -12 -42 10 Q-20 -2 0 0 Z"/><path d="M0 0 Q-18 -24 -34 -26 Q-14 -14 0 0 Z"/>
+      <path d="M0 0 Q2 -28 10 -36 Q6 -16 0 0 Z"/><path d="M0 0 Q20 -22 38 -22 Q16 -12 0 0 Z"/>
+      <path d="M0 0 Q24 -10 44 12 Q22 0 0 0 Z"/>
+    </g>
+  </g>
+  <g transform="translate(80 568) scale(1.0)">
+    <path d="M0 0 C3 -20 2 -42 -1 -60" fill="none" stroke="#cdb99c" stroke-width="5" stroke-linecap="round"/>
+    <g fill="#bcc7a3" transform="translate(-1 -60)">
+      <path d="M0 0 Q-22 -12 -42 10 Q-20 -2 0 0 Z"/><path d="M0 0 Q-18 -24 -34 -26 Q-14 -14 0 0 Z"/>
+      <path d="M0 0 Q2 -28 10 -36 Q6 -16 0 0 Z"/><path d="M0 0 Q20 -22 38 -22 Q16 -12 0 0 Z"/>
+      <path d="M0 0 Q24 -10 44 12 Q22 0 0 0 Z"/>
+    </g>
+  </g>
+  <g transform="translate(252 558) scale(0.9)">
+    <path d="M0 0 C3 -20 2 -42 -1 -60" fill="none" stroke="#cdb99c" stroke-width="5" stroke-linecap="round"/>
+    <g fill="#bcc7a3" transform="translate(-1 -60)">
+      <path d="M0 0 Q-22 -12 -42 10 Q-20 -2 0 0 Z"/><path d="M0 0 Q-18 -24 -34 -26 Q-14 -14 0 0 Z"/>
+      <path d="M0 0 Q2 -28 10 -36 Q6 -16 0 0 Z"/><path d="M0 0 Q20 -22 38 -22 Q16 -12 0 0 Z"/>
+      <path d="M0 0 Q24 -10 44 12 Q22 0 0 0 Z"/>
+    </g>
+  </g>
+  </g>
+</svg>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 600" preserveAspectRatio="xMidYMax meet">
+  <!-- Liwa dunes with a camel -->
+  <defs><linearGradient id="fade-x"><stop offset="0.78" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <mask id="fade" maskUnits="userSpaceOnUse" x="0" y="0" width="300" height="600"><rect width="300" height="600" fill="url(#fade-x)"/></mask></defs>
+  <g mask="url(#fade)">
+  <path d="M0 600 V470 C60 430 120 420 170 450 C210 474 250 470 300 440 V600 Z" fill="#efe4cd"/>
+  <path d="M6 34 C8 22 20 14 32 16 C38 6 52 6 58 16 C64 18 70 20 74 26 C78 18 80 8 86 4 C90 2 96 4 98 8 L99 12 C94 12 90 14 88 18 C86 26 84 36 78 40 L80 70 L75 70 L72 44 L68 44 L68 70 L63 70 L62 44 C50 46 36 46 26 44 L26 70 L21 70 L20 44 L16 44 L16 70 L11 70 L10 42 C6 40 4 36 6 34 Z" fill="#d6c19a" transform="translate(96 372)"/>
+  <path d="M0 600 V520 C50 500 110 496 160 516 C210 536 260 530 300 506 V600 Z" fill="#e7d7b8"/>
+  </g>
+</svg>

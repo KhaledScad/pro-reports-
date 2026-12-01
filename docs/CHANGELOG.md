@@ -1,6 +1,6 @@
 # Proactive Reporting — Change log
 
-Changes on branch `quarters-licence-search-access`, compared with `main` (`9857180`, "Expand activity logging and add admin log export"). Last updated 2026-11-17.
+Changes on branch `quarters-licence-search-access`, compared with `main` (`9857180`, "Expand activity logging and add admin log export"). Last updated 2026-12-01.
 
 **Before you deploy:** restart the app on the server and read [Upgrade notes](#upgrade-notes). The server loads the Python code and the page templates only when it starts.
 
@@ -116,7 +116,7 @@ Changes on branch `quarters-licence-search-access`, compared with `main` (`98571
     - **User logs:** everything people do (sign-ins, page views, uploads, downloads, refused access), with the filters above. Database imports are no longer mixed in.
     - **System logs (database imports):** every database import, from **Import now** or the automatic refresh, with its survey, **Result**, details and who ran it (SYSTEM for the automatic refresh). Filter by **Survey**, **Result** — **Data came in** (new, updated or removed Frame IDs), **No changes**, or **Failed** — and From / To. An import that changed no value ("0 updated, 0 new, 0 removed") counts as No changes. A link opens Import history for the values that changed. The download button gives the system logs, or only the filtered ones.
     - **Automatic imports that find no changes are now logged.** Before, they left no trace. Each run of them is one line, updated at every check: "… (auto-refresh) — checked 12 times since 09:00:00 16 Nov 2026". An import that brings data or fails starts a new line, so the log doesn't fill up when the refresh runs every few minutes.
-- **Database connection (JDBC).** Survey data can be loaded straight from a database instead of an Excel upload.
+- **Database connection (JDBC).** Survey data can be loaded straight from a database instead of an Excel upload. Step by step: [docs/database-connection.md](database-connection.md).
   - Supports **Oracle** (`jdbc:oracle:thin:…`, via python-oracledb) and **SQL Server** (`jdbc:sqlserver://…`, via pyodbc and the installed ODBC driver). No Java runtime is needed.
   - One SELECT query per dataset (QES, FDI, AES, FIS), with **Test**, **Preview** and **Import**.
   - **Quarter of the query columns** (set with the connection; starts at the latest ended quarter, Q3 2026 today). A QES / FDI query whose columns have no quarter prefix — a database view returns `LIC_NO`, `MAIN_REVENUE`, … — is read as that quarter: every column except the Frame ID gets its prefix (`Q3_2026_LIC_NO`, …), like the newest block of the Excel file. "Each row's own YEAR / QUARTER" keeps the one-row-per-quarter reading. Queries whose columns already carry prefixes, and the annual AES / FIS, are read as before.
@@ -212,6 +212,9 @@ Changes on branch `quarters-licence-search-access`, compared with `main` (`98571
   - The QES Comparison example shows the real Financial comparison columns (Frame ID, Total production, Intermediate consumption, Value added).
   - The QES and FDI walkthroughs mention Survey form details on the Calculation page.
 - Updated: the admin variable reference download, `Proactive_Reporting_QES_FDI_Variables.xlsx`, and `docs/Calculations_and_Comparisons_Reference.md` / `_AR.md`.
+- **New guides (2026-11-20):**
+  - [`docs/database-connection.md`](database-connection.md): how an admin connects the tool to Oracle or SQL Server (JDBC URL formats, the read-only account, one SELECT query per dataset, the quarter setting, Test query / Import now, auto-refresh, switching back to Excel), how to check an import, and what each error message means.
+  - [`docs/appearances.md`](appearances.md): the seven appearances, every color they use, and the side drawings (Al Ain's Jebel Hafeet and Al Jahili Fort among them).
 - **AI tools see the variables, never the data (2026-11-05).** `.claude/settings.json` stops Claude Code from opening the survey data in this project: `data/` (every database, accounts, settings and the database connection details), `uploads/`, any `.db` file, this computer's working copies (`%LOCALAPPDATA%\ProactiveReporting`), the `*.local.md` notes with record examples, the server logs, and `sqlite3`. It can still read the code and the variable definitions: `survey_layouts.py`, `variable_reference.py`, `Proactive_Reporting_QES_FDI_Variables.xlsx` and the dummy files in `sample_data/`. None of the blocked files are in git.
 
 ---
@@ -225,6 +228,26 @@ Changes on branch `quarters-licence-search-access`, compared with `main` (`98571
 - On success the page shows "Thank you. Your reference number is FB-000123." and clears the form; on an error it says why and keeps what was entered. At most 5 notes per user per hour.
 - **Reference numbers** (`FB-` and six digits) come from the row's own database id when it is saved, so two notes sent at once never share one; the column is unique.
 - Stored in a new file, `data/feedback.db` (`feedback`, `feedback_files`). Attachments are kept in `uploads/feedback/` under generated names — not a folder the app serves — and open only through the app, for an admin or the person who sent them. Text answers are stored without HTML tags or control characters, line breaks kept, and escaped on every page. Logged: `FEEDBACK_SUBMITTED` (with the reference number), `FEEDBACK_VIEW`, `FEEDBACK_FILE_VIEW` / `_DOWNLOAD`.
+
+## 10. Appearances (2026-11-20)
+
+- The **Dark mode / Light mode** button in the header is now an **Appearance** list (المظهر), on every page including sign-in. It changes colors only, never the data, and applies at once.
+- Seven appearances:
+
+  | Appearance | What you see | Page | Panels | Text | Actions |
+  |---|---|---|---|---|---|
+  | **System** (حسب الجهاز) | Light or Night, whichever the computer uses; changes with it | — | — | — | — |
+  | **Light** (فاتح) | Pearl page, white panels, blue actions | `#f5f5f7` | `#ffffff` | `#1d1d1f` | `#0066cc` |
+  | **Night** (ليلي) | Near-black page, charcoal panels, pale blue actions | `#161617` | `#212124` | `#f5f5f7` | `#70b7ff` |
+  | **Space** (الفضاء) | Deep blue sky, stars that twinkle, a ringed planet and the moon | `#080f20` | `#101d32` | `#edf4ff` | `#91d5f9` |
+  | **Abu Dhabi** (أبوظبي) | Pearl daylight, gold actions; Sheikh Zayed Grand Mosque and the skyline | `#f4f2ed` | `#fffefa` | `#263b42` | `#80651f` |
+  | **Liwa Oasis** (واحة ليوا) | Ivory and sand, olive actions; dunes with a camel, a palm, a crescent and a star | `#f8f5ed` | `#fffdfa` | `#293b35` | `#626c36` |
+  | **Al Ain** (العين) | Warm sand, the terracotta of mud brick; Jebel Hafeet (جبل حفيت) with its winding road and oasis palms, and Al Jahili Fort (قلعة الجاهلي) with its round four-tier tower | `#f6f3ec` | `#fffdf8` | `#2f3a2c` | `#9a4f2c` |
+
+- **The data stays clear.** The drawings sit only in the side margins, left and right of the page column, and fade out before it; tables, figures and forms are always on plain panels. Screens narrower than 1460 px have no such margins, so they show the colors without drawings. The Space stars stop twinkling when the tab is hidden or the computer asks for reduced motion.
+- **Remembered per browser** (`pr-appearance`), and kept in step across open tabs. The first visit uses System; an earlier Dark mode / Light mode choice becomes Night / Light.
+- Night and Space are dark appearances (their buttons have dark text on light blue); the others are light. Charts follow the dark or light base, and the links take each appearance's action color.
+- Code: `app/templates/base.html` (the list and its script), `app/static/style.css` (one block of colors per appearance, and `.scenery`), the drawings in `app/static/scenery/*.svg`. The Guide's Getting started text names the list. Every color and drawing is described in [docs/appearances.md](appearances.md).
 
 ## Upgrade notes
 

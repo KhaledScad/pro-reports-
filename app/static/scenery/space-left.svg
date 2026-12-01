@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 600" preserveAspectRatio="xMidYMax meet">
+  <!-- A ringed planet and a small moon -->
+  <defs><linearGradient id="fade-x"><stop offset="0.78" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <mask id="fade" maskUnits="userSpaceOnUse" x="0" y="0" width="300" height="600"><rect width="300" height="600" fill="url(#fade-x)"/></mask></defs>
+  <g mask="url(#fade)">
+  <circle cx="150" cy="470" r="46" fill="#1f3a63"/>
+  <path d="M120 436 a46 46 0 0 1 72 6 a52 52 0 0 0 -72 -6 Z" fill="#2d4f80"/>
+  <ellipse cx="150" cy="470" rx="82" ry="16" fill="none" stroke="#5a7cab" stroke-width="3" transform="rotate(-16 150 470)"/>
+  <circle cx="82" cy="380" r="7" fill="#3d5f8f"/>
+  </g>
+</svg>

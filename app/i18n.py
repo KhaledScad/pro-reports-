@@ -8,8 +8,14 @@ TRANSLATIONS: dict[str, tuple[str, str]] = {
     "nav_admin": ("Admin", "الإدارة"),
     "logout": ("Logout", "تسجيل الخروج"),
     "language": ("العربية", "English"),
-    "theme_dark": ("Dark mode", "الوضع الداكن"),
-    "theme_light": ("Light mode", "الوضع الفاتح"),
+    "appearance": ("Appearance", "المظهر"),
+    "appearance_system": ("System", "حسب الجهاز"),
+    "appearance_light": ("Light", "فاتح"),
+    "appearance_night": ("Night", "ليلي"),
+    "appearance_space": ("Space", "الفضاء"),
+    "appearance_abudhabi": ("Abu Dhabi", "أبوظبي"),
+    "appearance_liwa": ("Liwa Oasis", "واحة ليوا"),
+    "appearance_alain": ("Al Ain", "العين"),
     # login
     "login_title": ("Login", "تسجيل الدخول"),
     "login_text": ("Enter your username and password. Access is based on your Authorization / Job value from the uploaded Account sheet.",
@@ -575,8 +581,8 @@ TRANSLATIONS: dict[str, tuple[str, str]] = {
 
     # 1. getting started
     "guide_start_title": ("1. Getting started", "1. البدء"),
-    "guide_start_home": ("After you log in you land on the Home page. It has one box per survey (QES and FDI) with a Calculations button, a Comparison button, and the Frame IDs assigned to you in the current quarter (admins and supervisors see all of that quarter's Frame IDs). The menu at the top (Home, QES, FDI, Guide) takes you to any page, the language button next to your name switches between English and Arabic, and the Dark mode / Light mode button switches the page colors (your choice is remembered in this browser).",
-                         "بعد تسجيل الدخول تظهر الصفحة الرئيسية. فيها مربع لكل مسح (QES وFDI) يحتوي على زر الاحتساب وزر المقارنة وأرقام الإطار المخصصة لك في الربع الحالي (ويرى المسؤولون والمشرفون كل أرقام الإطار في ذلك الربع). تنقلك القائمة في الأعلى (الرئيسية، QES، FDI، الدليل) إلى أي صفحة، ويبدّل زر اللغة بجانب اسمك بين العربية والإنجليزية، ويبدّل زر الوضع الداكن / الوضع الفاتح ألوان الصفحة (ويُحفظ اختيارك في هذا المتصفح)."),
+    "guide_start_home": ("After you log in you land on the Home page. It has one box per survey (QES and FDI) with a Calculations button, a Comparison button, and the Frame IDs assigned to you in the current quarter (admins and supervisors see all of that quarter's Frame IDs). The menu at the top (Home, QES, FDI, Guide) takes you to any page, the language button next to your name switches between English and Arabic, and the Appearance list switches the page colors: System, Light, Night, Space, Abu Dhabi, Liwa Oasis or Al Ain (your choice is remembered in this browser; the drawings of Space, Abu Dhabi, Liwa and Al Ain sit in the side margins of wide screens, never behind your data).",
+                         "بعد تسجيل الدخول تظهر الصفحة الرئيسية. فيها مربع لكل مسح (QES وFDI) يحتوي على زر الاحتساب وزر المقارنة وأرقام الإطار المخصصة لك في الربع الحالي (ويرى المسؤولون والمشرفون كل أرقام الإطار في ذلك الربع). تنقلك القائمة في الأعلى (الرئيسية، QES، FDI، الدليل) إلى أي صفحة، ويبدّل زر اللغة بجانب اسمك بين العربية والإنجليزية، وتبدّل قائمة المظهر ألوان الصفحة: حسب الجهاز، فاتح، ليلي، الفضاء، أبوظبي، واحة ليوا أو العين (ويُحفظ اختيارك في هذا المتصفح؛ وتظهر رسومات الفضاء وأبوظبي وليوا والعين في الهوامش الجانبية للشاشات العريضة، ولا تكون خلف بياناتك أبداً)."),
     "guide_start_access": ("You can search and open only the Frame IDs assigned to you in the current quarter — as auditor or supervisor — with their full history, and the new Frame ID a database import gives the same establishment. When an admin has uploaded the project's auditor list for a survey, that list decides instead: each auditor opens exactly the Frame IDs listed for them. With nothing assigned, no Frame IDs or data are shown. Admins and supervisors open every Frame ID. The Home page lists the Frame IDs you can open. Each page you open is recorded in the activity log.",
                            "يمكنك البحث عن أرقام الإطار المخصصة لك في الربع الحالي فقط وفتحها — كمدقق أو مشرف — مع سجلها الكامل، ورقم الإطار الجديد الذي يأتي به استيراد قاعدة البيانات للمنشأة نفسها. وإذا رفع المسؤول قائمة مدققي المشروع لمسحٍ ما، فهي التي تقرر بدلاً من ذلك: يفتح كل مدقق أرقام الإطار المدرجة له فقط. وإن لم يُخصص لك شيء، فلا تظهر أي أرقام إطار أو بيانات. ويفتح المسؤولون والمشرفون كل أرقام الإطار. تعرض الصفحة الرئيسية أرقام الإطار التي يمكنك فتحها. تُسجَّل كل صفحة تفتحها في سجل النشاط."),
     "guide_start_pages": ("Each survey has two pages. Calculations works out the formulas for one quarter or for several, and shows every figure it used. Comparison puts the selected quarters side by side, runs the checks, and draws the trend charts.",

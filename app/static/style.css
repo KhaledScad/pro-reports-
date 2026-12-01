@@ -3,6 +3,7 @@
   --brand: #427cdc;
   --brand-light: #eaf1fb;
   --brand-text: #427cdc;
+  --on-brand: #fff;
   --dark: #222;
   --ink: #111827;
   --muted: #6b7280;
@@ -60,6 +61,53 @@
   --pill-user-bg: #0d2b3e; --pill-user-text: #7dd3fc;
   --pill-supervisor-bg: #2b2250; --pill-supervisor-text: #c4b5fd;
 }
+/* Appearances (the header's Appearance list; <html data-appearance>, set by
+   base.html). Each one also sets data-theme light or dark, so the rules for
+   that base, charts included, still apply; these change the colors on top.
+   System is Light or Night, whichever the computer uses. */
+:root[data-appearance="light"], :root[data-appearance="system"][data-theme="light"] {
+  --brand: #0066cc; --brand-light: #eaf3ff; --brand-text: #0066cc; --on-brand: #fff;
+  --dark: #1d1d1f; --ink: #1d1d1f; --muted: #656568;
+  --bg: #f5f5f7; --bg-top: #f5f5f7; --header-bg: #ffffff; --card: #ffffff;
+  --surface-2: #fafafa; --surface-3: #efeff2; --accent-surface: #f2f7fd; --input-bg: #fbfbfd;
+  --border: #d9d9de; --border-strong: #c4c4ca; --success: #28734b;
+}
+:root[data-appearance="night"], :root[data-appearance="system"][data-theme="dark"] {
+  --brand: #70b7ff; --brand-light: #25384d; --brand-text: #70b7ff; --on-brand: #0e2238;
+  --dark: #f5f5f7; --ink: #f5f5f7; --muted: #b2b2b9;
+  --bg: #161617; --bg-top: #161617; --header-bg: #212124; --card: #212124;
+  --surface-2: #28282c; --surface-3: #323236; --accent-surface: #1f2a36; --input-bg: #1b1b1e;
+  --border: #45454b; --border-strong: #5c5c63; --success: #91d4ab; --danger: #ffaaa4;
+}
+:root[data-appearance="space"] {
+  --brand: #91d5f9; --brand-light: #1b2e49; --brand-text: #91d5f9; --on-brand: #09243a;
+  --dark: #edf4ff; --ink: #edf4ff; --muted: #afc0da;
+  --bg: #080f20; --bg-top: #080f20; --header-bg: #101d32; --card: #101d32;
+  --surface-2: #14233b; --surface-3: #1b2e49; --accent-surface: #14233b; --input-bg: #0a1427;
+  --border: #344b6b; --border-strong: #4a6489; --shadow: rgba(0,0,0,.45);
+}
+:root[data-appearance="abudhabi"] {
+  --brand: #80651f; --brand-light: #f2ead4; --brand-text: #80651f; --on-brand: #fff;
+  --dark: #263b42; --ink: #263b42; --muted: #5e6868;
+  --bg: #f4f2ed; --bg-top: #f4f2ed; --header-bg: #fffefa; --card: #fffefa;
+  --surface-2: #f8f6f0; --surface-3: #eee9dd; --accent-surface: #f7f2e4; --input-bg: #faf9f5;
+  --border: #c9c2b3; --border-strong: #b3ab9a; --success: #28654f; --danger: #a3352d;
+}
+:root[data-appearance="liwa"] {
+  --brand: #626c36; --brand-light: #edf0df; --brand-text: #626c36; --on-brand: #fff;
+  --dark: #293b35; --ink: #293b35; --muted: #626957;
+  --bg: #f8f5ed; --bg-top: #f8f5ed; --header-bg: #fffdfa; --card: #fffdfa;
+  --surface-2: #f6f0e3; --surface-3: #eee4d2; --accent-surface: #f3f1e4; --input-bg: #fbf8f0;
+  --border: #d7cbb5; --border-strong: #c2b598; --success: #2e6b46; --danger: #a23c31;
+}
+/* Al Ain: the mud brick of Al Jahili Fort and the oasis palms. */
+:root[data-appearance="alain"] {
+  --brand: #9a4f2c; --brand-light: #f5e6dc; --brand-text: #9a4f2c; --on-brand: #fff;
+  --dark: #2f3a2c; --ink: #2f3a2c; --muted: #66705f;
+  --bg: #f6f3ec; --bg-top: #f6f3ec; --header-bg: #fffdf8; --card: #fffdf8;
+  --surface-2: #f8f2e7; --surface-3: #efe5d4; --accent-surface: #f7ece3; --input-bg: #fbf8f1;
+  --border: #d6c8b1; --border-strong: #c1b090; --success: #2f6b3e; --danger: #a3352d;
+}
 * { box-sizing: border-box; }
 body {
   margin: 0;
@@ -68,6 +116,7 @@ body {
   color: var(--dark);
   min-height: 100vh;
 }
+a { color: var(--brand-text); }
 header {
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
   padding: 14px 28px; background: var(--header-bg); border-bottom: 1px solid var(--border);
@@ -85,16 +134,52 @@ nav a {
   text-decoration: none; color: var(--ink); font-weight: 700; font-size: 14px;
   padding: 8px 12px; border-radius: 999px; border: 1px solid var(--border);
 }
-nav a.active, nav a:hover { background: var(--brand); color: #fff; border-color: var(--brand); }
+nav a.active, nav a:hover { background: var(--brand); color: var(--on-brand); border-color: var(--brand); }
 .session-box { display: flex; align-items: center; gap: 10px; }
-/* Light/dark switch: shows the mode it switches to. */
-.theme-toggle { font-family: inherit; }
-.theme-toggle > span { display: inline-flex; align-items: center; gap: 6px; }
-.theme-toggle svg { width: 14px; height: 14px; }
-:root[data-theme="dark"] .theme-to-dark, :root:not([data-theme="dark"]) .theme-to-light { display: none; }
+/* The Appearance list in the header. */
+label.appearance-picker { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: 13px; color: var(--muted); }
+.appearance-picker svg { width: 15px; height: 15px; flex-shrink: 0; }
+.appearance-picker select {
+  width: auto; padding: 6px 10px; font-size: 13px; font-weight: 700; font-family: inherit;
+  border-radius: 10px; background: var(--surface-3); color: var(--ink); border: 1px solid var(--border); cursor: pointer;
+}
 
-main { max-width: 1180px; margin: 24px auto; padding: 0 20px 60px; }
-footer { text-align: center; color: var(--muted); font-size: 12px; padding: 24px; }
+main { max-width: 1180px; margin: 24px auto; padding: 0 20px 60px; position: relative; z-index: 1; }
+footer { text-align: center; color: var(--muted); font-size: 12px; padding: 24px; position: relative; z-index: 1; }
+
+/* Side drawings of the Space, Abu Dhabi, Liwa Oasis and Al Ain appearances:
+   only in the margins left and right of the page column (main, 1180px), so
+   the data is always on a plain panel; none on screens without such margins. */
+.scenery { display: none; position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+.scenery-side {
+  position: absolute; top: 0; bottom: 0; width: calc((100vw - 1220px) / 2);
+  background: no-repeat center bottom / contain;
+}
+.scenery-start { left: 0; }
+.scenery-end { right: 0; }
+@media (min-width: 1460px) {
+  :root[data-appearance="space"] .scenery, :root[data-appearance="abudhabi"] .scenery,
+  :root[data-appearance="liwa"] .scenery, :root[data-appearance="alain"] .scenery { display: block; }
+}
+:root[data-appearance="abudhabi"] .scenery-start { background-image: url("scenery/abudhabi-left.svg"); }
+:root[data-appearance="abudhabi"] .scenery-end { background-image: url("scenery/abudhabi-right.svg"); }
+:root[data-appearance="liwa"] .scenery-start { background-image: url("scenery/liwa-left.svg"); }
+:root[data-appearance="liwa"] .scenery-end { background-image: url("scenery/liwa-right.svg"); }
+:root[data-appearance="alain"] .scenery-start { background-image: url("scenery/alain-left.svg"); }
+:root[data-appearance="alain"] .scenery-end { background-image: url("scenery/alain-right.svg"); }
+:root[data-appearance="space"] .scenery-side {
+  background-repeat: no-repeat, repeat; background-position: center bottom, 0 0; background-size: contain, 300px 600px;
+}
+:root[data-appearance="space"] .scenery-start { background-image: url("scenery/space-left.svg"), url("scenery/stars-a.svg"); }
+:root[data-appearance="space"] .scenery-end { background-image: url("scenery/space-right.svg"), url("scenery/stars-a.svg"); }
+/* A second star layer twinkles; still when the tab is hidden or the computer asks for reduced motion. */
+:root[data-appearance="space"] .scenery-side::after {
+  content: ""; position: absolute; inset: 0; background: url("scenery/stars-b.svg") repeat 150px 300px / 300px 600px;
+  animation: twinkle 5s ease-in-out infinite alternate;
+}
+@keyframes twinkle { from { opacity: .2; } to { opacity: 1; } }
+:root.scenery-paused .scenery-side::after { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { :root[data-appearance="space"] .scenery-side::after { animation: none; } }
 
 h2 { margin: 0 0 6px; }
 h3 { margin: 0 0 12px; }
@@ -137,7 +222,7 @@ textarea { font-family: Consolas, "Courier New", monospace; font-size: 13px; res
 input:focus, select:focus, textarea:focus { outline: 3px solid rgba(67,124,220,.18); border-color: var(--brand); }
 
 button, .btn {
-  border: 0; background: var(--brand); color: #fff; padding: 10px 16px; border-radius: 10px;
+  border: 0; background: var(--brand); color: var(--on-brand); padding: 10px 16px; border-radius: 10px;
   cursor: pointer; font-weight: 700; text-decoration: none; display: inline-flex;
   align-items: center; justify-content: center; gap: 6px; font-size: 14px;
 }
@@ -217,7 +302,7 @@ body.rtl input.combo { padding-right: 12px; padding-left: 34px; background-posit
 
 .sub-nav { display: flex; gap: 8px; margin: 4px 0 14px; }
 .sub-nav a { text-decoration: none; font-weight: 700; font-size: 13px; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border); color: var(--ink); }
-.sub-nav a.active, .sub-nav a:hover { background: var(--brand); color: #fff; border-color: var(--brand); }
+.sub-nav a.active, .sub-nav a:hover { background: var(--brand); color: var(--on-brand); border-color: var(--brand); }
 
 .trend-up { background: var(--ok-bg); color: var(--ok-text); font-weight: 700; }
 .trend-down { background: var(--bad-bg); color: var(--bad-text); font-weight: 700; }
@@ -363,7 +448,7 @@ th { background: var(--surface-2); position: sticky; top: 0; }
 }
 .guide-tab-btn:hover { opacity: 1; }
 .guide-tab-btn.active {
-  background: var(--brand); color: #fff; border-color: var(--brand); opacity: 1;
+  background: var(--brand); color: var(--on-brand); border-color: var(--brand); opacity: 1;
   box-shadow: 0 4px 14px rgba(67,124,220,.4);
 }
 .guide-current-label { margin: 0 0 18px; font-size: 14px; color: var(--dark); }

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 600" preserveAspectRatio="xMidYMax meet">
+  <!-- Abu Dhabi skyline: Aldar HQ, Capital Gate, the ADNOC tower and Etihad Towers -->
+  <defs><linearGradient id="fade-x"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.22" stop-color="#fff"/></linearGradient>
+    <mask id="fade" maskUnits="userSpaceOnUse" x="0" y="0" width="300" height="600"><rect width="300" height="600" fill="url(#fade-x)"/></mask></defs>
+  <g mask="url(#fade)">
+  <circle cx="232" cy="168" r="26" fill="#efe4c4"/>
+  <circle cx="64" cy="498" r="52" fill="#e3dccd"/>
+  <line x1="12" y1="446" x2="30" y2="550" stroke="#ede8dd" stroke-width="1.4"/>
+  <line x1="25" y1="450" x2="43" y2="550" stroke="#ede8dd" stroke-width="1.4"/>
+  <line x1="38" y1="446" x2="56" y2="550" stroke="#ede8dd" stroke-width="1.4"/>
+  <line x1="51" y1="450" x2="69" y2="550" stroke="#ede8dd" stroke-width="1.4"/>
+  <line x1="64" y1="446" x2="82" y2="550" stroke="#ede8dd" stroke-width="1.4"/>
+  <line x1="77" y1="450" x2="95" y2="550" stroke="#ede8dd" stroke-width="1.4"/>
+  <line x1="90" y1="446" x2="108" y2="550" stroke="#ede8dd" stroke-width="1.4"/>
+  <rect x="54" y="548" width="20" height="12" fill="#ddd5c4"/>
+  <path d="M112 560 L140 560 L162 330 L134 336 Z" fill="#ddd5c4"/>
+  <rect x="168" y="250" width="28" height="310" fill="#e4ddcf"/>
+  <line x1="168" y1="270" x2="196" y2="270" stroke="#ece6da" stroke-width="1.2"/>
+  <line x1="168" y1="292" x2="196" y2="292" stroke="#ece6da" stroke-width="1.2"/>
+  <line x1="168" y1="314" x2="196" y2="314" stroke="#ece6da" stroke-width="1.2"/>
+  <line x1="168" y1="336" x2="196" y2="336" stroke="#ece6da" stroke-width="1.2"/>
+  <line x1="168" y1="358" x2="196" y2="358" stroke="#ece6da" stroke-width="1.2"/>
+  <line x1="168" y1="380" x2="196" y2="380" stroke="#ece6da" stroke-width="1.2"/>
+  <line x1="168" y1="402" x2="196" y2="402" stroke="#ece6da" stroke-width="1.2"/>
+  <line x1="168" y1="424" x2="196" y2="424" stroke="#ece6da" stroke-width="1.2"/>
+  <line x1="168" y1="446" x2="196" y2="446" stroke="#ece6da" stroke-width="1.2"/>
+  <line x1="168" y1="468" x2="196" y2="468" stroke="#ece6da" stroke-width="1.2"/>
+  <line x1="168" y1="490" x2="196" y2="490" stroke="#ece6da" stroke-width="1.2"/>
+  <line x1="168" y1="512" x2="196" y2="512" stroke="#ece6da" stroke-width="1.2"/>
+  <line x1="168" y1="534" x2="196" y2="534" stroke="#ece6da" stroke-width="1.2"/>
+  <line x1="168" y1="556" x2="196" y2="556" stroke="#ece6da" stroke-width="1.2"/>
+  <path d="M204 560 V318 C204 290 220 274 232 266 C236 286 236 312 236 336 V560 Z" fill="#ddd5c4"/>
+  <path d="M240 560 V346 C240 322 254 308 264 302 C268 320 268 342 268 362 V560 Z" fill="#e2dbcc"/>
+  <path d="M272 560 V378 C272 356 284 344 294 338 C298 354 298 374 298 392 V560 Z" fill="#ddd5c4"/>
+  <rect x="0" y="560" width="300" height="40" fill="#e7e0d2"/>
+  </g>
+</svg>

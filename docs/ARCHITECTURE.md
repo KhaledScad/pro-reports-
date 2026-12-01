@@ -220,12 +220,13 @@ Sessions are signed cookies (`SessionMiddleware`). The signing key comes from th
 | Apply a code change | Restart the app; Python and templates load at start-up |
 | Python packages | `pip install -r requirements.txt`. `oracledb` / `pyodbc` are only needed for the database connection |
 | Load earlier quarters | Admin → upload the Excel workbook (replaces the Excel part only) |
-| Load the current quarter | Admin → Database connection: query, Test query, Import; set auto-refresh minutes |
+| Load the current quarter | Admin → Database connection: query, Test query, Import; set auto-refresh minutes. Step by step, with troubleshooting: `docs/database-connection.md` |
 | Check what changed | Admin → status line per dataset; Admin → Database connection → **Import history** (per Frame ID, old → new values, UAE time; search by Frame ID, name or license number; admin only); Admin → Action logs → **System logs** (every import, `QES_DB_IMPORTED` / `FDI_DB_IMPORTED` / `…_DB_IMPORT_FAILED`, filtered by survey and result: data came in, no changes, failed; automatic no-change imports are one line per run of them, `database.add_repeated_log`) |
 | Read the activity log | Admin → Action logs → **User logs**: what people do, the last 30 days by default (every entry is kept, none deleted); filter by authorization, username or name, and From / To in UAE time to look at any period. The database imports are under **System logs** (`database.IMPORT_LOG`) |
 | Exports | Admin → activity log (all of it, or only the entries the filter matches), users, variable reference (.xlsx) |
 | Disclaimers | Admin → Disclaimers (top card): add one, write the English and Arabic in its message box, tick the roles, pick the pages, Save; switch it off or Delete it there |
 | Read feedback | Admin → Feedback (below Disclaimers); a note's link is `/admin#feedback=FB-000123`. **Turn the page off / on** there: off, only admins see the Feedback tab |
+| Appearances (colors and side drawings) | Header → Appearance list; every color and drawing in `docs/appearances.md` |
 | Change history | `docs/CHANGELOG.md` |
 
 ---

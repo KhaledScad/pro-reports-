@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 600" preserveAspectRatio="xMidYMax meet">
+  <!-- Al Jahili Fort: its round four-tier tower, crenellated walls and gate, with palms -->
+  <defs><linearGradient id="fade-x"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.22" stop-color="#fff"/></linearGradient>
+    <mask id="fade" maskUnits="userSpaceOnUse" x="0" y="0" width="300" height="600"><rect width="300" height="600" fill="url(#fade-x)"/></mask></defs>
+  <g mask="url(#fade)">
+  <g transform="translate(236 476) scale(1.1)">
+    <path d="M0 0 C3 -20 2 -42 -1 -60" fill="none" stroke="#cdb99c" stroke-width="5" stroke-linecap="round"/>
+    <g fill="#bcc7a3" transform="translate(-1 -60)">
+      <path d="M0 0 Q-22 -12 -42 10 Q-20 -2 0 0 Z"/><path d="M0 0 Q-18 -24 -34 -26 Q-14 -14 0 0 Z"/>
+      <path d="M0 0 Q2 -28 10 -36 Q6 -16 0 0 Z"/><path d="M0 0 Q20 -22 38 -22 Q16 -12 0 0 Z"/>
+      <path d="M0 0 Q24 -10 44 12 Q22 0 0 0 Z"/>
+    </g>
+  </g>
+  <g transform="translate(286 492) scale(0.9)">
+    <path d="M0 0 C3 -20 2 -42 -1 -60" fill="none" stroke="#cdb99c" stroke-width="5" stroke-linecap="round"/>
+    <g fill="#bcc7a3" transform="translate(-1 -60)">
+      <path d="M0 0 Q-22 -12 -42 10 Q-20 -2 0 0 Z"/><path d="M0 0 Q-18 -24 -34 -26 Q-14 -14 0 0 Z"/>
+      <path d="M0 0 Q2 -28 10 -36 Q6 -16 0 0 Z"/><path d="M0 0 Q20 -22 38 -22 Q16 -12 0 0 Z"/>
+      <path d="M0 0 Q24 -10 44 12 Q22 0 0 0 Z"/>
+    </g>
+  </g>
+  <rect x="96" y="474" width="174" height="84" fill="#e6d0b4"/>
+  <path d="M96 474 L102 465 L108 474 L114 465 L120 474 L126 465 L132 474 L138 465 L144 474 L150 465 L156 474 L162 465 L168 474 L174 465 L180 474 L186 465 L192 474 L198 465 L204 474 L210 465 L216 474 L222 465 L228 474 L234 465 L240 474 L246 465 L252 474 L258 465 L264 474 Z" fill="#e6d0b4"/>
+  <path d="M168 558 V522 a14 14 0 0 1 28 0 V558 Z" fill="#d2b591"/>
+  <rect x="246" y="440" width="34" height="118" fill="#e1c8a9"/>
+  <path d="M246 440 L250.25 433 L254.5 440 L258.75 433 L263 440 L267.25 433 L271.5 440 L275.75 433 L280 440 Z" fill="#e1c8a9"/>
+  <rect x="259" y="470" width="5" height="14" rx="2" fill="#cfb08b"/>
+  <rect x="22" y="430" width="80" height="128" fill="#e8d2b6"/>
+  <rect x="71.6" y="430" width="30.4" height="128" fill="#dbc19f"/>
+  <path d="M22 430 L27 422 L32 430 L37 422 L42 430 L47 422 L52 430 L57 422 L62 430 L67 422 L72 430 L77 422 L82 430 L87 422 L92 430 L97 422 L102 430 Z" fill="#e8d2b6"/>
+  <rect x="30" y="388" width="64" height="42" fill="#e8d2b6"/>
+  <rect x="69.68" y="388" width="24.32" height="42" fill="#dbc19f"/>
+  <path d="M30 388 L35.3333 380 L40.6667 388 L46 380 L51.3333 388 L56.6667 380 L62 388 L67.3333 380 L72.6667 388 L78 380 L83.3333 388 L88.6667 380 L94 388 Z" fill="#e8d2b6"/>
+  <rect x="38" y="354" width="48" height="34" fill="#e8d2b6"/>
+  <rect x="67.76" y="354" width="18.24" height="34" fill="#dbc19f"/>
+  <path d="M38 354 L42.8 346 L47.6 354 L52.4 346 L57.2 354 L62 346 L66.8 354 L71.6 346 L76.4 354 L81.2 346 L86 354 Z" fill="#e8d2b6"/>
+  <rect x="46" y="326" width="32" height="28" fill="#e8d2b6"/>
+  <rect x="65.84" y="326" width="12.16" height="28" fill="#dbc19f"/>
+  <path d="M46 326 L51.3333 318 L56.6667 326 L62 318 L67.3333 326 L72.6667 318 L78 326 Z" fill="#e8d2b6"/>
+  <rect x="58" y="470" width="5" height="16" rx="2" fill="#cfb08b"/><rect x="58" y="402" width="4" height="12" rx="2" fill="#cfb08b"/>
+  <line x1="62" y1="318" x2="62" y2="290" stroke="#b9a58a" stroke-width="1.6"/>
+  <rect x="62" y="291" width="5" height="12" fill="#d9a49a"/><rect x="67" y="291" width="13" height="4" fill="#b9c9a8"/>
+  <rect x="67" y="295" width="13" height="4" fill="#fbf8f1"/><rect x="67" y="299" width="13" height="4" fill="#9a9a96"/>
+  <path d="M0 600 V556 C60 548 120 552 180 558 C230 562 270 556 300 552 V600 Z" fill="#ebe1ce"/>
+  </g>
+</svg>
