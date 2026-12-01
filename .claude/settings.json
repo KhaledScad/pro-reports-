@@ -1,6 +1,13 @@
 {
   "permissions": {
     "deny": [
+      "Read(./data/**)",
+      "Edit(./data/**)",
+      "Read(./uploads/**)",
+      "Edit(./uploads/**)",
+      "Read(./.env)",
+      "Read(./**/*.db)",
+      "Read(./**/*.sqlite)",
       "Read(data/**)",
       "Edit(data/**)",
       "Read(uploads/**)",

@@ -5,6 +5,9 @@ __pycache__/
 data/
 data_backup_*/
 uploads/
+*.db
+*.sqlite
+.env
 server*.log
 run_*.log
 *.local.md
