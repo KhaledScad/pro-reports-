@@ -1,0 +1,5 @@
+{
+ "preview": "3 rows, 13 columns → 3 records for 3 Frame IDs; quarters: Quarter 3 - 2026; 3 rows read as Quarter 3 - 2026 (Q3_2026_); read from the database's names: LIC_NO as Licence_Number, T_3_TOTAL as Total_Revenue, T_4_TOTAL as Total_Expenses, T_4_COST_OF_SALES as Operations_Cost, EMPLOYEE_COMPENSATION as Employee_Salary, T_4_BANKING_CHARGES as Banking_Charges, T_5_TOTAL_END as Total_Finished_Goods_End_of_period; not in the query, so empty on the pages (Quarter 3 - 2026): STRATUM, ISIC4_DESC_EN, ISIC4_DESC_AR, ACTIVITY_TYPE_AR, RAW_Material, Total_Finished_Goods_Begining_Of_period, T_5_OPENING_INVENTORY_TRADE, T_5_CLSOING_INVENTORY_TRADE, IC, Comment_Revenue, Comment_Expense, Comment_Inventory, ENUMERATOR_NAME_EN, Auditor_User_Name, ENUMERATOR_User_name, AUD_Supervisor_USER_Name. Nothing was imported.",
+ "records after preview": 0,
+ "test connection": "Connected to Oracle db.example.invalid:1521/TESTSVC."
+}

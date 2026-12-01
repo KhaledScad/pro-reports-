@@ -1,0 +1,10 @@
+{
+ "answer": {
+  "location": "/dashboard",
+  "status": 303
+ },
+ "then admin page": {
+  "location": "/dashboard",
+  "status": 307
+ }
+}

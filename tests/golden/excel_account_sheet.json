@@ -1,0 +1,49 @@
+{
+ "users": [
+  {
+   "authorization": "ADMIN",
+   "employees": [],
+   "job": "Administrator",
+   "location": "Test City",
+   "name": "Second Admin",
+   "password": "pw-1",
+   "suspended": false,
+   "username": "admin2"
+  },
+  {
+   "authorization": "CONTROLLER",
+   "employees": [
+    "u1",
+    " u2",
+    "u3"
+   ],
+   "job": "Controller",
+   "location": "Test City",
+   "name": "A Controller",
+   "password": "pw-2",
+   "suspended": false,
+   "username": "ctl"
+  },
+  {
+   "authorization": "USER",
+   "employees": [],
+   "job": "Auditor",
+   "location": "",
+   "name": "u1",
+   "password": "pw-3",
+   "suspended": false,
+   "username": "u1"
+  },
+  {
+   "authorization": "USER",
+   "employees": [],
+   "job": "Auditor",
+   "location": "",
+   "name": "Was Here",
+   "password": "pw-4",
+   "suspended": true,
+   "username": "susp"
+  }
+ ],
+ "without username column": "error: Could not find Username/Password columns in this file. Use the sheet-selection option to pick the correct sheet."
+}

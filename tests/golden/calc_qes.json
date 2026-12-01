@@ -1,0 +1,5382 @@
+{
+ "F101": {
+  "calc": {
+   "calcs": [
+    {
+     "added_value": 316500.0,
+     "av_pct": 84.625668,
+     "average_salary": 6250.0,
+     "avg_compensation_low": false,
+     "bank_charges": 2500.0,
+     "begin_inventory": 18000.0,
+     "business_class": "Trade",
+     "business_type": "Trade",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 150000.0,
+     "employees": 8.0,
+     "end_inventory": 20000.0,
+     "gross_output": 374000.0,
+     "has_cost_of_goods": true,
+     "ic_from_file": 0.0,
+     "ic_pct": 15.374332,
+     "intermediate_consumption": 57500.0,
+     "operations_cost": 55000.0,
+     "operations_cost_from_ic": false,
+     "period": "Q4_2025",
+     "profit": 292000.0,
+     "profit_pct": 73.0,
+     "raw_material": 28000.0,
+     "total_expenses": 110000.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 400000.0,
+     "trade_margin": 374000.0,
+     "validation_status": "Positive value added"
+    },
+    {
+     "added_value": 341260.0,
+     "av_pct": 84.604324,
+     "average_salary": 6000.0,
+     "avg_compensation_low": false,
+     "bank_charges": 2700.0,
+     "begin_inventory": 20000.0,
+     "business_class": "Trade",
+     "business_type": "Trade",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 162000.0,
+     "employees": 9.0,
+     "end_inventory": 21600.0,
+     "gross_output": 403360.0,
+     "has_cost_of_goods": true,
+     "ic_from_file": 0.0,
+     "ic_pct": 15.395676,
+     "intermediate_consumption": 62100.0,
+     "operations_cost": 59400.0,
+     "operations_cost_from_ic": false,
+     "period": "Q1_2026",
+     "profit": 314800.0,
+     "profit_pct": 72.87037,
+     "raw_material": 30240.0,
+     "total_expenses": 118800.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 432000.0,
+     "trade_margin": 403360.0,
+     "validation_status": "Positive value added"
+    },
+    {
+     "added_value": 296175.0,
+     "av_pct": 84.428449,
+     "average_salary": 4750.0,
+     "avg_compensation_low": false,
+     "bank_charges": 2375.0,
+     "begin_inventory": 21600.0,
+     "business_class": "Trade",
+     "business_type": "Trade",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 142500.0,
+     "employees": 10.0,
+     "end_inventory": 19000.0,
+     "gross_output": 350800.0,
+     "has_cost_of_goods": true,
+     "ic_from_file": 0.0,
+     "ic_pct": 15.571551,
+     "intermediate_consumption": 54625.0,
+     "operations_cost": 52250.0,
+     "operations_cost_from_ic": false,
+     "period": "Q2_2026",
+     "profit": 272900.0,
+     "profit_pct": 71.815789,
+     "raw_material": 26600.0,
+     "total_expenses": 104500.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 380000.0,
+     "trade_margin": 350800.0,
+     "validation_status": "Positive value added"
+    },
+    {
+     "added_value": 355640.0,
+     "av_pct": 84.668127,
+     "average_salary": 5090.909091,
+     "avg_compensation_low": false,
+     "bank_charges": 2800.0,
+     "begin_inventory": 19000.0,
+     "business_class": "Trade",
+     "business_type": "Trade",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 168000.0,
+     "employees": 11.0,
+     "end_inventory": 22400.0,
+     "gross_output": 420040.0,
+     "has_cost_of_goods": true,
+     "ic_from_file": 0.0,
+     "ic_pct": 15.331873,
+     "intermediate_consumption": 64400.0,
+     "operations_cost": 61600.0,
+     "operations_cost_from_ic": false,
+     "period": "Q3_2026",
+     "profit": 328200.0,
+     "profit_pct": 73.258929,
+     "raw_material": 31360.0,
+     "total_expenses": 123200.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 448000.0,
+     "trade_margin": 420040.0,
+     "validation_status": "Positive value added"
+    }
+   ],
+   "first": {
+    "added_value": 316500.0,
+    "av_pct": 84.625668,
+    "average_salary": 6250.0,
+    "avg_compensation_low": false,
+    "bank_charges": 2500.0,
+    "begin_inventory": 18000.0,
+    "business_class": "Trade",
+    "business_type": "Trade",
+    "comment_expense": "",
+    "comment_inventory": "",
+    "comment_revenue": "",
+    "compensation_exceeds_production": false,
+    "employee_salary": 150000.0,
+    "employees": 8.0,
+    "end_inventory": 20000.0,
+    "gross_output": 374000.0,
+    "has_cost_of_goods": true,
+    "ic_from_file": 0.0,
+    "ic_pct": 15.374332,
+    "intermediate_consumption": 57500.0,
+    "operations_cost": 55000.0,
+    "operations_cost_from_ic": false,
+    "period": "Q4_2025",
+    "profit": 292000.0,
+    "profit_pct": 73.0,
+    "raw_material": 28000.0,
+    "total_expenses": 110000.0,
+    "total_production_negative": false,
+    "total_production_zero": false,
+    "total_revenue": 400000.0,
+    "trade_margin": 374000.0,
+    "validation_status": "Positive value added"
+   },
+   "last": {
+    "added_value": 355640.0,
+    "av_pct": 84.668127,
+    "average_salary": 5090.909091,
+    "avg_compensation_low": false,
+    "bank_charges": 2800.0,
+    "begin_inventory": 19000.0,
+    "business_class": "Trade",
+    "business_type": "Trade",
+    "comment_expense": "",
+    "comment_inventory": "",
+    "comment_revenue": "",
+    "compensation_exceeds_production": false,
+    "employee_salary": 168000.0,
+    "employees": 11.0,
+    "end_inventory": 22400.0,
+    "gross_output": 420040.0,
+    "has_cost_of_goods": true,
+    "ic_from_file": 0.0,
+    "ic_pct": 15.331873,
+    "intermediate_consumption": 64400.0,
+    "operations_cost": 61600.0,
+    "operations_cost_from_ic": false,
+    "period": "Q3_2026",
+    "profit": 328200.0,
+    "profit_pct": 73.258929,
+    "raw_material": 31360.0,
+    "total_expenses": 123200.0,
+    "total_production_negative": false,
+    "total_production_zero": false,
+    "total_revenue": 448000.0,
+    "trade_margin": 420040.0,
+    "validation_status": "Positive value added"
+   },
+   "mode": "compare",
+   "periods": [
+    "Q4_2025",
+    "Q1_2026",
+    "Q2_2026",
+    "Q3_2026"
+   ]
+  },
+  "details": {
+   "Q1_2026": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 2700.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ],
+   "Q2_2026": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 2375.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ],
+   "Q3_2026": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 2800.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ],
+   "Q4_2025": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 2500.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ]
+  },
+  "periods": [
+   "Q4_2025",
+   "Q1_2026",
+   "Q2_2026",
+   "Q3_2026"
+  ]
+ },
+ "F102": {
+  "calc": {
+   "calcs": [
+    {
+     "added_value": 325995.0,
+     "av_pct": 78.731343,
+     "average_salary": 5722.222222,
+     "avg_compensation_low": false,
+     "bank_charges": 2575.0,
+     "begin_inventory": 18540.0,
+     "business_class": "Industry",
+     "business_type": "Industry",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 154500.0,
+     "employees": 9.0,
+     "end_inventory": 20600.0,
+     "gross_output": 414060.0,
+     "has_cost_of_goods": true,
+     "ic_from_file": 0.0,
+     "ic_pct": 21.268657,
+     "intermediate_consumption": 88065.0,
+     "operations_cost": 56650.0,
+     "operations_cost_from_ic": false,
+     "period": "Q4_2025",
+     "profit": 300760.0,
+     "profit_pct": 73.0,
+     "raw_material": 28840.0,
+     "total_expenses": 113300.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 412000.0,
+     "trade_margin": 0.0,
+     "validation_status": "Positive value added"
+    },
+    {
+     "added_value": 351498.0,
+     "av_pct": 78.703919,
+     "average_salary": 5562.0,
+     "avg_compensation_low": false,
+     "bank_charges": 2781.0,
+     "begin_inventory": 20600.0,
+     "business_class": "Industry",
+     "business_type": "Industry",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 166860.0,
+     "employees": 10.0,
+     "end_inventory": 22248.0,
+     "gross_output": 446608.0,
+     "has_cost_of_goods": true,
+     "ic_from_file": 0.0,
+     "ic_pct": 21.296081,
+     "intermediate_consumption": 95110.0,
+     "operations_cost": 61182.0,
+     "operations_cost_from_ic": false,
+     "period": "Q1_2026",
+     "profit": 324244.0,
+     "profit_pct": 72.87037,
+     "raw_material": 31147.0,
+     "total_expenses": 122364.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 444960.0,
+     "trade_margin": 0.0,
+     "validation_status": "Positive value added"
+    },
+    {
+     "added_value": 305060.0,
+     "av_pct": 78.477678,
+     "average_salary": 4447.727273,
+     "avg_compensation_low": false,
+     "bank_charges": 2446.0,
+     "begin_inventory": 22248.0,
+     "business_class": "Industry",
+     "business_type": "Industry",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 146775.0,
+     "employees": 11.0,
+     "end_inventory": 19570.0,
+     "gross_output": 388722.0,
+     "has_cost_of_goods": true,
+     "ic_from_file": 0.0,
+     "ic_pct": 21.522322,
+     "intermediate_consumption": 83662.0,
+     "operations_cost": 53818.0,
+     "operations_cost_from_ic": false,
+     "period": "Q2_2026",
+     "profit": 281087.0,
+     "profit_pct": 71.815789,
+     "raw_material": 27398.0,
+     "total_expenses": 107635.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 391400.0,
+     "trade_margin": 0.0,
+     "validation_status": "Positive value added"
+    },
+    {
+     "added_value": 366309.0,
+     "av_pct": 78.785956,
+     "average_salary": 4806.666667,
+     "avg_compensation_low": false,
+     "bank_charges": 2884.0,
+     "begin_inventory": 19570.0,
+     "business_class": "Industry",
+     "business_type": "Industry",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 173040.0,
+     "employees": 12.0,
+     "end_inventory": 23072.0,
+     "gross_output": 464942.0,
+     "has_cost_of_goods": true,
+     "ic_from_file": 0.0,
+     "ic_pct": 21.214044,
+     "intermediate_consumption": 98633.0,
+     "operations_cost": 63448.0,
+     "operations_cost_from_ic": false,
+     "period": "Q3_2026",
+     "profit": 338046.0,
+     "profit_pct": 73.258929,
+     "raw_material": 32301.0,
+     "total_expenses": 126896.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 461440.0,
+     "trade_margin": 0.0,
+     "validation_status": "Positive value added"
+    }
+   ],
+   "first": {
+    "added_value": 325995.0,
+    "av_pct": 78.731343,
+    "average_salary": 5722.222222,
+    "avg_compensation_low": false,
+    "bank_charges": 2575.0,
+    "begin_inventory": 18540.0,
+    "business_class": "Industry",
+    "business_type": "Industry",
+    "comment_expense": "",
+    "comment_inventory": "",
+    "comment_revenue": "",
+    "compensation_exceeds_production": false,
+    "employee_salary": 154500.0,
+    "employees": 9.0,
+    "end_inventory": 20600.0,
+    "gross_output": 414060.0,
+    "has_cost_of_goods": true,
+    "ic_from_file": 0.0,
+    "ic_pct": 21.268657,
+    "intermediate_consumption": 88065.0,
+    "operations_cost": 56650.0,
+    "operations_cost_from_ic": false,
+    "period": "Q4_2025",
+    "profit": 300760.0,
+    "profit_pct": 73.0,
+    "raw_material": 28840.0,
+    "total_expenses": 113300.0,
+    "total_production_negative": false,
+    "total_production_zero": false,
+    "total_revenue": 412000.0,
+    "trade_margin": 0.0,
+    "validation_status": "Positive value added"
+   },
+   "last": {
+    "added_value": 366309.0,
+    "av_pct": 78.785956,
+    "average_salary": 4806.666667,
+    "avg_compensation_low": false,
+    "bank_charges": 2884.0,
+    "begin_inventory": 19570.0,
+    "business_class": "Industry",
+    "business_type": "Industry",
+    "comment_expense": "",
+    "comment_inventory": "",
+    "comment_revenue": "",
+    "compensation_exceeds_production": false,
+    "employee_salary": 173040.0,
+    "employees": 12.0,
+    "end_inventory": 23072.0,
+    "gross_output": 464942.0,
+    "has_cost_of_goods": true,
+    "ic_from_file": 0.0,
+    "ic_pct": 21.214044,
+    "intermediate_consumption": 98633.0,
+    "operations_cost": 63448.0,
+    "operations_cost_from_ic": false,
+    "period": "Q3_2026",
+    "profit": 338046.0,
+    "profit_pct": 73.258929,
+    "raw_material": 32301.0,
+    "total_expenses": 126896.0,
+    "total_production_negative": false,
+    "total_production_zero": false,
+    "total_revenue": 461440.0,
+    "trade_margin": 0.0,
+    "validation_status": "Positive value added"
+   },
+   "mode": "compare",
+   "periods": [
+    "Q4_2025",
+    "Q1_2026",
+    "Q2_2026",
+    "Q3_2026"
+   ]
+  },
+  "details": {
+   "Q1_2026": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 2781.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ],
+   "Q2_2026": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 2446.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ],
+   "Q3_2026": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 2884.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ],
+   "Q4_2025": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 2575.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ]
+  },
+  "periods": [
+   "Q4_2025",
+   "Q1_2026",
+   "Q2_2026",
+   "Q3_2026"
+  ]
+ },
+ "F103": {
+  "calc": {
+   "calcs": [
+    {
+     "added_value": 363050.0,
+     "av_pct": 85.625,
+     "average_salary": 5300.0,
+     "avg_compensation_low": false,
+     "bank_charges": 2650.0,
+     "begin_inventory": 0.0,
+     "business_class": "Construction",
+     "business_type": "Construction",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 159000.0,
+     "employees": 10.0,
+     "end_inventory": 0.0,
+     "gross_output": 424000.0,
+     "has_cost_of_goods": false,
+     "ic_from_file": 0.0,
+     "ic_pct": 14.375,
+     "intermediate_consumption": 60950.0,
+     "operations_cost": 58300.0,
+     "operations_cost_from_ic": false,
+     "period": "Q4_2025",
+     "profit": 307400.0,
+     "profit_pct": 72.5,
+     "raw_material": 0.0,
+     "total_expenses": 116600.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 424000.0,
+     "trade_margin": 0.0,
+     "validation_status": "Positive value added"
+    },
+    {
+     "added_value": 392094.0,
+     "av_pct": 85.625,
+     "average_salary": 5203.636364,
+     "avg_compensation_low": false,
+     "bank_charges": 2862.0,
+     "begin_inventory": 0.0,
+     "business_class": "Construction",
+     "business_type": "Construction",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 171720.0,
+     "employees": 11.0,
+     "end_inventory": 0.0,
+     "gross_output": 457920.0,
+     "has_cost_of_goods": false,
+     "ic_from_file": 0.0,
+     "ic_pct": 14.375,
+     "intermediate_consumption": 65826.0,
+     "operations_cost": 62964.0,
+     "operations_cost_from_ic": false,
+     "period": "Q1_2026",
+     "profit": 331992.0,
+     "profit_pct": 72.5,
+     "raw_material": 0.0,
+     "total_expenses": 125928.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 457920.0,
+     "trade_margin": 0.0,
+     "validation_status": "Positive value added"
+    },
+    {
+     "added_value": 344897.0,
+     "av_pct": 85.624876,
+     "average_salary": 4195.833333,
+     "avg_compensation_low": false,
+     "bank_charges": 2518.0,
+     "begin_inventory": 0.0,
+     "business_class": "Construction",
+     "business_type": "Construction",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 151050.0,
+     "employees": 12.0,
+     "end_inventory": 0.0,
+     "gross_output": 402800.0,
+     "has_cost_of_goods": false,
+     "ic_from_file": 0.0,
+     "ic_pct": 14.375124,
+     "intermediate_consumption": 57903.0,
+     "operations_cost": 55385.0,
+     "operations_cost_from_ic": false,
+     "period": "Q2_2026",
+     "profit": 292030.0,
+     "profit_pct": 72.5,
+     "raw_material": 0.0,
+     "total_expenses": 110770.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 402800.0,
+     "trade_margin": 0.0,
+     "validation_status": "Positive value added"
+    },
+    {
+     "added_value": 406616.0,
+     "av_pct": 85.625,
+     "average_salary": 4566.153846,
+     "avg_compensation_low": false,
+     "bank_charges": 2968.0,
+     "begin_inventory": 0.0,
+     "business_class": "Construction",
+     "business_type": "Construction",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 178080.0,
+     "employees": 13.0,
+     "end_inventory": 0.0,
+     "gross_output": 474880.0,
+     "has_cost_of_goods": false,
+     "ic_from_file": 0.0,
+     "ic_pct": 14.375,
+     "intermediate_consumption": 68264.0,
+     "operations_cost": 65296.0,
+     "operations_cost_from_ic": false,
+     "period": "Q3_2026",
+     "profit": 344288.0,
+     "profit_pct": 72.5,
+     "raw_material": 0.0,
+     "total_expenses": 130592.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 474880.0,
+     "trade_margin": 0.0,
+     "validation_status": "Positive value added"
+    }
+   ],
+   "first": {
+    "added_value": 363050.0,
+    "av_pct": 85.625,
+    "average_salary": 5300.0,
+    "avg_compensation_low": false,
+    "bank_charges": 2650.0,
+    "begin_inventory": 0.0,
+    "business_class": "Construction",
+    "business_type": "Construction",
+    "comment_expense": "",
+    "comment_inventory": "",
+    "comment_revenue": "",
+    "compensation_exceeds_production": false,
+    "employee_salary": 159000.0,
+    "employees": 10.0,
+    "end_inventory": 0.0,
+    "gross_output": 424000.0,
+    "has_cost_of_goods": false,
+    "ic_from_file": 0.0,
+    "ic_pct": 14.375,
+    "intermediate_consumption": 60950.0,
+    "operations_cost": 58300.0,
+    "operations_cost_from_ic": false,
+    "period": "Q4_2025",
+    "profit": 307400.0,
+    "profit_pct": 72.5,
+    "raw_material": 0.0,
+    "total_expenses": 116600.0,
+    "total_production_negative": false,
+    "total_production_zero": false,
+    "total_revenue": 424000.0,
+    "trade_margin": 0.0,
+    "validation_status": "Positive value added"
+   },
+   "last": {
+    "added_value": 406616.0,
+    "av_pct": 85.625,
+    "average_salary": 4566.153846,
+    "avg_compensation_low": false,
+    "bank_charges": 2968.0,
+    "begin_inventory": 0.0,
+    "business_class": "Construction",
+    "business_type": "Construction",
+    "comment_expense": "",
+    "comment_inventory": "",
+    "comment_revenue": "",
+    "compensation_exceeds_production": false,
+    "employee_salary": 178080.0,
+    "employees": 13.0,
+    "end_inventory": 0.0,
+    "gross_output": 474880.0,
+    "has_cost_of_goods": false,
+    "ic_from_file": 0.0,
+    "ic_pct": 14.375,
+    "intermediate_consumption": 68264.0,
+    "operations_cost": 65296.0,
+    "operations_cost_from_ic": false,
+    "period": "Q3_2026",
+    "profit": 344288.0,
+    "profit_pct": 72.5,
+    "raw_material": 0.0,
+    "total_expenses": 130592.0,
+    "total_production_negative": false,
+    "total_production_zero": false,
+    "total_revenue": 474880.0,
+    "trade_margin": 0.0,
+    "validation_status": "Positive value added"
+   },
+   "mode": "compare",
+   "periods": [
+    "Q4_2025",
+    "Q1_2026",
+    "Q2_2026",
+    "Q3_2026"
+   ]
+  },
+  "details": {
+   "Q1_2026": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 2862.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ],
+   "Q2_2026": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 2518.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ],
+   "Q3_2026": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 2968.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ],
+   "Q4_2025": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 2650.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ]
+  },
+  "periods": [
+   "Q4_2025",
+   "Q1_2026",
+   "Q2_2026",
+   "Q3_2026"
+  ]
+ },
+ "F104": {
+  "calc": {
+   "calcs": [
+    {
+     "added_value": 373325.0,
+     "av_pct": 85.625,
+     "average_salary": 4954.545455,
+     "avg_compensation_low": false,
+     "bank_charges": 2725.0,
+     "begin_inventory": 0.0,
+     "business_class": "Transport",
+     "business_type": "Transport",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 163500.0,
+     "employees": 11.0,
+     "end_inventory": 0.0,
+     "gross_output": 436000.0,
+     "has_cost_of_goods": false,
+     "ic_from_file": 0.0,
+     "ic_pct": 14.375,
+     "intermediate_consumption": 62675.0,
+     "operations_cost": 59950.0,
+     "operations_cost_from_ic": false,
+     "period": "Q4_2025",
+     "profit": 316100.0,
+     "profit_pct": 72.5,
+     "raw_material": 0.0,
+     "total_expenses": 119900.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 436000.0,
+     "trade_margin": 0.0,
+     "validation_status": "Positive value added"
+    },
+    {
+     "added_value": 403191.0,
+     "av_pct": 85.625,
+     "average_salary": 4905.0,
+     "avg_compensation_low": false,
+     "bank_charges": 2943.0,
+     "begin_inventory": 0.0,
+     "business_class": "Transport",
+     "business_type": "Transport",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 176580.0,
+     "employees": 12.0,
+     "end_inventory": 0.0,
+     "gross_output": 470880.0,
+     "has_cost_of_goods": false,
+     "ic_from_file": 0.0,
+     "ic_pct": 14.375,
+     "intermediate_consumption": 67689.0,
+     "operations_cost": 64746.0,
+     "operations_cost_from_ic": false,
+     "period": "Q1_2026",
+     "profit": 341388.0,
+     "profit_pct": 72.5,
+     "raw_material": 0.0,
+     "total_expenses": 129492.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 470880.0,
+     "trade_margin": 0.0,
+     "validation_status": "Positive value added"
+    },
+    {
+     "added_value": 354658.0,
+     "av_pct": 85.624819,
+     "average_salary": 3982.692308,
+     "avg_compensation_low": false,
+     "bank_charges": 2589.0,
+     "begin_inventory": 0.0,
+     "business_class": "Transport",
+     "business_type": "Transport",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 155325.0,
+     "employees": 13.0,
+     "end_inventory": 0.0,
+     "gross_output": 414200.0,
+     "has_cost_of_goods": false,
+     "ic_from_file": 0.0,
+     "ic_pct": 14.375181,
+     "intermediate_consumption": 59542.0,
+     "operations_cost": 56953.0,
+     "operations_cost_from_ic": false,
+     "period": "Q2_2026",
+     "profit": 300295.0,
+     "profit_pct": 72.5,
+     "raw_material": 0.0,
+     "total_expenses": 113905.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 414200.0,
+     "trade_margin": 0.0,
+     "validation_status": "Positive value added"
+    },
+    {
+     "added_value": 418124.0,
+     "av_pct": 85.625,
+     "average_salary": 4360.0,
+     "avg_compensation_low": false,
+     "bank_charges": 3052.0,
+     "begin_inventory": 0.0,
+     "business_class": "Transport",
+     "business_type": "Transport",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 183120.0,
+     "employees": 14.0,
+     "end_inventory": 0.0,
+     "gross_output": 488320.0,
+     "has_cost_of_goods": false,
+     "ic_from_file": 0.0,
+     "ic_pct": 14.375,
+     "intermediate_consumption": 70196.0,
+     "operations_cost": 67144.0,
+     "operations_cost_from_ic": false,
+     "period": "Q3_2026",
+     "profit": 354032.0,
+     "profit_pct": 72.5,
+     "raw_material": 0.0,
+     "total_expenses": 134288.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 488320.0,
+     "trade_margin": 0.0,
+     "validation_status": "Positive value added"
+    }
+   ],
+   "first": {
+    "added_value": 373325.0,
+    "av_pct": 85.625,
+    "average_salary": 4954.545455,
+    "avg_compensation_low": false,
+    "bank_charges": 2725.0,
+    "begin_inventory": 0.0,
+    "business_class": "Transport",
+    "business_type": "Transport",
+    "comment_expense": "",
+    "comment_inventory": "",
+    "comment_revenue": "",
+    "compensation_exceeds_production": false,
+    "employee_salary": 163500.0,
+    "employees": 11.0,
+    "end_inventory": 0.0,
+    "gross_output": 436000.0,
+    "has_cost_of_goods": false,
+    "ic_from_file": 0.0,
+    "ic_pct": 14.375,
+    "intermediate_consumption": 62675.0,
+    "operations_cost": 59950.0,
+    "operations_cost_from_ic": false,
+    "period": "Q4_2025",
+    "profit": 316100.0,
+    "profit_pct": 72.5,
+    "raw_material": 0.0,
+    "total_expenses": 119900.0,
+    "total_production_negative": false,
+    "total_production_zero": false,
+    "total_revenue": 436000.0,
+    "trade_margin": 0.0,
+    "validation_status": "Positive value added"
+   },
+   "last": {
+    "added_value": 418124.0,
+    "av_pct": 85.625,
+    "average_salary": 4360.0,
+    "avg_compensation_low": false,
+    "bank_charges": 3052.0,
+    "begin_inventory": 0.0,
+    "business_class": "Transport",
+    "business_type": "Transport",
+    "comment_expense": "",
+    "comment_inventory": "",
+    "comment_revenue": "",
+    "compensation_exceeds_production": false,
+    "employee_salary": 183120.0,
+    "employees": 14.0,
+    "end_inventory": 0.0,
+    "gross_output": 488320.0,
+    "has_cost_of_goods": false,
+    "ic_from_file": 0.0,
+    "ic_pct": 14.375,
+    "intermediate_consumption": 70196.0,
+    "operations_cost": 67144.0,
+    "operations_cost_from_ic": false,
+    "period": "Q3_2026",
+    "profit": 354032.0,
+    "profit_pct": 72.5,
+    "raw_material": 0.0,
+    "total_expenses": 134288.0,
+    "total_production_negative": false,
+    "total_production_zero": false,
+    "total_revenue": 488320.0,
+    "trade_margin": 0.0,
+    "validation_status": "Positive value added"
+   },
+   "mode": "compare",
+   "periods": [
+    "Q4_2025",
+    "Q1_2026",
+    "Q2_2026",
+    "Q3_2026"
+   ]
+  },
+  "details": {
+   "Q1_2026": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 2943.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ],
+   "Q2_2026": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 2589.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ],
+   "Q3_2026": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 3052.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ],
+   "Q4_2025": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 2725.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ]
+  },
+  "periods": [
+   "Q4_2025",
+   "Q1_2026",
+   "Q2_2026",
+   "Q3_2026"
+  ]
+ },
+ "F105": {
+  "calc": {
+   "calcs": [
+    {
+     "added_value": 354480.0,
+     "av_pct": 84.625668,
+     "average_salary": 4666.666667,
+     "avg_compensation_low": false,
+     "bank_charges": 2800.0,
+     "begin_inventory": 20160.0,
+     "business_class": "Trade",
+     "business_type": "Trade",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 168000.0,
+     "employees": 12.0,
+     "end_inventory": 22400.0,
+     "gross_output": 418880.0,
+     "has_cost_of_goods": true,
+     "ic_from_file": 0.0,
+     "ic_pct": 15.374332,
+     "intermediate_consumption": 64400.0,
+     "operations_cost": 61600.0,
+     "operations_cost_from_ic": false,
+     "period": "Q4_2025",
+     "profit": 327040.0,
+     "profit_pct": 73.0,
+     "raw_material": 31360.0,
+     "total_expenses": 123200.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 448000.0,
+     "trade_margin": 418880.0,
+     "validation_status": "Positive value added"
+    },
+    {
+     "added_value": 382211.0,
+     "av_pct": 84.604317,
+     "average_salary": 4652.307692,
+     "avg_compensation_low": false,
+     "bank_charges": 3024.0,
+     "begin_inventory": 22400.0,
+     "business_class": "Trade",
+     "business_type": "Trade",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 181440.0,
+     "employees": 13.0,
+     "end_inventory": 24192.0,
+     "gross_output": 451763.0,
+     "has_cost_of_goods": true,
+     "ic_from_file": 0.0,
+     "ic_pct": 15.395683,
+     "intermediate_consumption": 69552.0,
+     "operations_cost": 66528.0,
+     "operations_cost_from_ic": false,
+     "period": "Q1_2026",
+     "profit": 352576.0,
+     "profit_pct": 72.87037,
+     "raw_material": 33869.0,
+     "total_expenses": 133056.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 483840.0,
+     "trade_margin": 451763.0,
+     "validation_status": "Positive value added"
+    },
+    {
+     "added_value": 331716.0,
+     "av_pct": 84.428449,
+     "average_salary": 3800.0,
+     "avg_compensation_low": false,
+     "bank_charges": 2660.0,
+     "begin_inventory": 24192.0,
+     "business_class": "Trade",
+     "business_type": "Trade",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 159600.0,
+     "employees": 14.0,
+     "end_inventory": 21280.0,
+     "gross_output": 392896.0,
+     "has_cost_of_goods": true,
+     "ic_from_file": 0.0,
+     "ic_pct": 15.571551,
+     "intermediate_consumption": 61180.0,
+     "operations_cost": 58520.0,
+     "operations_cost_from_ic": false,
+     "period": "Q2_2026",
+     "profit": 305648.0,
+     "profit_pct": 71.815789,
+     "raw_material": 29792.0,
+     "total_expenses": 117040.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 425600.0,
+     "trade_margin": 392896.0,
+     "validation_status": "Positive value added"
+    },
+    {
+     "added_value": 398317.0,
+     "av_pct": 84.668133,
+     "average_salary": 4181.333333,
+     "avg_compensation_low": false,
+     "bank_charges": 3136.0,
+     "begin_inventory": 21280.0,
+     "business_class": "Trade",
+     "business_type": "Trade",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 188160.0,
+     "employees": 15.0,
+     "end_inventory": 25088.0,
+     "gross_output": 470445.0,
+     "has_cost_of_goods": true,
+     "ic_from_file": 0.0,
+     "ic_pct": 15.331867,
+     "intermediate_consumption": 72128.0,
+     "operations_cost": 68992.0,
+     "operations_cost_from_ic": false,
+     "period": "Q3_2026",
+     "profit": 367584.0,
+     "profit_pct": 73.258929,
+     "raw_material": 35123.0,
+     "total_expenses": 137984.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 501760.0,
+     "trade_margin": 470445.0,
+     "validation_status": "Positive value added"
+    }
+   ],
+   "first": {
+    "added_value": 354480.0,
+    "av_pct": 84.625668,
+    "average_salary": 4666.666667,
+    "avg_compensation_low": false,
+    "bank_charges": 2800.0,
+    "begin_inventory": 20160.0,
+    "business_class": "Trade",
+    "business_type": "Trade",
+    "comment_expense": "",
+    "comment_inventory": "",
+    "comment_revenue": "",
+    "compensation_exceeds_production": false,
+    "employee_salary": 168000.0,
+    "employees": 12.0,
+    "end_inventory": 22400.0,
+    "gross_output": 418880.0,
+    "has_cost_of_goods": true,
+    "ic_from_file": 0.0,
+    "ic_pct": 15.374332,
+    "intermediate_consumption": 64400.0,
+    "operations_cost": 61600.0,
+    "operations_cost_from_ic": false,
+    "period": "Q4_2025",
+    "profit": 327040.0,
+    "profit_pct": 73.0,
+    "raw_material": 31360.0,
+    "total_expenses": 123200.0,
+    "total_production_negative": false,
+    "total_production_zero": false,
+    "total_revenue": 448000.0,
+    "trade_margin": 418880.0,
+    "validation_status": "Positive value added"
+   },
+   "last": {
+    "added_value": 398317.0,
+    "av_pct": 84.668133,
+    "average_salary": 4181.333333,
+    "avg_compensation_low": false,
+    "bank_charges": 3136.0,
+    "begin_inventory": 21280.0,
+    "business_class": "Trade",
+    "business_type": "Trade",
+    "comment_expense": "",
+    "comment_inventory": "",
+    "comment_revenue": "",
+    "compensation_exceeds_production": false,
+    "employee_salary": 188160.0,
+    "employees": 15.0,
+    "end_inventory": 25088.0,
+    "gross_output": 470445.0,
+    "has_cost_of_goods": true,
+    "ic_from_file": 0.0,
+    "ic_pct": 15.331867,
+    "intermediate_consumption": 72128.0,
+    "operations_cost": 68992.0,
+    "operations_cost_from_ic": false,
+    "period": "Q3_2026",
+    "profit": 367584.0,
+    "profit_pct": 73.258929,
+    "raw_material": 35123.0,
+    "total_expenses": 137984.0,
+    "total_production_negative": false,
+    "total_production_zero": false,
+    "total_revenue": 501760.0,
+    "trade_margin": 470445.0,
+    "validation_status": "Positive value added"
+   },
+   "mode": "compare",
+   "periods": [
+    "Q4_2025",
+    "Q1_2026",
+    "Q2_2026",
+    "Q3_2026"
+   ]
+  },
+  "details": {
+   "Q1_2026": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 3024.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ],
+   "Q2_2026": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 2660.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ],
+   "Q3_2026": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 3136.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ],
+   "Q4_2025": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 2800.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ]
+  },
+  "periods": [
+   "Q4_2025",
+   "Q1_2026",
+   "Q2_2026",
+   "Q3_2026"
+  ]
+ },
+ "F106": {
+  "calc": {
+   "calcs": [
+    {
+     "added_value": 363975.0,
+     "av_pct": 78.731343,
+     "average_salary": 4423.076923,
+     "avg_compensation_low": false,
+     "bank_charges": 2875.0,
+     "begin_inventory": 20700.0,
+     "business_class": "Industry",
+     "business_type": "Industry",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 172500.0,
+     "employees": 13.0,
+     "end_inventory": 23000.0,
+     "gross_output": 462300.0,
+     "has_cost_of_goods": true,
+     "ic_from_file": 0.0,
+     "ic_pct": 21.268657,
+     "intermediate_consumption": 98325.0,
+     "operations_cost": 63250.0,
+     "operations_cost_from_ic": false,
+     "period": "Q4_2025",
+     "profit": 335800.0,
+     "profit_pct": 73.0,
+     "raw_material": 32200.0,
+     "total_expenses": 126500.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 460000.0,
+     "trade_margin": 0.0,
+     "validation_status": "Positive value added"
+    },
+    {
+     "added_value": 392449.0,
+     "av_pct": 78.703875,
+     "average_salary": 4435.714286,
+     "avg_compensation_low": false,
+     "bank_charges": 3105.0,
+     "begin_inventory": 23000.0,
+     "business_class": "Industry",
+     "business_type": "Industry",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 186300.0,
+     "employees": 14.0,
+     "end_inventory": 24840.0,
+     "gross_output": 498640.0,
+     "has_cost_of_goods": true,
+     "ic_from_file": 0.0,
+     "ic_pct": 21.296125,
+     "intermediate_consumption": 106191.0,
+     "operations_cost": 68310.0,
+     "operations_cost_from_ic": false,
+     "period": "Q1_2026",
+     "profit": 362020.0,
+     "profit_pct": 72.87037,
+     "raw_material": 34776.0,
+     "total_expenses": 136620.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 496800.0,
+     "trade_margin": 0.0,
+     "validation_status": "Positive value added"
+    },
+    {
+     "added_value": 335602.0,
+     "av_pct": 78.227081,
+     "average_salary": 3641.666667,
+     "avg_compensation_low": false,
+     "bank_charges": 2731.0,
+     "begin_inventory": 29840.0,
+     "business_class": "Industry",
+     "business_type": "Industry",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 163875.0,
+     "employees": 15.0,
+     "end_inventory": 21850.0,
+     "gross_output": 429010.0,
+     "has_cost_of_goods": true,
+     "ic_from_file": 0.0,
+     "ic_pct": 21.772919,
+     "intermediate_consumption": 93408.0,
+     "operations_cost": 60087.0,
+     "operations_cost_from_ic": false,
+     "period": "Q2_2026",
+     "profit": 308835.0,
+     "profit_pct": 70.671625,
+     "raw_material": 30590.0,
+     "total_expenses": 120175.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 437000.0,
+     "trade_margin": 0.0,
+     "validation_status": "Positive value added"
+    },
+    {
+     "added_value": 408986.0,
+     "av_pct": 78.785999,
+     "average_salary": 4025.0,
+     "avg_compensation_low": false,
+     "bank_charges": 3220.0,
+     "begin_inventory": 21850.0,
+     "business_class": "Industry",
+     "business_type": "Industry",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 193200.0,
+     "employees": 16.0,
+     "end_inventory": 25760.0,
+     "gross_output": 519110.0,
+     "has_cost_of_goods": true,
+     "ic_from_file": 0.0,
+     "ic_pct": 21.214001,
+     "intermediate_consumption": 110124.0,
+     "operations_cost": 70840.0,
+     "operations_cost_from_ic": false,
+     "period": "Q3_2026",
+     "profit": 377430.0,
+     "profit_pct": 73.258929,
+     "raw_material": 36064.0,
+     "total_expenses": 141680.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 515200.0,
+     "trade_margin": 0.0,
+     "validation_status": "Positive value added"
+    }
+   ],
+   "first": {
+    "added_value": 363975.0,
+    "av_pct": 78.731343,
+    "average_salary": 4423.076923,
+    "avg_compensation_low": false,
+    "bank_charges": 2875.0,
+    "begin_inventory": 20700.0,
+    "business_class": "Industry",
+    "business_type": "Industry",
+    "comment_expense": "",
+    "comment_inventory": "",
+    "comment_revenue": "",
+    "compensation_exceeds_production": false,
+    "employee_salary": 172500.0,
+    "employees": 13.0,
+    "end_inventory": 23000.0,
+    "gross_output": 462300.0,
+    "has_cost_of_goods": true,
+    "ic_from_file": 0.0,
+    "ic_pct": 21.268657,
+    "intermediate_consumption": 98325.0,
+    "operations_cost": 63250.0,
+    "operations_cost_from_ic": false,
+    "period": "Q4_2025",
+    "profit": 335800.0,
+    "profit_pct": 73.0,
+    "raw_material": 32200.0,
+    "total_expenses": 126500.0,
+    "total_production_negative": false,
+    "total_production_zero": false,
+    "total_revenue": 460000.0,
+    "trade_margin": 0.0,
+    "validation_status": "Positive value added"
+   },
+   "last": {
+    "added_value": 408986.0,
+    "av_pct": 78.785999,
+    "average_salary": 4025.0,
+    "avg_compensation_low": false,
+    "bank_charges": 3220.0,
+    "begin_inventory": 21850.0,
+    "business_class": "Industry",
+    "business_type": "Industry",
+    "comment_expense": "",
+    "comment_inventory": "",
+    "comment_revenue": "",
+    "compensation_exceeds_production": false,
+    "employee_salary": 193200.0,
+    "employees": 16.0,
+    "end_inventory": 25760.0,
+    "gross_output": 519110.0,
+    "has_cost_of_goods": true,
+    "ic_from_file": 0.0,
+    "ic_pct": 21.214001,
+    "intermediate_consumption": 110124.0,
+    "operations_cost": 70840.0,
+    "operations_cost_from_ic": false,
+    "period": "Q3_2026",
+    "profit": 377430.0,
+    "profit_pct": 73.258929,
+    "raw_material": 36064.0,
+    "total_expenses": 141680.0,
+    "total_production_negative": false,
+    "total_production_zero": false,
+    "total_revenue": 515200.0,
+    "trade_margin": 0.0,
+    "validation_status": "Positive value added"
+   },
+   "mode": "compare",
+   "periods": [
+    "Q4_2025",
+    "Q1_2026",
+    "Q2_2026",
+    "Q3_2026"
+   ]
+  },
+  "details": {
+   "Q1_2026": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 3105.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ],
+   "Q2_2026": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 2731.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ],
+   "Q3_2026": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 3220.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ],
+   "Q4_2025": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 2875.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ]
+  },
+  "periods": [
+   "Q4_2025",
+   "Q1_2026",
+   "Q2_2026",
+   "Q3_2026"
+  ]
+ },
+ "F107": {
+  "calc": {
+   "calcs": [
+    {
+     "added_value": 404150.0,
+     "av_pct": 85.625,
+     "average_salary": 4214.285714,
+     "avg_compensation_low": false,
+     "bank_charges": 2950.0,
+     "begin_inventory": 0.0,
+     "business_class": "Construction",
+     "business_type": "Construction",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 177000.0,
+     "employees": 14.0,
+     "end_inventory": 0.0,
+     "gross_output": 472000.0,
+     "has_cost_of_goods": false,
+     "ic_from_file": 0.0,
+     "ic_pct": 14.375,
+     "intermediate_consumption": 67850.0,
+     "operations_cost": 64900.0,
+     "operations_cost_from_ic": false,
+     "period": "Q4_2025",
+     "profit": 342200.0,
+     "profit_pct": 72.5,
+     "raw_material": 0.0,
+     "total_expenses": 129800.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 472000.0,
+     "trade_margin": 0.0,
+     "validation_status": "Positive value added"
+    },
+    {
+     "added_value": 436482.0,
+     "av_pct": 85.625,
+     "average_salary": 4248.0,
+     "avg_compensation_low": false,
+     "bank_charges": 3186.0,
+     "begin_inventory": 0.0,
+     "business_class": "Construction",
+     "business_type": "Construction",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 191160.0,
+     "employees": 15.0,
+     "end_inventory": 0.0,
+     "gross_output": 509760.0,
+     "has_cost_of_goods": false,
+     "ic_from_file": 0.0,
+     "ic_pct": 14.375,
+     "intermediate_consumption": 73278.0,
+     "operations_cost": 70092.0,
+     "operations_cost_from_ic": false,
+     "period": "Q1_2026",
+     "profit": 369576.0,
+     "profit_pct": 72.5,
+     "raw_material": 0.0,
+     "total_expenses": 140184.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 509760.0,
+     "trade_margin": 0.0,
+     "validation_status": "Positive value added"
+    },
+    {
+     "added_value": 383943.0,
+     "av_pct": 85.625112,
+     "average_salary": 3503.125,
+     "avg_compensation_low": false,
+     "bank_charges": 2802.0,
+     "begin_inventory": 0.0,
+     "business_class": "Construction",
+     "business_type": "Construction",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 168150.0,
+     "employees": 16.0,
+     "end_inventory": 0.0,
+     "gross_output": 448400.0,
+     "has_cost_of_goods": false,
+     "ic_from_file": 0.0,
+     "ic_pct": 14.374888,
+     "intermediate_consumption": 64457.0,
+     "operations_cost": 61655.0,
+     "operations_cost_from_ic": false,
+     "period": "Q2_2026",
+     "profit": 325090.0,
+     "profit_pct": 72.5,
+     "raw_material": 0.0,
+     "total_expenses": 123310.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 448400.0,
+     "trade_margin": 0.0,
+     "validation_status": "Positive value added"
+    },
+    {
+     "added_value": 452648.0,
+     "av_pct": 85.625,
+     "average_salary": 3887.058824,
+     "avg_compensation_low": false,
+     "bank_charges": 3304.0,
+     "begin_inventory": 0.0,
+     "business_class": "Construction",
+     "business_type": "Construction",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 198240.0,
+     "employees": 17.0,
+     "end_inventory": 0.0,
+     "gross_output": 528640.0,
+     "has_cost_of_goods": false,
+     "ic_from_file": 0.0,
+     "ic_pct": 14.375,
+     "intermediate_consumption": 75992.0,
+     "operations_cost": 72688.0,
+     "operations_cost_from_ic": false,
+     "period": "Q3_2026",
+     "profit": 383264.0,
+     "profit_pct": 72.5,
+     "raw_material": 0.0,
+     "total_expenses": 145376.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 528640.0,
+     "trade_margin": 0.0,
+     "validation_status": "Positive value added"
+    }
+   ],
+   "first": {
+    "added_value": 404150.0,
+    "av_pct": 85.625,
+    "average_salary": 4214.285714,
+    "avg_compensation_low": false,
+    "bank_charges": 2950.0,
+    "begin_inventory": 0.0,
+    "business_class": "Construction",
+    "business_type": "Construction",
+    "comment_expense": "",
+    "comment_inventory": "",
+    "comment_revenue": "",
+    "compensation_exceeds_production": false,
+    "employee_salary": 177000.0,
+    "employees": 14.0,
+    "end_inventory": 0.0,
+    "gross_output": 472000.0,
+    "has_cost_of_goods": false,
+    "ic_from_file": 0.0,
+    "ic_pct": 14.375,
+    "intermediate_consumption": 67850.0,
+    "operations_cost": 64900.0,
+    "operations_cost_from_ic": false,
+    "period": "Q4_2025",
+    "profit": 342200.0,
+    "profit_pct": 72.5,
+    "raw_material": 0.0,
+    "total_expenses": 129800.0,
+    "total_production_negative": false,
+    "total_production_zero": false,
+    "total_revenue": 472000.0,
+    "trade_margin": 0.0,
+    "validation_status": "Positive value added"
+   },
+   "last": {
+    "added_value": 452648.0,
+    "av_pct": 85.625,
+    "average_salary": 3887.058824,
+    "avg_compensation_low": false,
+    "bank_charges": 3304.0,
+    "begin_inventory": 0.0,
+    "business_class": "Construction",
+    "business_type": "Construction",
+    "comment_expense": "",
+    "comment_inventory": "",
+    "comment_revenue": "",
+    "compensation_exceeds_production": false,
+    "employee_salary": 198240.0,
+    "employees": 17.0,
+    "end_inventory": 0.0,
+    "gross_output": 528640.0,
+    "has_cost_of_goods": false,
+    "ic_from_file": 0.0,
+    "ic_pct": 14.375,
+    "intermediate_consumption": 75992.0,
+    "operations_cost": 72688.0,
+    "operations_cost_from_ic": false,
+    "period": "Q3_2026",
+    "profit": 383264.0,
+    "profit_pct": 72.5,
+    "raw_material": 0.0,
+    "total_expenses": 145376.0,
+    "total_production_negative": false,
+    "total_production_zero": false,
+    "total_revenue": 528640.0,
+    "trade_margin": 0.0,
+    "validation_status": "Positive value added"
+   },
+   "mode": "compare",
+   "periods": [
+    "Q4_2025",
+    "Q1_2026",
+    "Q2_2026",
+    "Q3_2026"
+   ]
+  },
+  "details": {
+   "Q1_2026": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 3186.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ],
+   "Q2_2026": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 2802.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ],
+   "Q3_2026": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 3304.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ],
+   "Q4_2025": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 2950.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ]
+  },
+  "periods": [
+   "Q4_2025",
+   "Q1_2026",
+   "Q2_2026",
+   "Q3_2026"
+  ]
+ },
+ "F108": {
+  "calc": {
+   "calcs": [
+    {
+     "added_value": 414425.0,
+     "av_pct": 85.625,
+     "average_salary": 4033.333333,
+     "avg_compensation_low": false,
+     "bank_charges": 3025.0,
+     "begin_inventory": 0.0,
+     "business_class": "Transport",
+     "business_type": "Transport",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 181500.0,
+     "employees": 15.0,
+     "end_inventory": 0.0,
+     "gross_output": 484000.0,
+     "has_cost_of_goods": false,
+     "ic_from_file": 0.0,
+     "ic_pct": 14.375,
+     "intermediate_consumption": 69575.0,
+     "operations_cost": 66550.0,
+     "operations_cost_from_ic": false,
+     "period": "Q4_2025",
+     "profit": 350900.0,
+     "profit_pct": 72.5,
+     "raw_material": 0.0,
+     "total_expenses": 133100.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 484000.0,
+     "trade_margin": 0.0,
+     "validation_status": "Positive value added"
+    },
+    {
+     "added_value": 447579.0,
+     "av_pct": 85.625,
+     "average_salary": 4083.75,
+     "avg_compensation_low": false,
+     "bank_charges": 3267.0,
+     "begin_inventory": 0.0,
+     "business_class": "Transport",
+     "business_type": "Transport",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 196020.0,
+     "employees": 16.0,
+     "end_inventory": 0.0,
+     "gross_output": 522720.0,
+     "has_cost_of_goods": false,
+     "ic_from_file": 0.0,
+     "ic_pct": 14.375,
+     "intermediate_consumption": 75141.0,
+     "operations_cost": 71874.0,
+     "operations_cost_from_ic": false,
+     "period": "Q1_2026",
+     "profit": 378972.0,
+     "profit_pct": 72.5,
+     "raw_material": 0.0,
+     "total_expenses": 143748.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 522720.0,
+     "trade_margin": 0.0,
+     "validation_status": "Positive value added"
+    },
+    {
+     "added_value": 393704.0,
+     "av_pct": 85.625054,
+     "average_salary": 3380.882353,
+     "avg_compensation_low": false,
+     "bank_charges": 2874.0,
+     "begin_inventory": 0.0,
+     "business_class": "Transport",
+     "business_type": "Transport",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 172425.0,
+     "employees": 17.0,
+     "end_inventory": 0.0,
+     "gross_output": 459800.0,
+     "has_cost_of_goods": false,
+     "ic_from_file": 0.0,
+     "ic_pct": 14.374946,
+     "intermediate_consumption": 66096.0,
+     "operations_cost": 63222.0,
+     "operations_cost_from_ic": false,
+     "period": "Q2_2026",
+     "profit": 333355.0,
+     "profit_pct": 72.5,
+     "raw_material": 0.0,
+     "total_expenses": 126445.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 459800.0,
+     "trade_margin": 0.0,
+     "validation_status": "Positive value added"
+    },
+    {
+     "added_value": 464156.0,
+     "av_pct": 85.625,
+     "average_salary": 3764.444444,
+     "avg_compensation_low": false,
+     "bank_charges": 3388.0,
+     "begin_inventory": 0.0,
+     "business_class": "Transport",
+     "business_type": "Transport",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 203280.0,
+     "employees": 18.0,
+     "end_inventory": 0.0,
+     "gross_output": 542080.0,
+     "has_cost_of_goods": false,
+     "ic_from_file": 0.0,
+     "ic_pct": 14.375,
+     "intermediate_consumption": 77924.0,
+     "operations_cost": 74536.0,
+     "operations_cost_from_ic": false,
+     "period": "Q3_2026",
+     "profit": 393008.0,
+     "profit_pct": 72.5,
+     "raw_material": 0.0,
+     "total_expenses": 149072.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 542080.0,
+     "trade_margin": 0.0,
+     "validation_status": "Positive value added"
+    }
+   ],
+   "first": {
+    "added_value": 414425.0,
+    "av_pct": 85.625,
+    "average_salary": 4033.333333,
+    "avg_compensation_low": false,
+    "bank_charges": 3025.0,
+    "begin_inventory": 0.0,
+    "business_class": "Transport",
+    "business_type": "Transport",
+    "comment_expense": "",
+    "comment_inventory": "",
+    "comment_revenue": "",
+    "compensation_exceeds_production": false,
+    "employee_salary": 181500.0,
+    "employees": 15.0,
+    "end_inventory": 0.0,
+    "gross_output": 484000.0,
+    "has_cost_of_goods": false,
+    "ic_from_file": 0.0,
+    "ic_pct": 14.375,
+    "intermediate_consumption": 69575.0,
+    "operations_cost": 66550.0,
+    "operations_cost_from_ic": false,
+    "period": "Q4_2025",
+    "profit": 350900.0,
+    "profit_pct": 72.5,
+    "raw_material": 0.0,
+    "total_expenses": 133100.0,
+    "total_production_negative": false,
+    "total_production_zero": false,
+    "total_revenue": 484000.0,
+    "trade_margin": 0.0,
+    "validation_status": "Positive value added"
+   },
+   "last": {
+    "added_value": 464156.0,
+    "av_pct": 85.625,
+    "average_salary": 3764.444444,
+    "avg_compensation_low": false,
+    "bank_charges": 3388.0,
+    "begin_inventory": 0.0,
+    "business_class": "Transport",
+    "business_type": "Transport",
+    "comment_expense": "",
+    "comment_inventory": "",
+    "comment_revenue": "",
+    "compensation_exceeds_production": false,
+    "employee_salary": 203280.0,
+    "employees": 18.0,
+    "end_inventory": 0.0,
+    "gross_output": 542080.0,
+    "has_cost_of_goods": false,
+    "ic_from_file": 0.0,
+    "ic_pct": 14.375,
+    "intermediate_consumption": 77924.0,
+    "operations_cost": 74536.0,
+    "operations_cost_from_ic": false,
+    "period": "Q3_2026",
+    "profit": 393008.0,
+    "profit_pct": 72.5,
+    "raw_material": 0.0,
+    "total_expenses": 149072.0,
+    "total_production_negative": false,
+    "total_production_zero": false,
+    "total_revenue": 542080.0,
+    "trade_margin": 0.0,
+    "validation_status": "Positive value added"
+   },
+   "mode": "compare",
+   "periods": [
+    "Q4_2025",
+    "Q1_2026",
+    "Q2_2026",
+    "Q3_2026"
+   ]
+  },
+  "details": {
+   "Q1_2026": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 3267.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ],
+   "Q2_2026": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 2874.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ],
+   "Q3_2026": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 3388.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ],
+   "Q4_2025": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 3025.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ]
+  },
+  "periods": [
+   "Q4_2025",
+   "Q1_2026",
+   "Q2_2026",
+   "Q3_2026"
+  ]
+ },
+ "F109": {
+  "calc": {
+   "calcs": [
+    {
+     "added_value": 392460.0,
+     "av_pct": 84.625668,
+     "average_salary": 3875.0,
+     "avg_compensation_low": false,
+     "bank_charges": 3100.0,
+     "begin_inventory": 22320.0,
+     "business_class": "Trade",
+     "business_type": "Trade",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 186000.0,
+     "employees": 16.0,
+     "end_inventory": 24800.0,
+     "gross_output": 463760.0,
+     "has_cost_of_goods": true,
+     "ic_from_file": 0.0,
+     "ic_pct": 15.374332,
+     "intermediate_consumption": 71300.0,
+     "operations_cost": 68200.0,
+     "operations_cost_from_ic": false,
+     "period": "Q4_2025",
+     "profit": 362080.0,
+     "profit_pct": 73.0,
+     "raw_material": 34720.0,
+     "total_expenses": 136400.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 496000.0,
+     "trade_margin": 463760.0,
+     "validation_status": "Positive value added"
+    },
+    {
+     "added_value": 423162.0,
+     "av_pct": 84.604311,
+     "average_salary": 3938.823529,
+     "avg_compensation_low": false,
+     "bank_charges": 3348.0,
+     "begin_inventory": 24800.0,
+     "business_class": "Trade",
+     "business_type": "Trade",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 200880.0,
+     "employees": 17.0,
+     "end_inventory": 26784.0,
+     "gross_output": 500166.0,
+     "has_cost_of_goods": true,
+     "ic_from_file": 0.0,
+     "ic_pct": 15.395689,
+     "intermediate_consumption": 77004.0,
+     "operations_cost": 73656.0,
+     "operations_cost_from_ic": false,
+     "period": "Q1_2026",
+     "profit": 390352.0,
+     "profit_pct": 72.87037,
+     "raw_material": 37498.0,
+     "total_expenses": 147312.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 535680.0,
+     "trade_margin": 500166.0,
+     "validation_status": "Positive value added"
+    },
+    {
+     "added_value": 367257.0,
+     "av_pct": 84.428449,
+     "average_salary": 3272.222222,
+     "avg_compensation_low": false,
+     "bank_charges": 2945.0,
+     "begin_inventory": 26784.0,
+     "business_class": "Trade",
+     "business_type": "Trade",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 176700.0,
+     "employees": 18.0,
+     "end_inventory": 23560.0,
+     "gross_output": 434992.0,
+     "has_cost_of_goods": true,
+     "ic_from_file": 0.0,
+     "ic_pct": 15.571551,
+     "intermediate_consumption": 67735.0,
+     "operations_cost": 64790.0,
+     "operations_cost_from_ic": false,
+     "period": "Q2_2026",
+     "profit": 338396.0,
+     "profit_pct": 71.815789,
+     "raw_material": 32984.0,
+     "total_expenses": 129580.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 471200.0,
+     "trade_margin": 434992.0,
+     "validation_status": "Positive value added"
+    },
+    {
+     "added_value": 440994.0,
+     "av_pct": 84.668139,
+     "average_salary": 3654.736842,
+     "avg_compensation_low": false,
+     "bank_charges": 3472.0,
+     "begin_inventory": 23560.0,
+     "business_class": "Trade",
+     "business_type": "Trade",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 208320.0,
+     "employees": 19.0,
+     "end_inventory": 27776.0,
+     "gross_output": 520850.0,
+     "has_cost_of_goods": true,
+     "ic_from_file": 0.0,
+     "ic_pct": 15.331861,
+     "intermediate_consumption": 79856.0,
+     "operations_cost": 76384.0,
+     "operations_cost_from_ic": false,
+     "period": "Q3_2026",
+     "profit": 406968.0,
+     "profit_pct": 73.258929,
+     "raw_material": 38886.0,
+     "total_expenses": 152768.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 555520.0,
+     "trade_margin": 520850.0,
+     "validation_status": "Positive value added"
+    }
+   ],
+   "first": {
+    "added_value": 392460.0,
+    "av_pct": 84.625668,
+    "average_salary": 3875.0,
+    "avg_compensation_low": false,
+    "bank_charges": 3100.0,
+    "begin_inventory": 22320.0,
+    "business_class": "Trade",
+    "business_type": "Trade",
+    "comment_expense": "",
+    "comment_inventory": "",
+    "comment_revenue": "",
+    "compensation_exceeds_production": false,
+    "employee_salary": 186000.0,
+    "employees": 16.0,
+    "end_inventory": 24800.0,
+    "gross_output": 463760.0,
+    "has_cost_of_goods": true,
+    "ic_from_file": 0.0,
+    "ic_pct": 15.374332,
+    "intermediate_consumption": 71300.0,
+    "operations_cost": 68200.0,
+    "operations_cost_from_ic": false,
+    "period": "Q4_2025",
+    "profit": 362080.0,
+    "profit_pct": 73.0,
+    "raw_material": 34720.0,
+    "total_expenses": 136400.0,
+    "total_production_negative": false,
+    "total_production_zero": false,
+    "total_revenue": 496000.0,
+    "trade_margin": 463760.0,
+    "validation_status": "Positive value added"
+   },
+   "last": {
+    "added_value": 440994.0,
+    "av_pct": 84.668139,
+    "average_salary": 3654.736842,
+    "avg_compensation_low": false,
+    "bank_charges": 3472.0,
+    "begin_inventory": 23560.0,
+    "business_class": "Trade",
+    "business_type": "Trade",
+    "comment_expense": "",
+    "comment_inventory": "",
+    "comment_revenue": "",
+    "compensation_exceeds_production": false,
+    "employee_salary": 208320.0,
+    "employees": 19.0,
+    "end_inventory": 27776.0,
+    "gross_output": 520850.0,
+    "has_cost_of_goods": true,
+    "ic_from_file": 0.0,
+    "ic_pct": 15.331861,
+    "intermediate_consumption": 79856.0,
+    "operations_cost": 76384.0,
+    "operations_cost_from_ic": false,
+    "period": "Q3_2026",
+    "profit": 406968.0,
+    "profit_pct": 73.258929,
+    "raw_material": 38886.0,
+    "total_expenses": 152768.0,
+    "total_production_negative": false,
+    "total_production_zero": false,
+    "total_revenue": 555520.0,
+    "trade_margin": 520850.0,
+    "validation_status": "Positive value added"
+   },
+   "mode": "compare",
+   "periods": [
+    "Q4_2025",
+    "Q1_2026",
+    "Q2_2026",
+    "Q3_2026"
+   ]
+  },
+  "details": {
+   "Q1_2026": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 3348.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ],
+   "Q2_2026": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 2945.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ],
+   "Q3_2026": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 3472.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ],
+   "Q4_2025": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 3100.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ]
+  },
+  "periods": [
+   "Q4_2025",
+   "Q1_2026",
+   "Q2_2026",
+   "Q3_2026"
+  ]
+ },
+ "F110": {
+  "calc": {
+   "calcs": [
+    {
+     "added_value": 401955.0,
+     "av_pct": 78.731343,
+     "average_salary": 3735.294118,
+     "avg_compensation_low": false,
+     "bank_charges": 3175.0,
+     "begin_inventory": 22860.0,
+     "business_class": "Industry",
+     "business_type": "Industry",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 190500.0,
+     "employees": 17.0,
+     "end_inventory": 25400.0,
+     "gross_output": 510540.0,
+     "has_cost_of_goods": true,
+     "ic_from_file": 0.0,
+     "ic_pct": 21.268657,
+     "intermediate_consumption": 108585.0,
+     "operations_cost": 69850.0,
+     "operations_cost_from_ic": false,
+     "period": "Q4_2025",
+     "profit": 370840.0,
+     "profit_pct": 73.0,
+     "raw_material": 35560.0,
+     "total_expenses": 139700.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 508000.0,
+     "trade_margin": 0.0,
+     "validation_status": "Positive value added"
+    },
+    {
+     "added_value": 433400.0,
+     "av_pct": 78.703838,
+     "average_salary": 3810.0,
+     "avg_compensation_low": false,
+     "bank_charges": 3429.0,
+     "begin_inventory": 25400.0,
+     "business_class": "Industry",
+     "business_type": "Industry",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 205740.0,
+     "employees": 18.0,
+     "end_inventory": 27432.0,
+     "gross_output": 550672.0,
+     "has_cost_of_goods": true,
+     "ic_from_file": 0.0,
+     "ic_pct": 21.296162,
+     "intermediate_consumption": 117272.0,
+     "operations_cost": 75438.0,
+     "operations_cost_from_ic": false,
+     "period": "Q1_2026",
+     "profit": 399796.0,
+     "profit_pct": 72.87037,
+     "raw_material": 38405.0,
+     "total_expenses": 150876.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 548640.0,
+     "trade_margin": 0.0,
+     "validation_status": "Positive value added"
+    },
+    {
+     "added_value": 376142.0,
+     "av_pct": 78.47769,
+     "average_salary": 3175.0,
+     "avg_compensation_low": false,
+     "bank_charges": 3016.0,
+     "begin_inventory": 27432.0,
+     "business_class": "Industry",
+     "business_type": "Industry",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 180975.0,
+     "employees": 19.0,
+     "end_inventory": 24130.0,
+     "gross_output": 479298.0,
+     "has_cost_of_goods": true,
+     "ic_from_file": 0.0,
+     "ic_pct": 21.52231,
+     "intermediate_consumption": 103156.0,
+     "operations_cost": 66358.0,
+     "operations_cost_from_ic": false,
+     "period": "Q2_2026",
+     "profit": 346583.0,
+     "profit_pct": 71.815789,
+     "raw_material": 33782.0,
+     "total_expenses": 132715.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 482600.0,
+     "trade_margin": 0.0,
+     "validation_status": "Positive value added"
+    },
+    {
+     "added_value": 451663.0,
+     "av_pct": 78.786034,
+     "average_salary": 3556.0,
+     "avg_compensation_low": false,
+     "bank_charges": 3556.0,
+     "begin_inventory": 24130.0,
+     "business_class": "Industry",
+     "business_type": "Industry",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 213360.0,
+     "employees": 20.0,
+     "end_inventory": 28448.0,
+     "gross_output": 573278.0,
+     "has_cost_of_goods": true,
+     "ic_from_file": 0.0,
+     "ic_pct": 21.213966,
+     "intermediate_consumption": 121615.0,
+     "operations_cost": 78232.0,
+     "operations_cost_from_ic": false,
+     "period": "Q3_2026",
+     "profit": 416814.0,
+     "profit_pct": 73.258929,
+     "raw_material": 39827.0,
+     "total_expenses": 156464.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 568960.0,
+     "trade_margin": 0.0,
+     "validation_status": "Positive value added"
+    }
+   ],
+   "first": {
+    "added_value": 401955.0,
+    "av_pct": 78.731343,
+    "average_salary": 3735.294118,
+    "avg_compensation_low": false,
+    "bank_charges": 3175.0,
+    "begin_inventory": 22860.0,
+    "business_class": "Industry",
+    "business_type": "Industry",
+    "comment_expense": "",
+    "comment_inventory": "",
+    "comment_revenue": "",
+    "compensation_exceeds_production": false,
+    "employee_salary": 190500.0,
+    "employees": 17.0,
+    "end_inventory": 25400.0,
+    "gross_output": 510540.0,
+    "has_cost_of_goods": true,
+    "ic_from_file": 0.0,
+    "ic_pct": 21.268657,
+    "intermediate_consumption": 108585.0,
+    "operations_cost": 69850.0,
+    "operations_cost_from_ic": false,
+    "period": "Q4_2025",
+    "profit": 370840.0,
+    "profit_pct": 73.0,
+    "raw_material": 35560.0,
+    "total_expenses": 139700.0,
+    "total_production_negative": false,
+    "total_production_zero": false,
+    "total_revenue": 508000.0,
+    "trade_margin": 0.0,
+    "validation_status": "Positive value added"
+   },
+   "last": {
+    "added_value": 451663.0,
+    "av_pct": 78.786034,
+    "average_salary": 3556.0,
+    "avg_compensation_low": false,
+    "bank_charges": 3556.0,
+    "begin_inventory": 24130.0,
+    "business_class": "Industry",
+    "business_type": "Industry",
+    "comment_expense": "",
+    "comment_inventory": "",
+    "comment_revenue": "",
+    "compensation_exceeds_production": false,
+    "employee_salary": 213360.0,
+    "employees": 20.0,
+    "end_inventory": 28448.0,
+    "gross_output": 573278.0,
+    "has_cost_of_goods": true,
+    "ic_from_file": 0.0,
+    "ic_pct": 21.213966,
+    "intermediate_consumption": 121615.0,
+    "operations_cost": 78232.0,
+    "operations_cost_from_ic": false,
+    "period": "Q3_2026",
+    "profit": 416814.0,
+    "profit_pct": 73.258929,
+    "raw_material": 39827.0,
+    "total_expenses": 156464.0,
+    "total_production_negative": false,
+    "total_production_zero": false,
+    "total_revenue": 568960.0,
+    "trade_margin": 0.0,
+    "validation_status": "Positive value added"
+   },
+   "mode": "compare",
+   "periods": [
+    "Q4_2025",
+    "Q1_2026",
+    "Q2_2026",
+    "Q3_2026"
+   ]
+  },
+  "details": {
+   "Q1_2026": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 3429.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ],
+   "Q2_2026": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 3016.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ],
+   "Q3_2026": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 3556.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ],
+   "Q4_2025": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 3175.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ]
+  },
+  "periods": [
+   "Q4_2025",
+   "Q1_2026",
+   "Q2_2026",
+   "Q3_2026"
+  ]
+ },
+ "F111": {
+  "calc": {
+   "calcs": [
+    {
+     "added_value": 445250.0,
+     "av_pct": 85.625,
+     "average_salary": 8125.0,
+     "avg_compensation_low": false,
+     "bank_charges": 3250.0,
+     "begin_inventory": 0.0,
+     "business_class": "Construction",
+     "business_type": "Construction",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 195000.0,
+     "employees": 8.0,
+     "end_inventory": 0.0,
+     "gross_output": 520000.0,
+     "has_cost_of_goods": false,
+     "ic_from_file": 0.0,
+     "ic_pct": 14.375,
+     "intermediate_consumption": 74750.0,
+     "operations_cost": 71500.0,
+     "operations_cost_from_ic": false,
+     "period": "Q4_2025",
+     "profit": 377000.0,
+     "profit_pct": 72.5,
+     "raw_material": 0.0,
+     "total_expenses": 143000.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 520000.0,
+     "trade_margin": 0.0,
+     "validation_status": "Positive value added"
+    },
+    {
+     "added_value": 480870.0,
+     "av_pct": 85.625,
+     "average_salary": 7800.0,
+     "avg_compensation_low": false,
+     "bank_charges": 3510.0,
+     "begin_inventory": 0.0,
+     "business_class": "Construction",
+     "business_type": "Construction",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 210600.0,
+     "employees": 9.0,
+     "end_inventory": 0.0,
+     "gross_output": 561600.0,
+     "has_cost_of_goods": false,
+     "ic_from_file": 0.0,
+     "ic_pct": 14.375,
+     "intermediate_consumption": 80730.0,
+     "operations_cost": 77220.0,
+     "operations_cost_from_ic": false,
+     "period": "Q1_2026",
+     "profit": 407160.0,
+     "profit_pct": 72.5,
+     "raw_material": 0.0,
+     "total_expenses": 154440.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 561600.0,
+     "trade_margin": 0.0,
+     "validation_status": "Positive value added"
+    },
+    {
+     "added_value": 422987.0,
+     "av_pct": 85.624899,
+     "average_salary": 6175.0,
+     "avg_compensation_low": false,
+     "bank_charges": 3088.0,
+     "begin_inventory": 0.0,
+     "business_class": "Construction",
+     "business_type": "Construction",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 185250.0,
+     "employees": 10.0,
+     "end_inventory": 0.0,
+     "gross_output": 494000.0,
+     "has_cost_of_goods": false,
+     "ic_from_file": 0.0,
+     "ic_pct": 14.375101,
+     "intermediate_consumption": 71013.0,
+     "operations_cost": 67925.0,
+     "operations_cost_from_ic": false,
+     "period": "Q2_2026",
+     "profit": 358150.0,
+     "profit_pct": 72.5,
+     "raw_material": 0.0,
+     "total_expenses": 135850.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 494000.0,
+     "trade_margin": 0.0,
+     "validation_status": "Positive value added"
+    },
+    {
+     "added_value": 498680.0,
+     "av_pct": 85.625,
+     "average_salary": 6618.181818,
+     "avg_compensation_low": false,
+     "bank_charges": 3640.0,
+     "begin_inventory": 0.0,
+     "business_class": "Construction",
+     "business_type": "Construction",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 218400.0,
+     "employees": 11.0,
+     "end_inventory": 0.0,
+     "gross_output": 582400.0,
+     "has_cost_of_goods": false,
+     "ic_from_file": 0.0,
+     "ic_pct": 14.375,
+     "intermediate_consumption": 83720.0,
+     "operations_cost": 80080.0,
+     "operations_cost_from_ic": false,
+     "period": "Q3_2026",
+     "profit": 422240.0,
+     "profit_pct": 72.5,
+     "raw_material": 0.0,
+     "total_expenses": 160160.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 582400.0,
+     "trade_margin": 0.0,
+     "validation_status": "Positive value added"
+    }
+   ],
+   "first": {
+    "added_value": 445250.0,
+    "av_pct": 85.625,
+    "average_salary": 8125.0,
+    "avg_compensation_low": false,
+    "bank_charges": 3250.0,
+    "begin_inventory": 0.0,
+    "business_class": "Construction",
+    "business_type": "Construction",
+    "comment_expense": "",
+    "comment_inventory": "",
+    "comment_revenue": "",
+    "compensation_exceeds_production": false,
+    "employee_salary": 195000.0,
+    "employees": 8.0,
+    "end_inventory": 0.0,
+    "gross_output": 520000.0,
+    "has_cost_of_goods": false,
+    "ic_from_file": 0.0,
+    "ic_pct": 14.375,
+    "intermediate_consumption": 74750.0,
+    "operations_cost": 71500.0,
+    "operations_cost_from_ic": false,
+    "period": "Q4_2025",
+    "profit": 377000.0,
+    "profit_pct": 72.5,
+    "raw_material": 0.0,
+    "total_expenses": 143000.0,
+    "total_production_negative": false,
+    "total_production_zero": false,
+    "total_revenue": 520000.0,
+    "trade_margin": 0.0,
+    "validation_status": "Positive value added"
+   },
+   "last": {
+    "added_value": 498680.0,
+    "av_pct": 85.625,
+    "average_salary": 6618.181818,
+    "avg_compensation_low": false,
+    "bank_charges": 3640.0,
+    "begin_inventory": 0.0,
+    "business_class": "Construction",
+    "business_type": "Construction",
+    "comment_expense": "",
+    "comment_inventory": "",
+    "comment_revenue": "",
+    "compensation_exceeds_production": false,
+    "employee_salary": 218400.0,
+    "employees": 11.0,
+    "end_inventory": 0.0,
+    "gross_output": 582400.0,
+    "has_cost_of_goods": false,
+    "ic_from_file": 0.0,
+    "ic_pct": 14.375,
+    "intermediate_consumption": 83720.0,
+    "operations_cost": 80080.0,
+    "operations_cost_from_ic": false,
+    "period": "Q3_2026",
+    "profit": 422240.0,
+    "profit_pct": 72.5,
+    "raw_material": 0.0,
+    "total_expenses": 160160.0,
+    "total_production_negative": false,
+    "total_production_zero": false,
+    "total_revenue": 582400.0,
+    "trade_margin": 0.0,
+    "validation_status": "Positive value added"
+   },
+   "mode": "compare",
+   "periods": [
+    "Q4_2025",
+    "Q1_2026",
+    "Q2_2026",
+    "Q3_2026"
+   ]
+  },
+  "details": {
+   "Q1_2026": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 3510.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ],
+   "Q2_2026": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 3088.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ],
+   "Q3_2026": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 3640.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ],
+   "Q4_2025": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 3250.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ]
+  },
+  "periods": [
+   "Q4_2025",
+   "Q1_2026",
+   "Q2_2026",
+   "Q3_2026"
+  ]
+ },
+ "F112": {
+  "calc": {
+   "calcs": [
+    {
+     "added_value": 455525.0,
+     "av_pct": 85.625,
+     "average_salary": 7388.888889,
+     "avg_compensation_low": false,
+     "bank_charges": 3325.0,
+     "begin_inventory": 0.0,
+     "business_class": "Transport",
+     "business_type": "Transport",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 199500.0,
+     "employees": 9.0,
+     "end_inventory": 0.0,
+     "gross_output": 532000.0,
+     "has_cost_of_goods": false,
+     "ic_from_file": 0.0,
+     "ic_pct": 14.375,
+     "intermediate_consumption": 76475.0,
+     "operations_cost": 73150.0,
+     "operations_cost_from_ic": false,
+     "period": "Q4_2025",
+     "profit": 385700.0,
+     "profit_pct": 72.5,
+     "raw_material": 0.0,
+     "total_expenses": 146300.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 532000.0,
+     "trade_margin": 0.0,
+     "validation_status": "Positive value added"
+    },
+    {
+     "added_value": 491967.0,
+     "av_pct": 85.625,
+     "average_salary": 7182.0,
+     "avg_compensation_low": false,
+     "bank_charges": 3591.0,
+     "begin_inventory": 0.0,
+     "business_class": "Transport",
+     "business_type": "Transport",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 215460.0,
+     "employees": 10.0,
+     "end_inventory": 0.0,
+     "gross_output": 574560.0,
+     "has_cost_of_goods": false,
+     "ic_from_file": 0.0,
+     "ic_pct": 14.375,
+     "intermediate_consumption": 82593.0,
+     "operations_cost": 79002.0,
+     "operations_cost_from_ic": false,
+     "period": "Q1_2026",
+     "profit": 416556.0,
+     "profit_pct": 72.5,
+     "raw_material": 0.0,
+     "total_expenses": 158004.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 574560.0,
+     "trade_margin": 0.0,
+     "validation_status": "Positive value added"
+    },
+    {
+     "added_value": 432749.0,
+     "av_pct": 85.625049,
+     "average_salary": 5743.181818,
+     "avg_compensation_low": false,
+     "bank_charges": 3159.0,
+     "begin_inventory": 0.0,
+     "business_class": "Transport",
+     "business_type": "Transport",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 189525.0,
+     "employees": 11.0,
+     "end_inventory": 0.0,
+     "gross_output": 505400.0,
+     "has_cost_of_goods": false,
+     "ic_from_file": 0.0,
+     "ic_pct": 14.374951,
+     "intermediate_consumption": 72651.0,
+     "operations_cost": 69492.0,
+     "operations_cost_from_ic": false,
+     "period": "Q2_2026",
+     "profit": 366415.0,
+     "profit_pct": 72.5,
+     "raw_material": 0.0,
+     "total_expenses": 138985.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 505400.0,
+     "trade_margin": 0.0,
+     "validation_status": "Positive value added"
+    },
+    {
+     "added_value": 510188.0,
+     "av_pct": 85.625,
+     "average_salary": 6206.666667,
+     "avg_compensation_low": false,
+     "bank_charges": 3724.0,
+     "begin_inventory": 0.0,
+     "business_class": "Transport",
+     "business_type": "Transport",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 223440.0,
+     "employees": 12.0,
+     "end_inventory": 0.0,
+     "gross_output": 595840.0,
+     "has_cost_of_goods": false,
+     "ic_from_file": 0.0,
+     "ic_pct": 14.375,
+     "intermediate_consumption": 85652.0,
+     "operations_cost": 81928.0,
+     "operations_cost_from_ic": false,
+     "period": "Q3_2026",
+     "profit": 431984.0,
+     "profit_pct": 72.5,
+     "raw_material": 0.0,
+     "total_expenses": 163856.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 595840.0,
+     "trade_margin": 0.0,
+     "validation_status": "Positive value added"
+    }
+   ],
+   "first": {
+    "added_value": 455525.0,
+    "av_pct": 85.625,
+    "average_salary": 7388.888889,
+    "avg_compensation_low": false,
+    "bank_charges": 3325.0,
+    "begin_inventory": 0.0,
+    "business_class": "Transport",
+    "business_type": "Transport",
+    "comment_expense": "",
+    "comment_inventory": "",
+    "comment_revenue": "",
+    "compensation_exceeds_production": false,
+    "employee_salary": 199500.0,
+    "employees": 9.0,
+    "end_inventory": 0.0,
+    "gross_output": 532000.0,
+    "has_cost_of_goods": false,
+    "ic_from_file": 0.0,
+    "ic_pct": 14.375,
+    "intermediate_consumption": 76475.0,
+    "operations_cost": 73150.0,
+    "operations_cost_from_ic": false,
+    "period": "Q4_2025",
+    "profit": 385700.0,
+    "profit_pct": 72.5,
+    "raw_material": 0.0,
+    "total_expenses": 146300.0,
+    "total_production_negative": false,
+    "total_production_zero": false,
+    "total_revenue": 532000.0,
+    "trade_margin": 0.0,
+    "validation_status": "Positive value added"
+   },
+   "last": {
+    "added_value": 510188.0,
+    "av_pct": 85.625,
+    "average_salary": 6206.666667,
+    "avg_compensation_low": false,
+    "bank_charges": 3724.0,
+    "begin_inventory": 0.0,
+    "business_class": "Transport",
+    "business_type": "Transport",
+    "comment_expense": "",
+    "comment_inventory": "",
+    "comment_revenue": "",
+    "compensation_exceeds_production": false,
+    "employee_salary": 223440.0,
+    "employees": 12.0,
+    "end_inventory": 0.0,
+    "gross_output": 595840.0,
+    "has_cost_of_goods": false,
+    "ic_from_file": 0.0,
+    "ic_pct": 14.375,
+    "intermediate_consumption": 85652.0,
+    "operations_cost": 81928.0,
+    "operations_cost_from_ic": false,
+    "period": "Q3_2026",
+    "profit": 431984.0,
+    "profit_pct": 72.5,
+    "raw_material": 0.0,
+    "total_expenses": 163856.0,
+    "total_production_negative": false,
+    "total_production_zero": false,
+    "total_revenue": 595840.0,
+    "trade_margin": 0.0,
+    "validation_status": "Positive value added"
+   },
+   "mode": "compare",
+   "periods": [
+    "Q4_2025",
+    "Q1_2026",
+    "Q2_2026",
+    "Q3_2026"
+   ]
+  },
+  "details": {
+   "Q1_2026": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 3591.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ],
+   "Q2_2026": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 3159.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ],
+   "Q3_2026": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 3724.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ],
+   "Q4_2025": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 3325.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ]
+  },
+  "periods": [
+   "Q4_2025",
+   "Q1_2026",
+   "Q2_2026",
+   "Q3_2026"
+  ]
+ },
+ "F113": {
+  "calc": {
+   "calcs": [
+    {
+     "added_value": 430440.0,
+     "av_pct": 84.625668,
+     "average_salary": 6800.0,
+     "avg_compensation_low": false,
+     "bank_charges": 3400.0,
+     "begin_inventory": 24480.0,
+     "business_class": "Trade",
+     "business_type": "Trade",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 204000.0,
+     "employees": 10.0,
+     "end_inventory": 27200.0,
+     "gross_output": 508640.0,
+     "has_cost_of_goods": true,
+     "ic_from_file": 0.0,
+     "ic_pct": 15.374332,
+     "intermediate_consumption": 78200.0,
+     "operations_cost": 74800.0,
+     "operations_cost_from_ic": false,
+     "period": "Q4_2025",
+     "profit": 397120.0,
+     "profit_pct": 73.0,
+     "raw_material": 38080.0,
+     "total_expenses": 149600.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 544000.0,
+     "trade_margin": 508640.0,
+     "validation_status": "Positive value added"
+    },
+    {
+     "added_value": 464114.0,
+     "av_pct": 84.604335,
+     "average_salary": 6676.363636,
+     "avg_compensation_low": false,
+     "bank_charges": 3672.0,
+     "begin_inventory": 27200.0,
+     "business_class": "Trade",
+     "business_type": "Trade",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 220320.0,
+     "employees": 11.0,
+     "end_inventory": 29376.0,
+     "gross_output": 548570.0,
+     "has_cost_of_goods": true,
+     "ic_from_file": 0.0,
+     "ic_pct": 15.395665,
+     "intermediate_consumption": 84456.0,
+     "operations_cost": 80784.0,
+     "operations_cost_from_ic": false,
+     "period": "Q1_2026",
+     "profit": 428128.0,
+     "profit_pct": 72.87037,
+     "raw_material": 41126.0,
+     "total_expenses": 161568.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 587520.0,
+     "trade_margin": 548570.0,
+     "validation_status": "Positive value added"
+    },
+    {
+     "added_value": 402798.0,
+     "av_pct": 84.428449,
+     "average_salary": 5383.333333,
+     "avg_compensation_low": false,
+     "bank_charges": 3230.0,
+     "begin_inventory": 29376.0,
+     "business_class": "Trade",
+     "business_type": "Trade",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 193800.0,
+     "employees": 12.0,
+     "end_inventory": 25840.0,
+     "gross_output": 477088.0,
+     "has_cost_of_goods": true,
+     "ic_from_file": 0.0,
+     "ic_pct": 15.571551,
+     "intermediate_consumption": 74290.0,
+     "operations_cost": 71060.0,
+     "operations_cost_from_ic": false,
+     "period": "Q2_2026",
+     "profit": 371144.0,
+     "profit_pct": 71.815789,
+     "raw_material": 36176.0,
+     "total_expenses": 142120.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 516800.0,
+     "trade_margin": 477088.0,
+     "validation_status": "Positive value added"
+    },
+    {
+     "added_value": 483670.0,
+     "av_pct": 84.668116,
+     "average_salary": 5858.461538,
+     "avg_compensation_low": false,
+     "bank_charges": 3808.0,
+     "begin_inventory": 25840.0,
+     "business_class": "Trade",
+     "business_type": "Trade",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 228480.0,
+     "employees": 13.0,
+     "end_inventory": 30464.0,
+     "gross_output": 571254.0,
+     "has_cost_of_goods": true,
+     "ic_from_file": 0.0,
+     "ic_pct": 15.331884,
+     "intermediate_consumption": 87584.0,
+     "operations_cost": 83776.0,
+     "operations_cost_from_ic": false,
+     "period": "Q3_2026",
+     "profit": 446352.0,
+     "profit_pct": 73.258929,
+     "raw_material": 42650.0,
+     "total_expenses": 167552.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 609280.0,
+     "trade_margin": 571254.0,
+     "validation_status": "Positive value added"
+    }
+   ],
+   "first": {
+    "added_value": 430440.0,
+    "av_pct": 84.625668,
+    "average_salary": 6800.0,
+    "avg_compensation_low": false,
+    "bank_charges": 3400.0,
+    "begin_inventory": 24480.0,
+    "business_class": "Trade",
+    "business_type": "Trade",
+    "comment_expense": "",
+    "comment_inventory": "",
+    "comment_revenue": "",
+    "compensation_exceeds_production": false,
+    "employee_salary": 204000.0,
+    "employees": 10.0,
+    "end_inventory": 27200.0,
+    "gross_output": 508640.0,
+    "has_cost_of_goods": true,
+    "ic_from_file": 0.0,
+    "ic_pct": 15.374332,
+    "intermediate_consumption": 78200.0,
+    "operations_cost": 74800.0,
+    "operations_cost_from_ic": false,
+    "period": "Q4_2025",
+    "profit": 397120.0,
+    "profit_pct": 73.0,
+    "raw_material": 38080.0,
+    "total_expenses": 149600.0,
+    "total_production_negative": false,
+    "total_production_zero": false,
+    "total_revenue": 544000.0,
+    "trade_margin": 508640.0,
+    "validation_status": "Positive value added"
+   },
+   "last": {
+    "added_value": 483670.0,
+    "av_pct": 84.668116,
+    "average_salary": 5858.461538,
+    "avg_compensation_low": false,
+    "bank_charges": 3808.0,
+    "begin_inventory": 25840.0,
+    "business_class": "Trade",
+    "business_type": "Trade",
+    "comment_expense": "",
+    "comment_inventory": "",
+    "comment_revenue": "",
+    "compensation_exceeds_production": false,
+    "employee_salary": 228480.0,
+    "employees": 13.0,
+    "end_inventory": 30464.0,
+    "gross_output": 571254.0,
+    "has_cost_of_goods": true,
+    "ic_from_file": 0.0,
+    "ic_pct": 15.331884,
+    "intermediate_consumption": 87584.0,
+    "operations_cost": 83776.0,
+    "operations_cost_from_ic": false,
+    "period": "Q3_2026",
+    "profit": 446352.0,
+    "profit_pct": 73.258929,
+    "raw_material": 42650.0,
+    "total_expenses": 167552.0,
+    "total_production_negative": false,
+    "total_production_zero": false,
+    "total_revenue": 609280.0,
+    "trade_margin": 571254.0,
+    "validation_status": "Positive value added"
+   },
+   "mode": "compare",
+   "periods": [
+    "Q4_2025",
+    "Q1_2026",
+    "Q2_2026",
+    "Q3_2026"
+   ]
+  },
+  "details": {
+   "Q1_2026": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 3672.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ],
+   "Q2_2026": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 3230.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ],
+   "Q3_2026": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 3808.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ],
+   "Q4_2025": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 3400.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ]
+  },
+  "periods": [
+   "Q4_2025",
+   "Q1_2026",
+   "Q2_2026",
+   "Q3_2026"
+  ]
+ },
+ "F114": {
+  "calc": {
+   "calcs": [
+    {
+     "added_value": 439935.0,
+     "av_pct": 78.731343,
+     "average_salary": 6318.181818,
+     "avg_compensation_low": false,
+     "bank_charges": 3475.0,
+     "begin_inventory": 25020.0,
+     "business_class": "Industry",
+     "business_type": "Industry",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 208500.0,
+     "employees": 11.0,
+     "end_inventory": 27800.0,
+     "gross_output": 558780.0,
+     "has_cost_of_goods": true,
+     "ic_from_file": 0.0,
+     "ic_pct": 21.268657,
+     "intermediate_consumption": 118845.0,
+     "operations_cost": 76450.0,
+     "operations_cost_from_ic": false,
+     "period": "Q4_2025",
+     "profit": 405880.0,
+     "profit_pct": 73.0,
+     "raw_material": 38920.0,
+     "total_expenses": 152900.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 556000.0,
+     "trade_margin": 0.0,
+     "validation_status": "Positive value added"
+    },
+    {
+     "added_value": 474351.0,
+     "av_pct": 78.703808,
+     "average_salary": 6255.0,
+     "avg_compensation_low": false,
+     "bank_charges": 3753.0,
+     "begin_inventory": 27800.0,
+     "business_class": "Industry",
+     "business_type": "Industry",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 225180.0,
+     "employees": 12.0,
+     "end_inventory": 30024.0,
+     "gross_output": 602704.0,
+     "has_cost_of_goods": true,
+     "ic_from_file": 0.0,
+     "ic_pct": 21.296192,
+     "intermediate_consumption": 128353.0,
+     "operations_cost": 82566.0,
+     "operations_cost_from_ic": false,
+     "period": "Q1_2026",
+     "profit": 437572.0,
+     "profit_pct": 72.87037,
+     "raw_material": 42034.0,
+     "total_expenses": 165132.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 600480.0,
+     "trade_margin": 0.0,
+     "validation_status": "Positive value added"
+    },
+    {
+     "added_value": 411683.0,
+     "av_pct": 78.477695,
+     "average_salary": 5078.846154,
+     "avg_compensation_low": false,
+     "bank_charges": 3301.0,
+     "begin_inventory": 30024.0,
+     "business_class": "Industry",
+     "business_type": "Industry",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 198075.0,
+     "employees": 13.0,
+     "end_inventory": 26410.0,
+     "gross_output": 524586.0,
+     "has_cost_of_goods": true,
+     "ic_from_file": 0.0,
+     "ic_pct": 21.522305,
+     "intermediate_consumption": 112903.0,
+     "operations_cost": 72628.0,
+     "operations_cost_from_ic": false,
+     "period": "Q2_2026",
+     "profit": 379331.0,
+     "profit_pct": 71.815789,
+     "raw_material": 36974.0,
+     "total_expenses": 145255.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 528200.0,
+     "trade_margin": 0.0,
+     "validation_status": "Positive value added"
+    },
+    {
+     "added_value": 494340.0,
+     "av_pct": 78.786063,
+     "average_salary": 5560.0,
+     "avg_compensation_low": false,
+     "bank_charges": 3892.0,
+     "begin_inventory": 26410.0,
+     "business_class": "Industry",
+     "business_type": "Industry",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 233520.0,
+     "employees": 14.0,
+     "end_inventory": 31136.0,
+     "gross_output": 627446.0,
+     "has_cost_of_goods": true,
+     "ic_from_file": 0.0,
+     "ic_pct": 21.213937,
+     "intermediate_consumption": 133106.0,
+     "operations_cost": 85624.0,
+     "operations_cost_from_ic": false,
+     "period": "Q3_2026",
+     "profit": 456198.0,
+     "profit_pct": 73.258929,
+     "raw_material": 43590.0,
+     "total_expenses": 171248.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 622720.0,
+     "trade_margin": 0.0,
+     "validation_status": "Positive value added"
+    }
+   ],
+   "first": {
+    "added_value": 439935.0,
+    "av_pct": 78.731343,
+    "average_salary": 6318.181818,
+    "avg_compensation_low": false,
+    "bank_charges": 3475.0,
+    "begin_inventory": 25020.0,
+    "business_class": "Industry",
+    "business_type": "Industry",
+    "comment_expense": "",
+    "comment_inventory": "",
+    "comment_revenue": "",
+    "compensation_exceeds_production": false,
+    "employee_salary": 208500.0,
+    "employees": 11.0,
+    "end_inventory": 27800.0,
+    "gross_output": 558780.0,
+    "has_cost_of_goods": true,
+    "ic_from_file": 0.0,
+    "ic_pct": 21.268657,
+    "intermediate_consumption": 118845.0,
+    "operations_cost": 76450.0,
+    "operations_cost_from_ic": false,
+    "period": "Q4_2025",
+    "profit": 405880.0,
+    "profit_pct": 73.0,
+    "raw_material": 38920.0,
+    "total_expenses": 152900.0,
+    "total_production_negative": false,
+    "total_production_zero": false,
+    "total_revenue": 556000.0,
+    "trade_margin": 0.0,
+    "validation_status": "Positive value added"
+   },
+   "last": {
+    "added_value": 494340.0,
+    "av_pct": 78.786063,
+    "average_salary": 5560.0,
+    "avg_compensation_low": false,
+    "bank_charges": 3892.0,
+    "begin_inventory": 26410.0,
+    "business_class": "Industry",
+    "business_type": "Industry",
+    "comment_expense": "",
+    "comment_inventory": "",
+    "comment_revenue": "",
+    "compensation_exceeds_production": false,
+    "employee_salary": 233520.0,
+    "employees": 14.0,
+    "end_inventory": 31136.0,
+    "gross_output": 627446.0,
+    "has_cost_of_goods": true,
+    "ic_from_file": 0.0,
+    "ic_pct": 21.213937,
+    "intermediate_consumption": 133106.0,
+    "operations_cost": 85624.0,
+    "operations_cost_from_ic": false,
+    "period": "Q3_2026",
+    "profit": 456198.0,
+    "profit_pct": 73.258929,
+    "raw_material": 43590.0,
+    "total_expenses": 171248.0,
+    "total_production_negative": false,
+    "total_production_zero": false,
+    "total_revenue": 622720.0,
+    "trade_margin": 0.0,
+    "validation_status": "Positive value added"
+   },
+   "mode": "compare",
+   "periods": [
+    "Q4_2025",
+    "Q1_2026",
+    "Q2_2026",
+    "Q3_2026"
+   ]
+  },
+  "details": {
+   "Q1_2026": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 3753.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ],
+   "Q2_2026": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 3301.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ],
+   "Q3_2026": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 3892.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ],
+   "Q4_2025": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 3475.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ]
+  },
+  "periods": [
+   "Q4_2025",
+   "Q1_2026",
+   "Q2_2026",
+   "Q3_2026"
+  ]
+ },
+ "F115": {
+  "calc": {
+   "calcs": [
+    {
+     "added_value": 486350.0,
+     "av_pct": 85.625,
+     "average_salary": 5916.666667,
+     "avg_compensation_low": false,
+     "bank_charges": 3550.0,
+     "begin_inventory": 0.0,
+     "business_class": "Construction",
+     "business_type": "Construction",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 213000.0,
+     "employees": 12.0,
+     "end_inventory": 0.0,
+     "gross_output": 568000.0,
+     "has_cost_of_goods": false,
+     "ic_from_file": 0.0,
+     "ic_pct": 14.375,
+     "intermediate_consumption": 81650.0,
+     "operations_cost": 78100.0,
+     "operations_cost_from_ic": false,
+     "period": "Q4_2025",
+     "profit": 411800.0,
+     "profit_pct": 72.5,
+     "raw_material": 0.0,
+     "total_expenses": 156200.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 568000.0,
+     "trade_margin": 0.0,
+     "validation_status": "Positive value added"
+    },
+    {
+     "added_value": 525258.0,
+     "av_pct": 85.625,
+     "average_salary": 5898.461538,
+     "avg_compensation_low": false,
+     "bank_charges": 3834.0,
+     "begin_inventory": 0.0,
+     "business_class": "Construction",
+     "business_type": "Construction",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 230040.0,
+     "employees": 13.0,
+     "end_inventory": 0.0,
+     "gross_output": 613440.0,
+     "has_cost_of_goods": false,
+     "ic_from_file": 0.0,
+     "ic_pct": 14.375,
+     "intermediate_consumption": 88182.0,
+     "operations_cost": 84348.0,
+     "operations_cost_from_ic": false,
+     "period": "Q1_2026",
+     "profit": 444744.0,
+     "profit_pct": 72.5,
+     "raw_material": 0.0,
+     "total_expenses": 168696.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 613440.0,
+     "trade_margin": 0.0,
+     "validation_status": "Positive value added"
+    },
+    {
+     "added_value": 462033.0,
+     "av_pct": 85.625093,
+     "average_salary": 4817.857143,
+     "avg_compensation_low": false,
+     "bank_charges": 3372.0,
+     "begin_inventory": 5000.0,
+     "business_class": "Construction",
+     "business_type": "Construction",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 202350.0,
+     "employees": 14.0,
+     "end_inventory": 0.0,
+     "gross_output": 539600.0,
+     "has_cost_of_goods": false,
+     "ic_from_file": 0.0,
+     "ic_pct": 14.374907,
+     "intermediate_consumption": 77567.0,
+     "operations_cost": 74195.0,
+     "operations_cost_from_ic": false,
+     "period": "Q2_2026",
+     "profit": 391210.0,
+     "profit_pct": 72.5,
+     "raw_material": 0.0,
+     "total_expenses": 148390.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 539600.0,
+     "trade_margin": 0.0,
+     "validation_status": "Positive value added"
+    },
+    {
+     "added_value": 544712.0,
+     "av_pct": 85.625,
+     "average_salary": 5301.333333,
+     "avg_compensation_low": false,
+     "bank_charges": 3976.0,
+     "begin_inventory": 0.0,
+     "business_class": "Construction",
+     "business_type": "Construction",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 238560.0,
+     "employees": 15.0,
+     "end_inventory": 0.0,
+     "gross_output": 636160.0,
+     "has_cost_of_goods": false,
+     "ic_from_file": 0.0,
+     "ic_pct": 14.375,
+     "intermediate_consumption": 91448.0,
+     "operations_cost": 87472.0,
+     "operations_cost_from_ic": false,
+     "period": "Q3_2026",
+     "profit": 461216.0,
+     "profit_pct": 72.5,
+     "raw_material": 0.0,
+     "total_expenses": 174944.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 636160.0,
+     "trade_margin": 0.0,
+     "validation_status": "Positive value added"
+    }
+   ],
+   "first": {
+    "added_value": 486350.0,
+    "av_pct": 85.625,
+    "average_salary": 5916.666667,
+    "avg_compensation_low": false,
+    "bank_charges": 3550.0,
+    "begin_inventory": 0.0,
+    "business_class": "Construction",
+    "business_type": "Construction",
+    "comment_expense": "",
+    "comment_inventory": "",
+    "comment_revenue": "",
+    "compensation_exceeds_production": false,
+    "employee_salary": 213000.0,
+    "employees": 12.0,
+    "end_inventory": 0.0,
+    "gross_output": 568000.0,
+    "has_cost_of_goods": false,
+    "ic_from_file": 0.0,
+    "ic_pct": 14.375,
+    "intermediate_consumption": 81650.0,
+    "operations_cost": 78100.0,
+    "operations_cost_from_ic": false,
+    "period": "Q4_2025",
+    "profit": 411800.0,
+    "profit_pct": 72.5,
+    "raw_material": 0.0,
+    "total_expenses": 156200.0,
+    "total_production_negative": false,
+    "total_production_zero": false,
+    "total_revenue": 568000.0,
+    "trade_margin": 0.0,
+    "validation_status": "Positive value added"
+   },
+   "last": {
+    "added_value": 544712.0,
+    "av_pct": 85.625,
+    "average_salary": 5301.333333,
+    "avg_compensation_low": false,
+    "bank_charges": 3976.0,
+    "begin_inventory": 0.0,
+    "business_class": "Construction",
+    "business_type": "Construction",
+    "comment_expense": "",
+    "comment_inventory": "",
+    "comment_revenue": "",
+    "compensation_exceeds_production": false,
+    "employee_salary": 238560.0,
+    "employees": 15.0,
+    "end_inventory": 0.0,
+    "gross_output": 636160.0,
+    "has_cost_of_goods": false,
+    "ic_from_file": 0.0,
+    "ic_pct": 14.375,
+    "intermediate_consumption": 91448.0,
+    "operations_cost": 87472.0,
+    "operations_cost_from_ic": false,
+    "period": "Q3_2026",
+    "profit": 461216.0,
+    "profit_pct": 72.5,
+    "raw_material": 0.0,
+    "total_expenses": 174944.0,
+    "total_production_negative": false,
+    "total_production_zero": false,
+    "total_revenue": 636160.0,
+    "trade_margin": 0.0,
+    "validation_status": "Positive value added"
+   },
+   "mode": "compare",
+   "periods": [
+    "Q4_2025",
+    "Q1_2026",
+    "Q2_2026",
+    "Q3_2026"
+   ]
+  },
+  "details": {
+   "Q1_2026": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 3834.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ],
+   "Q2_2026": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 3372.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ],
+   "Q3_2026": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 3976.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ],
+   "Q4_2025": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 3550.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ]
+  },
+  "periods": [
+   "Q4_2025",
+   "Q1_2026",
+   "Q2_2026",
+   "Q3_2026"
+  ]
+ },
+ "F116": {
+  "calc": {
+   "calcs": [
+    {
+     "added_value": 496625.0,
+     "av_pct": 85.625,
+     "average_salary": 5576.923077,
+     "avg_compensation_low": false,
+     "bank_charges": 3625.0,
+     "begin_inventory": 0.0,
+     "business_class": "Transport",
+     "business_type": "Transport",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 217500.0,
+     "employees": 13.0,
+     "end_inventory": 0.0,
+     "gross_output": 580000.0,
+     "has_cost_of_goods": false,
+     "ic_from_file": 0.0,
+     "ic_pct": 14.375,
+     "intermediate_consumption": 83375.0,
+     "operations_cost": 79750.0,
+     "operations_cost_from_ic": false,
+     "period": "Q4_2025",
+     "profit": 420500.0,
+     "profit_pct": 72.5,
+     "raw_material": 0.0,
+     "total_expenses": 159500.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 580000.0,
+     "trade_margin": 0.0,
+     "validation_status": "Positive value added"
+    },
+    {
+     "added_value": 536355.0,
+     "av_pct": 85.625,
+     "average_salary": 5592.857143,
+     "avg_compensation_low": false,
+     "bank_charges": 3915.0,
+     "begin_inventory": 0.0,
+     "business_class": "Transport",
+     "business_type": "Transport",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 234900.0,
+     "employees": 14.0,
+     "end_inventory": 0.0,
+     "gross_output": 626400.0,
+     "has_cost_of_goods": false,
+     "ic_from_file": 0.0,
+     "ic_pct": 14.375,
+     "intermediate_consumption": 90045.0,
+     "operations_cost": 86130.0,
+     "operations_cost_from_ic": false,
+     "period": "Q1_2026",
+     "profit": 454140.0,
+     "profit_pct": 72.5,
+     "raw_material": 0.0,
+     "total_expenses": 172260.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 626400.0,
+     "trade_margin": 0.0,
+     "validation_status": "Positive value added"
+    },
+    {
+     "added_value": 471794.0,
+     "av_pct": 85.625045,
+     "average_salary": 4591.666667,
+     "avg_compensation_low": false,
+     "bank_charges": 3444.0,
+     "begin_inventory": 0.0,
+     "business_class": "Transport",
+     "business_type": "Transport",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 206625.0,
+     "employees": 15.0,
+     "end_inventory": 0.0,
+     "gross_output": 551000.0,
+     "has_cost_of_goods": false,
+     "ic_from_file": 0.0,
+     "ic_pct": 14.374955,
+     "intermediate_consumption": 79206.0,
+     "operations_cost": 75762.0,
+     "operations_cost_from_ic": false,
+     "period": "Q2_2026",
+     "profit": 399475.0,
+     "profit_pct": 72.5,
+     "raw_material": 0.0,
+     "total_expenses": 151525.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 551000.0,
+     "trade_margin": 0.0,
+     "validation_status": "Positive value added"
+    },
+    {
+     "added_value": 556220.0,
+     "av_pct": 85.625,
+     "average_salary": 5075.0,
+     "avg_compensation_low": false,
+     "bank_charges": 4060.0,
+     "begin_inventory": 0.0,
+     "business_class": "Transport",
+     "business_type": "Transport",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 243600.0,
+     "employees": 16.0,
+     "end_inventory": 0.0,
+     "gross_output": 649600.0,
+     "has_cost_of_goods": false,
+     "ic_from_file": 0.0,
+     "ic_pct": 14.375,
+     "intermediate_consumption": 93380.0,
+     "operations_cost": 89320.0,
+     "operations_cost_from_ic": false,
+     "period": "Q3_2026",
+     "profit": 470960.0,
+     "profit_pct": 72.5,
+     "raw_material": 0.0,
+     "total_expenses": 178640.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 649600.0,
+     "trade_margin": 0.0,
+     "validation_status": "Positive value added"
+    }
+   ],
+   "first": {
+    "added_value": 496625.0,
+    "av_pct": 85.625,
+    "average_salary": 5576.923077,
+    "avg_compensation_low": false,
+    "bank_charges": 3625.0,
+    "begin_inventory": 0.0,
+    "business_class": "Transport",
+    "business_type": "Transport",
+    "comment_expense": "",
+    "comment_inventory": "",
+    "comment_revenue": "",
+    "compensation_exceeds_production": false,
+    "employee_salary": 217500.0,
+    "employees": 13.0,
+    "end_inventory": 0.0,
+    "gross_output": 580000.0,
+    "has_cost_of_goods": false,
+    "ic_from_file": 0.0,
+    "ic_pct": 14.375,
+    "intermediate_consumption": 83375.0,
+    "operations_cost": 79750.0,
+    "operations_cost_from_ic": false,
+    "period": "Q4_2025",
+    "profit": 420500.0,
+    "profit_pct": 72.5,
+    "raw_material": 0.0,
+    "total_expenses": 159500.0,
+    "total_production_negative": false,
+    "total_production_zero": false,
+    "total_revenue": 580000.0,
+    "trade_margin": 0.0,
+    "validation_status": "Positive value added"
+   },
+   "last": {
+    "added_value": 556220.0,
+    "av_pct": 85.625,
+    "average_salary": 5075.0,
+    "avg_compensation_low": false,
+    "bank_charges": 4060.0,
+    "begin_inventory": 0.0,
+    "business_class": "Transport",
+    "business_type": "Transport",
+    "comment_expense": "",
+    "comment_inventory": "",
+    "comment_revenue": "",
+    "compensation_exceeds_production": false,
+    "employee_salary": 243600.0,
+    "employees": 16.0,
+    "end_inventory": 0.0,
+    "gross_output": 649600.0,
+    "has_cost_of_goods": false,
+    "ic_from_file": 0.0,
+    "ic_pct": 14.375,
+    "intermediate_consumption": 93380.0,
+    "operations_cost": 89320.0,
+    "operations_cost_from_ic": false,
+    "period": "Q3_2026",
+    "profit": 470960.0,
+    "profit_pct": 72.5,
+    "raw_material": 0.0,
+    "total_expenses": 178640.0,
+    "total_production_negative": false,
+    "total_production_zero": false,
+    "total_revenue": 649600.0,
+    "trade_margin": 0.0,
+    "validation_status": "Positive value added"
+   },
+   "mode": "compare",
+   "periods": [
+    "Q4_2025",
+    "Q1_2026",
+    "Q2_2026",
+    "Q3_2026"
+   ]
+  },
+  "details": {
+   "Q1_2026": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 3915.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ],
+   "Q2_2026": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 3444.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ],
+   "Q3_2026": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 4060.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ],
+   "Q4_2025": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 3625.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ]
+  },
+  "periods": [
+   "Q4_2025",
+   "Q1_2026",
+   "Q2_2026",
+   "Q3_2026"
+  ]
+ },
+ "F117": {
+  "calc": {
+   "calcs": [
+    {
+     "added_value": 468420.0,
+     "av_pct": 84.625668,
+     "average_salary": 5285.714286,
+     "avg_compensation_low": false,
+     "bank_charges": 3700.0,
+     "begin_inventory": 26640.0,
+     "business_class": "Trade",
+     "business_type": "Trade",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 222000.0,
+     "employees": 14.0,
+     "end_inventory": 29600.0,
+     "gross_output": 553520.0,
+     "has_cost_of_goods": true,
+     "ic_from_file": 0.0,
+     "ic_pct": 15.374332,
+     "intermediate_consumption": 85100.0,
+     "operations_cost": 81400.0,
+     "operations_cost_from_ic": false,
+     "period": "Q4_2025",
+     "profit": 432160.0,
+     "profit_pct": 73.0,
+     "raw_material": 41440.0,
+     "total_expenses": 162800.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 592000.0,
+     "trade_margin": 553520.0,
+     "validation_status": "Positive value added"
+    },
+    {
+     "added_value": 505065.0,
+     "av_pct": 84.604329,
+     "average_salary": 5328.0,
+     "avg_compensation_low": false,
+     "bank_charges": 3996.0,
+     "begin_inventory": 29600.0,
+     "business_class": "Trade",
+     "business_type": "Trade",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 239760.0,
+     "employees": 15.0,
+     "end_inventory": 31968.0,
+     "gross_output": 596973.0,
+     "has_cost_of_goods": true,
+     "ic_from_file": 0.0,
+     "ic_pct": 15.395671,
+     "intermediate_consumption": 91908.0,
+     "operations_cost": 87912.0,
+     "operations_cost_from_ic": false,
+     "period": "Q1_2026",
+     "profit": 465904.0,
+     "profit_pct": 72.87037,
+     "raw_material": 44755.0,
+     "total_expenses": 175824.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 639360.0,
+     "trade_margin": 596973.0,
+     "validation_status": "Positive value added"
+    },
+    {
+     "added_value": 438339.0,
+     "av_pct": 84.428449,
+     "average_salary": 4393.75,
+     "avg_compensation_low": false,
+     "bank_charges": 3515.0,
+     "begin_inventory": 31968.0,
+     "business_class": "Trade",
+     "business_type": "Trade",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 210900.0,
+     "employees": 16.0,
+     "end_inventory": 28120.0,
+     "gross_output": 519184.0,
+     "has_cost_of_goods": true,
+     "ic_from_file": 0.0,
+     "ic_pct": 15.571551,
+     "intermediate_consumption": 80845.0,
+     "operations_cost": 77330.0,
+     "operations_cost_from_ic": false,
+     "period": "Q2_2026",
+     "profit": 403892.0,
+     "profit_pct": 71.815789,
+     "raw_material": 39368.0,
+     "total_expenses": 154660.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 562400.0,
+     "trade_margin": 519184.0,
+     "validation_status": "Positive value added"
+    },
+    {
+     "added_value": 526347.0,
+     "av_pct": 84.668122,
+     "average_salary": 4875.294118,
+     "avg_compensation_low": false,
+     "bank_charges": 4144.0,
+     "begin_inventory": 28120.0,
+     "business_class": "Trade",
+     "business_type": "Trade",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 248640.0,
+     "employees": 17.0,
+     "end_inventory": 33152.0,
+     "gross_output": 621659.0,
+     "has_cost_of_goods": true,
+     "ic_from_file": 0.0,
+     "ic_pct": 15.331878,
+     "intermediate_consumption": 95312.0,
+     "operations_cost": 91168.0,
+     "operations_cost_from_ic": false,
+     "period": "Q3_2026",
+     "profit": 485736.0,
+     "profit_pct": 73.258929,
+     "raw_material": 46413.0,
+     "total_expenses": 182336.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 663040.0,
+     "trade_margin": 621659.0,
+     "validation_status": "Positive value added"
+    }
+   ],
+   "first": {
+    "added_value": 468420.0,
+    "av_pct": 84.625668,
+    "average_salary": 5285.714286,
+    "avg_compensation_low": false,
+    "bank_charges": 3700.0,
+    "begin_inventory": 26640.0,
+    "business_class": "Trade",
+    "business_type": "Trade",
+    "comment_expense": "",
+    "comment_inventory": "",
+    "comment_revenue": "",
+    "compensation_exceeds_production": false,
+    "employee_salary": 222000.0,
+    "employees": 14.0,
+    "end_inventory": 29600.0,
+    "gross_output": 553520.0,
+    "has_cost_of_goods": true,
+    "ic_from_file": 0.0,
+    "ic_pct": 15.374332,
+    "intermediate_consumption": 85100.0,
+    "operations_cost": 81400.0,
+    "operations_cost_from_ic": false,
+    "period": "Q4_2025",
+    "profit": 432160.0,
+    "profit_pct": 73.0,
+    "raw_material": 41440.0,
+    "total_expenses": 162800.0,
+    "total_production_negative": false,
+    "total_production_zero": false,
+    "total_revenue": 592000.0,
+    "trade_margin": 553520.0,
+    "validation_status": "Positive value added"
+   },
+   "last": {
+    "added_value": 526347.0,
+    "av_pct": 84.668122,
+    "average_salary": 4875.294118,
+    "avg_compensation_low": false,
+    "bank_charges": 4144.0,
+    "begin_inventory": 28120.0,
+    "business_class": "Trade",
+    "business_type": "Trade",
+    "comment_expense": "",
+    "comment_inventory": "",
+    "comment_revenue": "",
+    "compensation_exceeds_production": false,
+    "employee_salary": 248640.0,
+    "employees": 17.0,
+    "end_inventory": 33152.0,
+    "gross_output": 621659.0,
+    "has_cost_of_goods": true,
+    "ic_from_file": 0.0,
+    "ic_pct": 15.331878,
+    "intermediate_consumption": 95312.0,
+    "operations_cost": 91168.0,
+    "operations_cost_from_ic": false,
+    "period": "Q3_2026",
+    "profit": 485736.0,
+    "profit_pct": 73.258929,
+    "raw_material": 46413.0,
+    "total_expenses": 182336.0,
+    "total_production_negative": false,
+    "total_production_zero": false,
+    "total_revenue": 663040.0,
+    "trade_margin": 621659.0,
+    "validation_status": "Positive value added"
+   },
+   "mode": "compare",
+   "periods": [
+    "Q4_2025",
+    "Q1_2026",
+    "Q2_2026",
+    "Q3_2026"
+   ]
+  },
+  "details": {
+   "Q1_2026": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 3996.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ],
+   "Q2_2026": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 3515.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ],
+   "Q3_2026": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 4144.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ],
+   "Q4_2025": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 3700.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ]
+  },
+  "periods": [
+   "Q4_2025",
+   "Q1_2026",
+   "Q2_2026",
+   "Q3_2026"
+  ]
+ },
+ "F118": {
+  "calc": {
+   "calcs": [
+    {
+     "added_value": 477915.0,
+     "av_pct": 78.731343,
+     "average_salary": 5033.333333,
+     "avg_compensation_low": false,
+     "bank_charges": 3775.0,
+     "begin_inventory": 27180.0,
+     "business_class": "Industry",
+     "business_type": "Industry",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 226500.0,
+     "employees": 15.0,
+     "end_inventory": 30200.0,
+     "gross_output": 607020.0,
+     "has_cost_of_goods": true,
+     "ic_from_file": 0.0,
+     "ic_pct": 21.268657,
+     "intermediate_consumption": 129105.0,
+     "operations_cost": 83050.0,
+     "operations_cost_from_ic": false,
+     "period": "Q4_2025",
+     "profit": 440920.0,
+     "profit_pct": 73.0,
+     "raw_material": 42280.0,
+     "total_expenses": 166100.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 604000.0,
+     "trade_margin": 0.0,
+     "validation_status": "Positive value added"
+    },
+    {
+     "added_value": 515303.0,
+     "av_pct": 78.703936,
+     "average_salary": 5096.25,
+     "avg_compensation_low": false,
+     "bank_charges": 4077.0,
+     "begin_inventory": 30200.0,
+     "business_class": "Industry",
+     "business_type": "Industry",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 244620.0,
+     "employees": 16.0,
+     "end_inventory": 32616.0,
+     "gross_output": 654736.0,
+     "has_cost_of_goods": true,
+     "ic_from_file": 0.0,
+     "ic_pct": 21.296064,
+     "intermediate_consumption": 139433.0,
+     "operations_cost": 89694.0,
+     "operations_cost_from_ic": false,
+     "period": "Q1_2026",
+     "profit": 475348.0,
+     "profit_pct": 72.87037,
+     "raw_material": 45662.0,
+     "total_expenses": 179388.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 652320.0,
+     "trade_margin": 0.0,
+     "validation_status": "Positive value added"
+    },
+    {
+     "added_value": 447224.0,
+     "av_pct": 78.477699,
+     "average_salary": 4219.117647,
+     "avg_compensation_low": false,
+     "bank_charges": 3586.0,
+     "begin_inventory": 32616.0,
+     "business_class": "Industry",
+     "business_type": "Industry",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 215175.0,
+     "employees": 17.0,
+     "end_inventory": 28690.0,
+     "gross_output": 569874.0,
+     "has_cost_of_goods": true,
+     "ic_from_file": 0.0,
+     "ic_pct": 21.522301,
+     "intermediate_consumption": 122650.0,
+     "operations_cost": 78898.0,
+     "operations_cost_from_ic": false,
+     "period": "Q2_2026",
+     "profit": 412079.0,
+     "profit_pct": 71.815789,
+     "raw_material": 40166.0,
+     "total_expenses": 157795.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 573800.0,
+     "trade_margin": 0.0,
+     "validation_status": "Positive value added"
+    },
+    {
+     "added_value": 537016.0,
+     "av_pct": 78.78594,
+     "average_salary": 4697.777778,
+     "avg_compensation_low": false,
+     "bank_charges": 4228.0,
+     "begin_inventory": 28690.0,
+     "business_class": "Industry",
+     "business_type": "Industry",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 253680.0,
+     "employees": 18.0,
+     "end_inventory": 33824.0,
+     "gross_output": 681614.0,
+     "has_cost_of_goods": true,
+     "ic_from_file": 0.0,
+     "ic_pct": 21.21406,
+     "intermediate_consumption": 144598.0,
+     "operations_cost": 93016.0,
+     "operations_cost_from_ic": false,
+     "period": "Q3_2026",
+     "profit": 495582.0,
+     "profit_pct": 73.258929,
+     "raw_material": 47354.0,
+     "total_expenses": 186032.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 676480.0,
+     "trade_margin": 0.0,
+     "validation_status": "Positive value added"
+    }
+   ],
+   "first": {
+    "added_value": 477915.0,
+    "av_pct": 78.731343,
+    "average_salary": 5033.333333,
+    "avg_compensation_low": false,
+    "bank_charges": 3775.0,
+    "begin_inventory": 27180.0,
+    "business_class": "Industry",
+    "business_type": "Industry",
+    "comment_expense": "",
+    "comment_inventory": "",
+    "comment_revenue": "",
+    "compensation_exceeds_production": false,
+    "employee_salary": 226500.0,
+    "employees": 15.0,
+    "end_inventory": 30200.0,
+    "gross_output": 607020.0,
+    "has_cost_of_goods": true,
+    "ic_from_file": 0.0,
+    "ic_pct": 21.268657,
+    "intermediate_consumption": 129105.0,
+    "operations_cost": 83050.0,
+    "operations_cost_from_ic": false,
+    "period": "Q4_2025",
+    "profit": 440920.0,
+    "profit_pct": 73.0,
+    "raw_material": 42280.0,
+    "total_expenses": 166100.0,
+    "total_production_negative": false,
+    "total_production_zero": false,
+    "total_revenue": 604000.0,
+    "trade_margin": 0.0,
+    "validation_status": "Positive value added"
+   },
+   "last": {
+    "added_value": 537016.0,
+    "av_pct": 78.78594,
+    "average_salary": 4697.777778,
+    "avg_compensation_low": false,
+    "bank_charges": 4228.0,
+    "begin_inventory": 28690.0,
+    "business_class": "Industry",
+    "business_type": "Industry",
+    "comment_expense": "",
+    "comment_inventory": "",
+    "comment_revenue": "",
+    "compensation_exceeds_production": false,
+    "employee_salary": 253680.0,
+    "employees": 18.0,
+    "end_inventory": 33824.0,
+    "gross_output": 681614.0,
+    "has_cost_of_goods": true,
+    "ic_from_file": 0.0,
+    "ic_pct": 21.21406,
+    "intermediate_consumption": 144598.0,
+    "operations_cost": 93016.0,
+    "operations_cost_from_ic": false,
+    "period": "Q3_2026",
+    "profit": 495582.0,
+    "profit_pct": 73.258929,
+    "raw_material": 47354.0,
+    "total_expenses": 186032.0,
+    "total_production_negative": false,
+    "total_production_zero": false,
+    "total_revenue": 676480.0,
+    "trade_margin": 0.0,
+    "validation_status": "Positive value added"
+   },
+   "mode": "compare",
+   "periods": [
+    "Q4_2025",
+    "Q1_2026",
+    "Q2_2026",
+    "Q3_2026"
+   ]
+  },
+  "details": {
+   "Q1_2026": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 4077.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ],
+   "Q2_2026": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 3586.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ],
+   "Q3_2026": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 4228.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ],
+   "Q4_2025": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 3775.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ]
+  },
+  "periods": [
+   "Q4_2025",
+   "Q1_2026",
+   "Q2_2026",
+   "Q3_2026"
+  ]
+ },
+ "F119": {
+  "calc": {
+   "calcs": [
+    {
+     "added_value": 527450.0,
+     "av_pct": 85.625,
+     "average_salary": 4812.5,
+     "avg_compensation_low": false,
+     "bank_charges": 3850.0,
+     "begin_inventory": 0.0,
+     "business_class": "Construction",
+     "business_type": "Construction",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 231000.0,
+     "employees": 16.0,
+     "end_inventory": 0.0,
+     "gross_output": 616000.0,
+     "has_cost_of_goods": false,
+     "ic_from_file": 0.0,
+     "ic_pct": 14.375,
+     "intermediate_consumption": 88550.0,
+     "operations_cost": 84700.0,
+     "operations_cost_from_ic": false,
+     "period": "Q4_2025",
+     "profit": 446600.0,
+     "profit_pct": 72.5,
+     "raw_material": 0.0,
+     "total_expenses": 169400.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 616000.0,
+     "trade_margin": 0.0,
+     "validation_status": "Positive value added"
+    },
+    {
+     "added_value": 569646.0,
+     "av_pct": 85.625,
+     "average_salary": 4891.764706,
+     "avg_compensation_low": false,
+     "bank_charges": 4158.0,
+     "begin_inventory": 0.0,
+     "business_class": "Construction",
+     "business_type": "Construction",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 249480.0,
+     "employees": 17.0,
+     "end_inventory": 0.0,
+     "gross_output": 665280.0,
+     "has_cost_of_goods": false,
+     "ic_from_file": 0.0,
+     "ic_pct": 14.375,
+     "intermediate_consumption": 95634.0,
+     "operations_cost": 91476.0,
+     "operations_cost_from_ic": false,
+     "period": "Q1_2026",
+     "profit": 482328.0,
+     "profit_pct": 72.5,
+     "raw_material": 0.0,
+     "total_expenses": 182952.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 665280.0,
+     "trade_margin": 0.0,
+     "validation_status": "Positive value added"
+    },
+    {
+     "added_value": 501077.0,
+     "av_pct": 85.624915,
+     "average_salary": 4063.888889,
+     "avg_compensation_low": false,
+     "bank_charges": 3658.0,
+     "begin_inventory": 0.0,
+     "business_class": "Construction",
+     "business_type": "Construction",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 219450.0,
+     "employees": 18.0,
+     "end_inventory": 0.0,
+     "gross_output": 585200.0,
+     "has_cost_of_goods": false,
+     "ic_from_file": 0.0,
+     "ic_pct": 14.375085,
+     "intermediate_consumption": 84123.0,
+     "operations_cost": 80465.0,
+     "operations_cost_from_ic": false,
+     "period": "Q2_2026",
+     "profit": 424270.0,
+     "profit_pct": 72.5,
+     "raw_material": 0.0,
+     "total_expenses": 160930.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 585200.0,
+     "trade_margin": 0.0,
+     "validation_status": "Positive value added"
+    },
+    {
+     "added_value": 590744.0,
+     "av_pct": 85.625,
+     "average_salary": 4538.947368,
+     "avg_compensation_low": false,
+     "bank_charges": 4312.0,
+     "begin_inventory": 0.0,
+     "business_class": "Construction",
+     "business_type": "Construction",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 258720.0,
+     "employees": 19.0,
+     "end_inventory": 0.0,
+     "gross_output": 689920.0,
+     "has_cost_of_goods": false,
+     "ic_from_file": 0.0,
+     "ic_pct": 14.375,
+     "intermediate_consumption": 99176.0,
+     "operations_cost": 94864.0,
+     "operations_cost_from_ic": false,
+     "period": "Q3_2026",
+     "profit": 500192.0,
+     "profit_pct": 72.5,
+     "raw_material": 0.0,
+     "total_expenses": 189728.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 689920.0,
+     "trade_margin": 0.0,
+     "validation_status": "Positive value added"
+    }
+   ],
+   "first": {
+    "added_value": 527450.0,
+    "av_pct": 85.625,
+    "average_salary": 4812.5,
+    "avg_compensation_low": false,
+    "bank_charges": 3850.0,
+    "begin_inventory": 0.0,
+    "business_class": "Construction",
+    "business_type": "Construction",
+    "comment_expense": "",
+    "comment_inventory": "",
+    "comment_revenue": "",
+    "compensation_exceeds_production": false,
+    "employee_salary": 231000.0,
+    "employees": 16.0,
+    "end_inventory": 0.0,
+    "gross_output": 616000.0,
+    "has_cost_of_goods": false,
+    "ic_from_file": 0.0,
+    "ic_pct": 14.375,
+    "intermediate_consumption": 88550.0,
+    "operations_cost": 84700.0,
+    "operations_cost_from_ic": false,
+    "period": "Q4_2025",
+    "profit": 446600.0,
+    "profit_pct": 72.5,
+    "raw_material": 0.0,
+    "total_expenses": 169400.0,
+    "total_production_negative": false,
+    "total_production_zero": false,
+    "total_revenue": 616000.0,
+    "trade_margin": 0.0,
+    "validation_status": "Positive value added"
+   },
+   "last": {
+    "added_value": 590744.0,
+    "av_pct": 85.625,
+    "average_salary": 4538.947368,
+    "avg_compensation_low": false,
+    "bank_charges": 4312.0,
+    "begin_inventory": 0.0,
+    "business_class": "Construction",
+    "business_type": "Construction",
+    "comment_expense": "",
+    "comment_inventory": "",
+    "comment_revenue": "",
+    "compensation_exceeds_production": false,
+    "employee_salary": 258720.0,
+    "employees": 19.0,
+    "end_inventory": 0.0,
+    "gross_output": 689920.0,
+    "has_cost_of_goods": false,
+    "ic_from_file": 0.0,
+    "ic_pct": 14.375,
+    "intermediate_consumption": 99176.0,
+    "operations_cost": 94864.0,
+    "operations_cost_from_ic": false,
+    "period": "Q3_2026",
+    "profit": 500192.0,
+    "profit_pct": 72.5,
+    "raw_material": 0.0,
+    "total_expenses": 189728.0,
+    "total_production_negative": false,
+    "total_production_zero": false,
+    "total_revenue": 689920.0,
+    "trade_margin": 0.0,
+    "validation_status": "Positive value added"
+   },
+   "mode": "compare",
+   "periods": [
+    "Q4_2025",
+    "Q1_2026",
+    "Q2_2026",
+    "Q3_2026"
+   ]
+  },
+  "details": {
+   "Q1_2026": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 4158.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ],
+   "Q2_2026": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 3658.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ],
+   "Q3_2026": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 4312.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ],
+   "Q4_2025": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 3850.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ]
+  },
+  "periods": [
+   "Q4_2025",
+   "Q1_2026",
+   "Q2_2026",
+   "Q3_2026"
+  ]
+ },
+ "F120": {
+  "calc": {
+   "calcs": [
+    {
+     "added_value": 537725.0,
+     "av_pct": 85.625,
+     "average_salary": 4617.647059,
+     "avg_compensation_low": false,
+     "bank_charges": 3925.0,
+     "begin_inventory": 0.0,
+     "business_class": "Transport",
+     "business_type": "Transport",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 235500.0,
+     "employees": 17.0,
+     "end_inventory": 0.0,
+     "gross_output": 628000.0,
+     "has_cost_of_goods": false,
+     "ic_from_file": 0.0,
+     "ic_pct": 14.375,
+     "intermediate_consumption": 90275.0,
+     "operations_cost": 86350.0,
+     "operations_cost_from_ic": false,
+     "period": "Q4_2025",
+     "profit": 455300.0,
+     "profit_pct": 72.5,
+     "raw_material": 0.0,
+     "total_expenses": 172700.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 628000.0,
+     "trade_margin": 0.0,
+     "validation_status": "Positive value added"
+    },
+    {
+     "added_value": 580743.0,
+     "av_pct": 85.625,
+     "average_salary": 4710.0,
+     "avg_compensation_low": false,
+     "bank_charges": 4239.0,
+     "begin_inventory": 0.0,
+     "business_class": "Transport",
+     "business_type": "Transport",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 254340.0,
+     "employees": 18.0,
+     "end_inventory": 0.0,
+     "gross_output": 678240.0,
+     "has_cost_of_goods": false,
+     "ic_from_file": 0.0,
+     "ic_pct": 14.375,
+     "intermediate_consumption": 97497.0,
+     "operations_cost": 93258.0,
+     "operations_cost_from_ic": false,
+     "period": "Q1_2026",
+     "profit": 491724.0,
+     "profit_pct": 72.5,
+     "raw_material": 0.0,
+     "total_expenses": 186516.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 678240.0,
+     "trade_margin": 0.0,
+     "validation_status": "Positive value added"
+    },
+    {
+     "added_value": 510839.0,
+     "av_pct": 85.625042,
+     "average_salary": 3925.0,
+     "avg_compensation_low": false,
+     "bank_charges": 3729.0,
+     "begin_inventory": 0.0,
+     "business_class": "Transport",
+     "business_type": "Transport",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 223725.0,
+     "employees": 19.0,
+     "end_inventory": 0.0,
+     "gross_output": 596600.0,
+     "has_cost_of_goods": false,
+     "ic_from_file": 0.0,
+     "ic_pct": 14.374958,
+     "intermediate_consumption": 85761.0,
+     "operations_cost": 82032.0,
+     "operations_cost_from_ic": false,
+     "period": "Q2_2026",
+     "profit": 432535.0,
+     "profit_pct": 72.5,
+     "raw_material": 0.0,
+     "total_expenses": 164065.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 596600.0,
+     "trade_margin": 0.0,
+     "validation_status": "Positive value added"
+    },
+    {
+     "added_value": 602252.0,
+     "av_pct": 85.625,
+     "average_salary": 4396.0,
+     "avg_compensation_low": false,
+     "bank_charges": 4396.0,
+     "begin_inventory": 0.0,
+     "business_class": "Transport",
+     "business_type": "Transport",
+     "comment_expense": "",
+     "comment_inventory": "",
+     "comment_revenue": "",
+     "compensation_exceeds_production": false,
+     "employee_salary": 263760.0,
+     "employees": 20.0,
+     "end_inventory": 0.0,
+     "gross_output": 703360.0,
+     "has_cost_of_goods": false,
+     "ic_from_file": 0.0,
+     "ic_pct": 14.375,
+     "intermediate_consumption": 101108.0,
+     "operations_cost": 96712.0,
+     "operations_cost_from_ic": false,
+     "period": "Q3_2026",
+     "profit": 509936.0,
+     "profit_pct": 72.5,
+     "raw_material": 0.0,
+     "total_expenses": 193424.0,
+     "total_production_negative": false,
+     "total_production_zero": false,
+     "total_revenue": 703360.0,
+     "trade_margin": 0.0,
+     "validation_status": "Positive value added"
+    }
+   ],
+   "first": {
+    "added_value": 537725.0,
+    "av_pct": 85.625,
+    "average_salary": 4617.647059,
+    "avg_compensation_low": false,
+    "bank_charges": 3925.0,
+    "begin_inventory": 0.0,
+    "business_class": "Transport",
+    "business_type": "Transport",
+    "comment_expense": "",
+    "comment_inventory": "",
+    "comment_revenue": "",
+    "compensation_exceeds_production": false,
+    "employee_salary": 235500.0,
+    "employees": 17.0,
+    "end_inventory": 0.0,
+    "gross_output": 628000.0,
+    "has_cost_of_goods": false,
+    "ic_from_file": 0.0,
+    "ic_pct": 14.375,
+    "intermediate_consumption": 90275.0,
+    "operations_cost": 86350.0,
+    "operations_cost_from_ic": false,
+    "period": "Q4_2025",
+    "profit": 455300.0,
+    "profit_pct": 72.5,
+    "raw_material": 0.0,
+    "total_expenses": 172700.0,
+    "total_production_negative": false,
+    "total_production_zero": false,
+    "total_revenue": 628000.0,
+    "trade_margin": 0.0,
+    "validation_status": "Positive value added"
+   },
+   "last": {
+    "added_value": 602252.0,
+    "av_pct": 85.625,
+    "average_salary": 4396.0,
+    "avg_compensation_low": false,
+    "bank_charges": 4396.0,
+    "begin_inventory": 0.0,
+    "business_class": "Transport",
+    "business_type": "Transport",
+    "comment_expense": "",
+    "comment_inventory": "",
+    "comment_revenue": "",
+    "compensation_exceeds_production": false,
+    "employee_salary": 263760.0,
+    "employees": 20.0,
+    "end_inventory": 0.0,
+    "gross_output": 703360.0,
+    "has_cost_of_goods": false,
+    "ic_from_file": 0.0,
+    "ic_pct": 14.375,
+    "intermediate_consumption": 101108.0,
+    "operations_cost": 96712.0,
+    "operations_cost_from_ic": false,
+    "period": "Q3_2026",
+    "profit": 509936.0,
+    "profit_pct": 72.5,
+    "raw_material": 0.0,
+    "total_expenses": 193424.0,
+    "total_production_negative": false,
+    "total_production_zero": false,
+    "total_revenue": 703360.0,
+    "trade_margin": 0.0,
+    "validation_status": "Positive value added"
+   },
+   "mode": "compare",
+   "periods": [
+    "Q4_2025",
+    "Q1_2026",
+    "Q2_2026",
+    "Q3_2026"
+   ]
+  },
+  "details": {
+   "Q1_2026": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 4239.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ],
+   "Q2_2026": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 3729.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ],
+   "Q3_2026": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 4396.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ],
+   "Q4_2025": [
+    {
+     "rows": [
+      {
+       "label": "Banking Charges",
+       "value": 3925.0
+      }
+     ],
+     "title": "Expense details"
+    }
+   ]
+  },
+  "periods": [
+   "Q4_2025",
+   "Q1_2026",
+   "Q2_2026",
+   "Q3_2026"
+  ]
+ }
+}

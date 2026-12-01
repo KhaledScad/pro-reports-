@@ -1,0 +1,83 @@
+{
+ "clear": {
+  "location": "/admin?section=assignments&message=QES auditor list removed: the data's assignment columns decide again.#assignments",
+  "status": 303
+ },
+ "clear unknown survey": {
+  "location": "/admin?section=assignments&error=Unknown survey.#assignments",
+  "status": 303
+ },
+ "download": {
+  "book": {
+   "Auditor assignments": {
+    "columns": 4,
+    "first": [
+     [
+      "Concat_Frame ID",
+      "Auditor Name",
+      "Auditor_User_Name",
+      "Count"
+     ],
+     [
+      "F101,F103,F999",
+      "Fatima Auditor",
+      "fatima",
+      3
+     ],
+     [
+      "F102",
+      "Someone Else",
+      "nosuchuser",
+      1
+     ]
+    ],
+    "rows": 3
+   }
+  },
+  "disposition": "attachment; filename=\"QES_auditor_assignments.xlsx\"",
+  "status": 200,
+  "type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+ },
+ "download after clear": {
+  "location": "/admin?section=assignments&error=QES has no auditor list.#assignments",
+  "status": 303
+ },
+ "upload": {
+  "confirm": {
+   "location": "/admin?section=assignments&message=QES auditor list loaded: 2 auditors, 4 Frame IDs; 1 of its Frame IDs are not in the QES data; 17 QES Frame IDs are in nobody's list; 1 auditors have no account#assignments",
+   "status": 303
+  },
+  "preview": {
+   "status": 200,
+   "text": [
+    "Select sheet to import - Proactive Reporting",
+    "Proactive Reporting",
+    "QES / FDI calculation & comparison tool",
+    "Home",
+    "QES",
+    "FDI",
+    "Guide",
+    "Feedback",
+    "Admin",
+    "العربية",
+    "System",
+    "Light",
+    "Night",
+    "Space",
+    "Abu Dhabi",
+    "Liwa Oasis",
+    "Al Ain",
+    "Admin Person · ADMIN",
+    "Logout",
+    "Select sheet to import",
+    "list.xlsx",
+    "Select sheet to import",
+    "All sheets",
+    "List",
+    "Confirm import",
+    "Cancel",
+    "Proactive Reporting — local Python/FastAPI port"
+   ]
+  }
+ }
+}

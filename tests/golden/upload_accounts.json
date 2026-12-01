@@ -1,0 +1,116 @@
+{
+ "teams": {
+  "ctrl": [
+   "fatima",
+   "newperson"
+  ]
+ },
+ "upload": {
+  "confirm": {
+   "location": "/admin?message=Account database loaded (4 users)",
+   "status": 303
+  },
+  "preview": {
+   "status": 200,
+   "text": [
+    "Select sheet to import - Proactive Reporting",
+    "Proactive Reporting",
+    "QES / FDI calculation & comparison tool",
+    "Home",
+    "QES",
+    "FDI",
+    "Guide",
+    "Feedback",
+    "Admin",
+    "العربية",
+    "System",
+    "Light",
+    "Night",
+    "Space",
+    "Abu Dhabi",
+    "Liwa Oasis",
+    "Al Ain",
+    "Admin Person · ADMIN",
+    "Logout",
+    "Select sheet to import",
+    "accounts.xlsx",
+    "Select sheet to import",
+    "All sheets",
+    "Account",
+    "Confirm import",
+    "Cancel",
+    "Proactive Reporting — local Python/FastAPI port"
+   ]
+  }
+ },
+ "users": [
+  [
+   "admin",
+   "ADMIN",
+   "Admin Person",
+   0
+  ],
+  [
+   "ctrl",
+   "CONTROLLER",
+   "Team Controller",
+   0
+  ],
+  [
+   "fatima",
+   "USER",
+   "Fatima Auditor",
+   0
+  ],
+  [
+   "newperson",
+   "USER",
+   "New Person",
+   0
+  ]
+ ],
+ "users after refusal": [
+  "admin",
+  "ctrl",
+  "fatima",
+  "newperson"
+ ],
+ "without an admin": {
+  "confirm": {
+   "location": "/admin?error=Include at least one ADMIN account in the Account sheet.",
+   "status": 303
+  },
+  "preview": {
+   "status": 200,
+   "text": [
+    "Select sheet to import - Proactive Reporting",
+    "Proactive Reporting",
+    "QES / FDI calculation & comparison tool",
+    "Home",
+    "QES",
+    "FDI",
+    "Guide",
+    "Feedback",
+    "Admin",
+    "العربية",
+    "System",
+    "Light",
+    "Night",
+    "Space",
+    "Abu Dhabi",
+    "Liwa Oasis",
+    "Al Ain",
+    "Admin Person · ADMIN",
+    "Logout",
+    "Select sheet to import",
+    "accounts.xlsx",
+    "Select sheet to import",
+    "All sheets",
+    "Account",
+    "Confirm import",
+    "Cancel",
+    "Proactive Reporting — local Python/FastAPI port"
+   ]
+  }
+ }
+}

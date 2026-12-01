@@ -1,0 +1,217 @@
+{
+ "steps": [
+  [
+   "create",
+   {
+    "location": "/admin?section=users&message=User newbie created.#users",
+    "status": 303
+   }
+  ],
+  [
+   "create again",
+   {
+    "location": "/admin?section=users&error=That username is already in use.#users",
+    "status": 303
+   }
+  ],
+  [
+   "create without password",
+   {
+    "location": "/admin?section=users&error=Password is required for a new user.#users",
+    "status": 303
+   }
+  ],
+  [
+   "unknown role",
+   {
+    "location": "/admin?section=users&error=Authorization must be ADMIN, SUPERVISOR, CONTROLLER or USER.#users",
+    "status": 303
+   }
+  ],
+  [
+   "no username",
+   {
+    "location": "/admin?section=users&error=Username is required.#users",
+    "status": 303
+   }
+  ],
+  [
+   "rename, password kept",
+   {
+    "location": "/admin?section=users&message=User newbie2 updated.#users",
+    "status": 303
+   }
+  ],
+  [
+   "demote the only admin",
+   {
+    "location": "/admin?section=users&error=Keep at least one active ADMIN account.#users",
+    "status": 303
+   }
+  ],
+  [
+   "suspend own account",
+   {
+    "location": "/admin?section=users&error=You cannot suspend your own account.#users",
+    "status": 303
+   }
+  ],
+  [
+   "suspend fatima",
+   {
+    "location": "/admin?section=users&message=User fatima suspended.#users",
+    "status": 303
+   }
+  ],
+  [
+   "fatima signs in while suspended",
+   {
+    "status": 200,
+    "text": [
+     "Login - Proactive Reporting",
+     "Proactive Reporting",
+     "QES / FDI calculation & comparison tool",
+     "العربية",
+     "System",
+     "Light",
+     "Night",
+     "Space",
+     "Abu Dhabi",
+     "Liwa Oasis",
+     "Al Ain",
+     "Login",
+     "Enter your username and password. Access is based on your Authorization / Job value from the uploaded Account sheet.",
+     "This account is suspended. Please contact an administrator.",
+     "Username",
+     "Password",
+     "Login",
+     "Proactive Reporting — local Python/FastAPI port"
+    ]
+   }
+  ],
+  [
+   "reactivate fatima",
+   {
+    "location": "/admin?section=users&message=User fatima reactivated.#users",
+    "status": 303
+   }
+  ],
+  [
+   "remove own account",
+   {
+    "location": "/admin?section=users&error=You cannot remove your own account.#users",
+    "status": 303
+   }
+  ],
+  [
+   "remove newbie2",
+   {
+    "location": "/admin?section=users&message=User newbie2 removed.#users",
+    "status": 303
+   }
+  ],
+  [
+   "remove unknown",
+   {
+    "location": "/admin?section=users&error=User not found.#users",
+    "status": 303
+   }
+  ],
+  [
+   "save team",
+   {
+    "location": "/admin?section=controllers&message=Team Controller: 2 employees saved.#controllers",
+    "status": 303
+   }
+  ],
+  [
+   "team of a non-controller",
+   {
+    "location": "/admin?section=controllers&error=fatima is not a CONTROLLER account.#controllers",
+    "status": 303
+   }
+  ],
+  [
+   "newbie2 signs in after removal",
+   {
+    "status": 200,
+    "text": [
+     "Login - Proactive Reporting",
+     "Proactive Reporting",
+     "QES / FDI calculation & comparison tool",
+     "العربية",
+     "System",
+     "Light",
+     "Night",
+     "Space",
+     "Abu Dhabi",
+     "Liwa Oasis",
+     "Al Ain",
+     "Login",
+     "Enter your username and password. Access is based on your Authorization / Job value from the uploaded Account sheet.",
+     "Invalid username or password.",
+     "Username",
+     "Password",
+     "Login",
+     "Proactive Reporting — local Python/FastAPI port"
+    ]
+   }
+  ]
+ ],
+ "teams": {
+  "ctrl": [
+   "fatima",
+   "mohammed"
+  ]
+ },
+ "users": [
+  [
+   "admin",
+   "ADMIN",
+   "Admin Person",
+   0
+  ],
+  [
+   "auditor1",
+   "USER",
+   "Auditor One",
+   0
+  ],
+  [
+   "ctrl",
+   "CONTROLLER",
+   "Team Controller",
+   0
+  ],
+  [
+   "fatima",
+   "USER",
+   "Fatima Auditor",
+   0
+  ],
+  [
+   "gone",
+   "USER",
+   "Suspended Person",
+   1
+  ],
+  [
+   "mohammed",
+   "USER",
+   "Mohammed Auditor",
+   0
+  ],
+  [
+   "nobody",
+   "USER",
+   "No Records",
+   0
+  ],
+  [
+   "sup",
+   "SUPERVISOR",
+   "Sara Supervisor",
+   0
+  ]
+ ]
+}

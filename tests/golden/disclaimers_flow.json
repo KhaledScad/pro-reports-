@@ -1,0 +1,59 @@
+{
+ "add": {
+  "location": "/admin?section=disclaimers&message=Disclaimer added.#disclaimer-1",
+  "status": 303
+ },
+ "add empty": {
+  "location": "/admin?section=disclaimers&error=Write the message.#disclaimer-new",
+  "status": 303
+ },
+ "add without roles": {
+  "location": "/admin?section=disclaimers&error=Tick at least one role to show it to.#disclaimer-new",
+  "status": 303
+ },
+ "admin home": [],
+ "change": {
+  "location": "/admin?section=disclaimers&message=Disclaimer saved.#disclaimer-1",
+  "status": 303
+ },
+ "change unknown": {
+  "location": "/admin?section=disclaimers&error=That disclaimer no longer exists.#disclaimers",
+  "status": 303
+ },
+ "delete": {
+  "location": "/admin?section=disclaimers&message=Disclaimer deleted.#disclaimers",
+  "status": 303
+ },
+ "delete again": {
+  "location": "/admin?section=disclaimers&error=That disclaimer no longer exists.#disclaimers",
+  "status": 303
+ },
+ "fatima fdi page": [
+  "Planned maintenance notice"
+ ],
+ "fatima home": [
+  "FDI is under maintenance."
+ ],
+ "fatima home when off": [],
+ "fatima qes page": [],
+ "fatima survey page": [],
+ "list": [
+  {
+   "active": true,
+   "id": 1,
+   "message": "QES is available.\nFDI is under maintenance.",
+   "placement": "home",
+   "roles": [
+    "CONTROLLER",
+    "USER"
+   ],
+   "updated_at": "<TIME>",
+   "updated_by": "admin"
+  }
+ ],
+ "list after": [],
+ "turn off": {
+  "location": "/admin?section=disclaimers&message=Disclaimer saved.#disclaimer-1",
+  "status": 303
+ }
+}

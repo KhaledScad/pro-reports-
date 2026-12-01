@@ -1,0 +1,92 @@
+{
+ "counts": {
+  "FDI": 5,
+  "QES": 12
+ },
+ "fdi": {
+  "confirm": {
+   "location": "/admin?message=FDI: 5 records loaded",
+   "status": 303
+  },
+  "preview": {
+   "status": 200,
+   "text": [
+    "Select sheet to import - Proactive Reporting",
+    "Proactive Reporting",
+    "QES / FDI calculation & comparison tool",
+    "Home",
+    "QES",
+    "FDI",
+    "Guide",
+    "Feedback",
+    "Admin",
+    "العربية",
+    "System",
+    "Light",
+    "Night",
+    "Space",
+    "Abu Dhabi",
+    "Liwa Oasis",
+    "Al Ain",
+    "Admin Person · ADMIN",
+    "Logout",
+    "Select sheet to import",
+    "FDI dummy.xlsx",
+    "Select sheet to import",
+    "All sheets",
+    "FDI",
+    "Confirm import",
+    "Cancel",
+    "Proactive Reporting — local Python/FastAPI port"
+   ]
+  }
+ },
+ "last_load": {
+  "FDI": [
+   "FDI dummy.xlsx",
+   "<TIME>"
+  ],
+  "QES": [
+   "QES dummy.xlsx",
+   "<TIME>"
+  ]
+ },
+ "qes": {
+  "confirm": {
+   "location": "/admin?message=QES: 12 records loaded; Q2_2026_ / Right_Q2_2026_ / Right_Right_Q2_2026_ columns placed by each record's own YEAR / QUARTER (mostly Q2_2026 / Q1_2026 / Q4_2025)",
+   "status": 303
+  },
+  "preview": {
+   "status": 200,
+   "text": [
+    "Select sheet to import - Proactive Reporting",
+    "Proactive Reporting",
+    "QES / FDI calculation & comparison tool",
+    "Home",
+    "QES",
+    "FDI",
+    "Guide",
+    "Feedback",
+    "Admin",
+    "العربية",
+    "System",
+    "Light",
+    "Night",
+    "Space",
+    "Abu Dhabi",
+    "Liwa Oasis",
+    "Al Ain",
+    "Admin Person · ADMIN",
+    "Logout",
+    "Select sheet to import",
+    "QES dummy.xlsx",
+    "Select sheet to import",
+    "All sheets",
+    "QES",
+    "Confirm import",
+    "Cancel",
+    "Proactive Reporting — local Python/FastAPI port"
+   ]
+  }
+ }
+}

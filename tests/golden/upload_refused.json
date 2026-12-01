@@ -1,0 +1,76 @@
+{
+ "FDI has no Q4": {
+  "confirm": null,
+  "preview": {
+   "location": "/admin?error=Could not read file: FDI has no Quarter 4 - 2025: it is collected in Q1, Q2, Q3 only.",
+   "status": 303
+  }
+ },
+ "bad quarter text": {
+  "confirm": null,
+  "preview": {
+   "location": "/admin?error=Could not read file: Unknown quarter.",
+   "status": 303
+  }
+ },
+ "counts after": {
+  "FDI": 20,
+  "QES": 1
+ },
+ "expired token": {
+  "location": "/admin?error=Upload expired, please try again",
+  "status": 303
+ },
+ "no Frame ID column": {
+  "confirm": {
+   "location": "/admin?message=QES: 1 records loaded",
+   "status": 303
+  },
+  "preview": {
+   "status": 200,
+   "text": [
+    "Select sheet to import - Proactive Reporting",
+    "Proactive Reporting",
+    "QES / FDI calculation & comparison tool",
+    "Home",
+    "QES",
+    "FDI",
+    "Guide",
+    "Feedback",
+    "Admin",
+    "العربية",
+    "System",
+    "Light",
+    "Night",
+    "Space",
+    "Abu Dhabi",
+    "Liwa Oasis",
+    "Al Ain",
+    "Admin Person · ADMIN",
+    "Logout",
+    "Select sheet to import",
+    "q.xlsx",
+    "Select sheet to import",
+    "All sheets",
+    "S",
+    "Confirm import",
+    "Cancel",
+    "Proactive Reporting — local Python/FastAPI port"
+   ]
+  }
+ },
+ "not a workbook": {
+  "confirm": null,
+  "preview": {
+   "location": "/admin?error=Could not read file: File is not a zip file",
+   "status": 303
+  }
+ },
+ "unknown kind": {
+  "confirm": null,
+  "preview": {
+   "location": "/admin?error=Unknown upload type",
+   "status": 303
+  }
+ }
+}

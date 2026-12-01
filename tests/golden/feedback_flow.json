@@ -1,0 +1,265 @@
+{
+ "admin form when closed": {
+  "status": 200,
+  "text": [
+   "Feedback - Proactive Reporting",
+   "Proactive Reporting",
+   "QES / FDI calculation & comparison tool",
+   "Home",
+   "QES",
+   "FDI",
+   "Guide",
+   "Feedback",
+   "Admin",
+   "العربية",
+   "System",
+   "Light",
+   "Night",
+   "Space",
+   "Abu Dhabi",
+   "Liwa Oasis",
+   "Al Ain",
+   "Admin Person · ADMIN",
+   "Logout",
+   "Feedback",
+   "Tell us how the tool works for you and what we should improve. Every question is optional: answer any of them, or just attach a file.",
+   "The Feedback page is off: users, supervisors and controllers don't see it. Turn it on in Admin → Feedback.",
+   "Admin",
+   "Name",
+   "Taken from your account.",
+   "Area",
+   "Select an area",
+   "QES",
+   "FDI",
+   "QES and FDI",
+   "Other",
+   "What do you think that we need to improve?",
+   "Your answer",
+   "0 / 2000",
+   "How is the user experience?",
+   "Your answer",
+   "0 / 2000",
+   "Attachments",
+   "Drag files here, or click to browse",
+   "Up to 5 files, 8 MB each: PNG, JPG, GIF, WEBP, PDF or TXT.",
+   "Suggestions related to this tool, or any other suggestion",
+   "Your answer",
+   "0 / 2000",
+   "Submit",
+   "Proactive Reporting — local Python/FastAPI port"
+  ]
+ },
+ "close the page": {
+  "location": "/admin?message=Feedback page turned off.#feedback",
+  "status": 303
+ },
+ "entry": {
+  "files": [
+   {
+    "download": "/feedback/files/<ID>.png?download=1",
+    "name": "shot.png",
+    "size": "40 B",
+    "view": "/feedback/files/<ID>.png"
+   }
+  ],
+  "name": "Fatima Auditor",
+  "ok": true,
+  "questions": [
+   {
+    "area": "QES",
+    "area_label": "QES",
+    "label": "What do you think that we need to improve?",
+    "text": "Make the table wider"
+   },
+   {
+    "area": null,
+    "area_label": "",
+    "label": "How is the user experience?",
+    "text": ""
+   },
+   {
+    "area": null,
+    "area_label": "",
+    "label": "Suggestions related to this tool, or any other suggestion",
+    "text": "Line one\nLine two"
+   }
+  ],
+  "ref": "FB-000001",
+  "role": "USER",
+  "time": "<TIME>",
+  "user_id": "fatima"
+ },
+ "file download": "attachment; filename=\"shot.png\"",
+ "file for admin": [
+  200,
+  "image/png",
+  true
+ ],
+ "file for someone else": 403,
+ "file that is not what it says": {
+  "json": {
+   "error": "fake.png: This file's content doesn't match its type.",
+   "file_errors": [
+    {
+     "error": "This file's content doesn't match its type.",
+     "index": 0,
+     "name": "fake.png"
+    }
+   ],
+   "ok": false
+  },
+  "status": 400
+ },
+ "form when closed": {
+  "status": 200,
+  "text": [
+   "Feedback - Proactive Reporting",
+   "Proactive Reporting",
+   "QES / FDI calculation & comparison tool",
+   "Home",
+   "QES",
+   "FDI",
+   "Guide",
+   "العربية",
+   "System",
+   "Light",
+   "Night",
+   "Space",
+   "Abu Dhabi",
+   "Liwa Oasis",
+   "Al Ain",
+   "Fatima Auditor · USER",
+   "Logout",
+   "Feedback",
+   "Tell us how the tool works for you and what we should improve. Every question is optional: answer any of them, or just attach a file.",
+   "The Feedback page is not available at the moment.",
+   "Proactive Reporting — local Python/FastAPI port"
+  ]
+ },
+ "list": {
+  "items": [
+   {
+    "area": "",
+    "area_label": "",
+    "files": 0,
+    "name": "Fatima Auditor",
+    "preview": "plain form",
+    "ref": "FB-000002",
+    "time": "<TIME>"
+   },
+   {
+    "area": "QES",
+    "area_label": "QES",
+    "files": 1,
+    "name": "Fatima Auditor",
+    "preview": "Make the table wider",
+    "ref": "FB-000001",
+    "time": "<TIME>"
+   }
+  ],
+  "matched": 2,
+  "page": 1,
+  "pages": 1,
+  "total": 2
+ },
+ "nothing filled in": {
+  "json": {
+   "error": "Please answer at least one question before submitting.",
+   "file_errors": [],
+   "ok": false
+  },
+  "status": 400
+ },
+ "search": {
+  "items": [
+   {
+    "area": "",
+    "area_label": "",
+    "files": 0,
+    "name": "Fatima Auditor",
+    "preview": "plain form",
+    "ref": "FB-000002",
+    "time": "<TIME>"
+   }
+  ],
+  "matched": 1,
+  "page": 1,
+  "pages": 1,
+  "total": 2
+ },
+ "send when closed": {
+  "json": {
+   "error": "The Feedback page is not available at the moment.",
+   "file_errors": [],
+   "ok": false
+  },
+  "status": 403
+ },
+ "thank-you page": {
+  "status": 200,
+  "text": [
+   "Feedback - Proactive Reporting",
+   "Proactive Reporting",
+   "QES / FDI calculation & comparison tool",
+   "Home",
+   "QES",
+   "FDI",
+   "Guide",
+   "Feedback",
+   "العربية",
+   "System",
+   "Light",
+   "Night",
+   "Space",
+   "Abu Dhabi",
+   "Liwa Oasis",
+   "Al Ain",
+   "Fatima Auditor · USER",
+   "Logout",
+   "Feedback",
+   "Tell us how the tool works for you and what we should improve. Every question is optional: answer any of them, or just attach a file.",
+   "Thank you. Your reference number is FB-000002.",
+   "Name",
+   "Taken from your account.",
+   "Area",
+   "Select an area",
+   "QES",
+   "FDI",
+   "QES and FDI",
+   "Other",
+   "What do you think that we need to improve?",
+   "Your answer",
+   "0 / 2000",
+   "How is the user experience?",
+   "Your answer",
+   "0 / 2000",
+   "Attachments",
+   "Drag files here, or click to browse",
+   "Up to 5 files, 8 MB each: PNG, JPG, GIF, WEBP, PDF or TXT.",
+   "Suggestions related to this tool, or any other suggestion",
+   "Your answer",
+   "0 / 2000",
+   "Submit",
+   "Proactive Reporting — local Python/FastAPI port"
+  ]
+ },
+ "unknown entry": {
+  "json": {
+   "error": "not_found",
+   "ok": false
+  },
+  "status": 404
+ },
+ "with a file": {
+  "json": {
+   "message": "Thank you. Your reference number is FB-000001.",
+   "ok": true,
+   "ref": "FB-000001"
+  },
+  "status": 200
+ },
+ "without the page's script": {
+  "location": "/feedback?ref=FB-000002",
+  "status": 303
+ }
+}

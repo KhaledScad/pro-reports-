@@ -1,0 +1,50 @@
+[
+ [
+  200,
+  {
+   "message": "Thank you. Your reference number is FB-000001.",
+   "ok": true,
+   "ref": "FB-000001"
+  }
+ ],
+ [
+  200,
+  {
+   "message": "Thank you. Your reference number is FB-000002.",
+   "ok": true,
+   "ref": "FB-000002"
+  }
+ ],
+ [
+  200,
+  {
+   "message": "Thank you. Your reference number is FB-000003.",
+   "ok": true,
+   "ref": "FB-000003"
+  }
+ ],
+ [
+  200,
+  {
+   "message": "Thank you. Your reference number is FB-000004.",
+   "ok": true,
+   "ref": "FB-000004"
+  }
+ ],
+ [
+  200,
+  {
+   "message": "Thank you. Your reference number is FB-000005.",
+   "ok": true,
+   "ref": "FB-000005"
+  }
+ ],
+ [
+  429,
+  {
+   "error": "You have sent 5 feedback notes in the last hour. Please try again later.",
+   "file_errors": [],
+   "ok": false
+  }
+ ]
+]

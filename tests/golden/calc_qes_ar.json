@@ -1,0 +1,190 @@
+{
+ "F101": {
+  "calc": {
+   "added_value": 355640.0,
+   "av_pct": 84.668127,
+   "average_salary": 5090.909091,
+   "avg_compensation_low": false,
+   "bank_charges": 2800.0,
+   "begin_inventory": 19000.0,
+   "business_class": "Trade",
+   "business_type": "تجارة",
+   "comment_expense": "",
+   "comment_inventory": "",
+   "comment_revenue": "",
+   "compensation_exceeds_production": false,
+   "employee_salary": 168000.0,
+   "employees": 11.0,
+   "end_inventory": 22400.0,
+   "gross_output": 420040.0,
+   "has_cost_of_goods": true,
+   "ic_from_file": 0.0,
+   "ic_pct": 15.331873,
+   "intermediate_consumption": 64400.0,
+   "operations_cost": 61600.0,
+   "operations_cost_from_ic": false,
+   "period": "Q3_2026",
+   "profit": 328200.0,
+   "profit_pct": 73.258929,
+   "raw_material": 31360.0,
+   "total_expenses": 123200.0,
+   "total_production_negative": false,
+   "total_production_zero": false,
+   "total_revenue": 448000.0,
+   "trade_margin": 420040.0,
+   "validation_status": "Positive value added"
+  },
+  "details": [
+   {
+    "rows": [
+     {
+      "label": "العمولات البنكية",
+      "value": 2800.0
+     }
+    ],
+    "title": "تفاصيل المصروفات"
+   }
+  ]
+ },
+ "F102": {
+  "calc": {
+   "added_value": 366309.0,
+   "av_pct": 78.785956,
+   "average_salary": 4806.666667,
+   "avg_compensation_low": false,
+   "bank_charges": 2884.0,
+   "begin_inventory": 19570.0,
+   "business_class": "Industry",
+   "business_type": "صناعة",
+   "comment_expense": "",
+   "comment_inventory": "",
+   "comment_revenue": "",
+   "compensation_exceeds_production": false,
+   "employee_salary": 173040.0,
+   "employees": 12.0,
+   "end_inventory": 23072.0,
+   "gross_output": 464942.0,
+   "has_cost_of_goods": true,
+   "ic_from_file": 0.0,
+   "ic_pct": 21.214044,
+   "intermediate_consumption": 98633.0,
+   "operations_cost": 63448.0,
+   "operations_cost_from_ic": false,
+   "period": "Q3_2026",
+   "profit": 338046.0,
+   "profit_pct": 73.258929,
+   "raw_material": 32301.0,
+   "total_expenses": 126896.0,
+   "total_production_negative": false,
+   "total_production_zero": false,
+   "total_revenue": 461440.0,
+   "trade_margin": 0.0,
+   "validation_status": "Positive value added"
+  },
+  "details": [
+   {
+    "rows": [
+     {
+      "label": "العمولات البنكية",
+      "value": 2884.0
+     }
+    ],
+    "title": "تفاصيل المصروفات"
+   }
+  ]
+ },
+ "F103": {
+  "calc": {
+   "added_value": 406616.0,
+   "av_pct": 85.625,
+   "average_salary": 4566.153846,
+   "avg_compensation_low": false,
+   "bank_charges": 2968.0,
+   "begin_inventory": 0.0,
+   "business_class": "Construction",
+   "business_type": "إنشاءات",
+   "comment_expense": "",
+   "comment_inventory": "",
+   "comment_revenue": "",
+   "compensation_exceeds_production": false,
+   "employee_salary": 178080.0,
+   "employees": 13.0,
+   "end_inventory": 0.0,
+   "gross_output": 474880.0,
+   "has_cost_of_goods": false,
+   "ic_from_file": 0.0,
+   "ic_pct": 14.375,
+   "intermediate_consumption": 68264.0,
+   "operations_cost": 65296.0,
+   "operations_cost_from_ic": false,
+   "period": "Q3_2026",
+   "profit": 344288.0,
+   "profit_pct": 72.5,
+   "raw_material": 0.0,
+   "total_expenses": 130592.0,
+   "total_production_negative": false,
+   "total_production_zero": false,
+   "total_revenue": 474880.0,
+   "trade_margin": 0.0,
+   "validation_status": "Positive value added"
+  },
+  "details": [
+   {
+    "rows": [
+     {
+      "label": "العمولات البنكية",
+      "value": 2968.0
+     }
+    ],
+    "title": "تفاصيل المصروفات"
+   }
+  ]
+ },
+ "F104": {
+  "calc": {
+   "added_value": 418124.0,
+   "av_pct": 85.625,
+   "average_salary": 4360.0,
+   "avg_compensation_low": false,
+   "bank_charges": 3052.0,
+   "begin_inventory": 0.0,
+   "business_class": "Transport",
+   "business_type": "نقل",
+   "comment_expense": "",
+   "comment_inventory": "",
+   "comment_revenue": "",
+   "compensation_exceeds_production": false,
+   "employee_salary": 183120.0,
+   "employees": 14.0,
+   "end_inventory": 0.0,
+   "gross_output": 488320.0,
+   "has_cost_of_goods": false,
+   "ic_from_file": 0.0,
+   "ic_pct": 14.375,
+   "intermediate_consumption": 70196.0,
+   "operations_cost": 67144.0,
+   "operations_cost_from_ic": false,
+   "period": "Q3_2026",
+   "profit": 354032.0,
+   "profit_pct": 72.5,
+   "raw_material": 0.0,
+   "total_expenses": 134288.0,
+   "total_production_negative": false,
+   "total_production_zero": false,
+   "total_revenue": 488320.0,
+   "trade_margin": 0.0,
+   "validation_status": "Positive value added"
+  },
+  "details": [
+   {
+    "rows": [
+     {
+      "label": "العمولات البنكية",
+      "value": 3052.0
+     }
+    ],
+    "title": "تفاصيل المصروفات"
+   }
+  ]
+ }
+}

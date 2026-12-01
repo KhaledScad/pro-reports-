@@ -1,0 +1,21 @@
+{
+ "entries": [
+  {
+   "frame_ids": [
+    "F101",
+    "F102",
+    "F103"
+   ],
+   "name": "Fatima Auditor",
+   "username": "fatima"
+  },
+  {
+   "frame_ids": [
+    "104"
+   ],
+   "name": "Mohammed Auditor",
+   "username": "Mohammed Auditor"
+  }
+ ],
+ "without columns": "error: No auditor list found: the sheet needs a Frame ID column (e.g. Concat_Frame ID) and an Auditor_User_Name or Auditor Name column."
+}

@@ -1,0 +1,25 @@
+{
+ "pairs_and_conflicts": [
+  [
+   {
+    "name": "Establishment 1 LLC",
+    "new": "N101",
+    "old": "F101"
+   },
+   {
+    "name": "",
+    "new": "N102",
+    "old": "F102"
+   },
+   {
+    "name": "numbers",
+    "new": "1206003918",
+    "old": "105"
+   }
+  ],
+  [
+   "F101"
+  ]
+ ],
+ "without columns": "error: No Frame ID map found: the sheet needs a new Frame ID column (e.g. NEW_FRAME_ID) and an old one (e.g. OLD_FRAME_ID)."
+}

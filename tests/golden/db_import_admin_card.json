@@ -1,0 +1,51 @@
+{
+ "database records after clearing": 0,
+ "password kept": true,
+ "password on the admin page": false,
+ "query bad": {
+  "location": "/admin?section=database&error=QES: Only SELECT queries can run here — the tool never changes your database.#database",
+  "status": 303
+ },
+ "query cleared": {
+  "location": "/admin?section=database&message=QES: query cleared — this dataset is updated by Excel upload only. Its 3 database records were removed.#database",
+  "status": 303
+ },
+ "query import": {
+  "location": "/admin?section=database&message=QES: 3 records imported (0 updated, 3 new, 0 removed) from Oracle db.example.invalid:1521/TESTSVC; 3 rows read as Quarter 3 - 2026 (Q3_2026_); not in the query, so empty on the pages (Quarter 3 - 2026): STRATUM, ISIC4_DESC_EN, ISIC4_DESC_AR, ACTIVITY_TYPE_AR, RAW_Material, Total_Finished_Goods_Begining_Of_period, T_5_OPENING_INVENTORY_TRADE, T_5_CLSOING_INVENTORY_TRADE, IC, Comment_Revenue, Comment_Expense, Comment_Inventory, ENUMERATOR_NAME_EN, Auditor_User_Name, ENUMERATOR_User_name, AUD_Supervisor_USER_Name; the Excel upload's 20 records are kept for the other quarters and the columns the query does not return#database",
+  "status": 303
+ },
+ "query preview": {
+  "location": "/admin?section=database&message=QES: 3 rows, 13 columns → 3 records for 3 Frame IDs; quarters: Quarter 3 - 2026; 3 rows read as Quarter 3 - 2026 (Q3_2026_); read from the database's names: LIC_NO as Licence_Number, T_3_TOTAL as Total_Revenue, T_4_TOTAL as Total_Expenses, T_4_COST_OF_SALES as Operations_Cost, EMPLOYEE_COMPENSATION as Employee_Salary, T_4_BANKING_CHARGES as Banking_Charges, T_5_TOTAL_END as Total_Finished_Goods_End_of_period; not in the query, so empty on the pages (Quarter 3 - 2026): STRATUM, ISIC4_DESC_EN, ISIC4_DESC_AR, ACTIVITY_TYPE_AR, RAW_Material, Total_Finished_Goods_Begining_Of_period, T_5_OPENING_INVENTORY_TRADE, T_5_CLSOING_INVENTORY_TRADE, IC, Comment_Revenue, Comment_Expense, Comment_Inventory, ENUMERATOR_NAME_EN, Auditor_User_Name, ENUMERATOR_User_name, AUD_Supervisor_USER_Name. Nothing was imported.#database",
+  "status": 303
+ },
+ "save": {
+  "location": "/admin?section=database&message=Database connection saved.#database",
+  "status": 303
+ },
+ "save bad minutes": {
+  "location": "/admin?section=database&error=Auto-refresh must be a whole number of minutes (0 = off).#database",
+  "status": 303
+ },
+ "save bad url": {
+  "location": "/admin?section=database&error=Supported JDBC URLs: jdbc:oracle:thin:@//host:1521/SERVICE and jdbc:sqlserver://host:1433;databaseName=DB.#database",
+  "status": 303
+ },
+ "settings": {
+  "db_quarter": "Q3_2026",
+  "db_url": "jdbc:oracle:thin:@//db.example.invalid:1521/TESTSVC",
+  "db_user": "",
+  "hash_QES": "b3a0109c15b67123784ffa623b6c4e2d053ae2ca",
+  "loaded_at_QES": "<TIME>",
+  "query_QES": "",
+  "refresh_minutes": "0",
+  "status_QES": "{\"time\": \"<TIME>\", \"ok\": true, \"message\": \"QES: 3 records imported (0 updated, 3 new, 0 removed) from Oracle db.example.invalid:1521/TESTSVC; 3 rows read as Quarter 3 - 2026 (Q3_2026_); not in the query, so empty on the pages (Quarter 3 - 2026): STRATUM, ISIC4_DESC_EN, ISIC4_DESC_AR, ACTIVITY_TYPE_AR, RAW_Material, Total_Finished_Goods_Begining_Of_period, T_5_OPENING_INVENTORY_TRADE, T_5_CLSOING_INVENTORY_TRADE, IC, Comment_Revenue, Comment_Expense, Comment_Inventory, ENUMERATOR_NAME_EN, Auditor_User_Name, ENUMERATOR_User_name, AUD_Supervisor_USER_Name; the Excel upload's 20 records are kept for the other quarters and the columns the query does not return\"}"
+ },
+ "test": {
+  "location": "/admin?section=database&message=Connected to Oracle db.example.invalid:1521/TESTSVC.#database",
+  "status": 303
+ },
+ "unknown dataset": {
+  "location": "/admin?section=database&error=Unknown dataset.#database",
+  "status": 303
+ }
+}

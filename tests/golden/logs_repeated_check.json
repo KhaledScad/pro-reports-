@@ -1,0 +1,14 @@
+[
+ [
+  "QES_DB_IMPORTED",
+  "QES: no changes since the last import (3 records, 0 updated) (auto-refresh) — checked 3 times since <TIME>"
+ ],
+ [
+  "QES_DB_IMPORT_FAILED",
+  "QES: import failed — x"
+ ],
+ [
+  "QES_DB_IMPORTED",
+  "QES: no changes since the last import (3 records, 0 updated) (auto-refresh)"
+ ]
+]

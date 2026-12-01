@@ -1,0 +1,196 @@
+{
+ "after_removing_it": {
+  "fatima": {
+   "openable": [
+    "F101",
+    "F103",
+    "F105",
+    "F107",
+    "F109",
+    "F111",
+    "F113",
+    "F115",
+    "F117",
+    "F119"
+   ],
+   "search_list": [
+    "F101",
+    "F103",
+    "F105",
+    "F107",
+    "F109",
+    "F111",
+    "F113",
+    "F115",
+    "F117",
+    "F119"
+   ],
+   "visible": [
+    "F101",
+    "F103",
+    "F105",
+    "F107",
+    "F109",
+    "F111",
+    "F113",
+    "F115",
+    "F117",
+    "F119"
+   ]
+  },
+  "nobody": {
+   "openable": [],
+   "search_list": [],
+   "visible": []
+  }
+ },
+ "summary": {
+  "auditors": [
+   {
+    "frames": [
+     "F103"
+    ],
+    "name": "Fatima Auditor",
+    "username": "fatima"
+   },
+   {
+    "frames": [
+     "F101",
+     "F102"
+    ],
+    "name": "",
+    "username": "nobody"
+   }
+  ],
+  "frames": 3,
+  "meta": {
+   "by": "admin",
+   "file": "auditor list.xlsx",
+   "sheet": "List",
+   "time": "<TIME>"
+  },
+  "no_account": [],
+  "not_in_data": [],
+  "shared": [],
+  "unassigned": 17
+ },
+ "with_list": {
+  "admin": {
+   "openable": [
+    "F101",
+    "F102",
+    "F103",
+    "F104",
+    "F105",
+    "F106",
+    "F107",
+    "F108",
+    "F109",
+    "F110",
+    "F111",
+    "F112",
+    "F113",
+    "F114",
+    "F115",
+    "F116",
+    "F117",
+    "F118",
+    "F119",
+    "F120"
+   ],
+   "search_list": [
+    "F101",
+    "F102",
+    "F103"
+   ],
+   "visible": [
+    "F101",
+    "F102",
+    "F103",
+    "F104",
+    "F105",
+    "F106",
+    "F107",
+    "F108",
+    "F109",
+    "F110",
+    "F111",
+    "F112",
+    "F113",
+    "F114",
+    "F115",
+    "F116",
+    "F117",
+    "F118",
+    "F119",
+    "F120"
+   ]
+  },
+  "auditor1": {
+   "openable": [
+    "F103"
+   ],
+   "search_list": [
+    "F103"
+   ],
+   "visible": [
+    "F103"
+   ]
+  },
+  "ctrl": {
+   "openable": [
+    "F101",
+    "F103",
+    "F105",
+    "F107",
+    "F109",
+    "F111",
+    "F113",
+    "F115",
+    "F117",
+    "F119"
+   ],
+   "search_list": [
+    "F101",
+    "F103"
+   ],
+   "visible": [
+    "F101",
+    "F103",
+    "F105",
+    "F107",
+    "F109",
+    "F111",
+    "F113",
+    "F115",
+    "F117",
+    "F119"
+   ]
+  },
+  "fatima": {
+   "openable": [
+    "F103"
+   ],
+   "search_list": [
+    "F103"
+   ],
+   "visible": [
+    "F103"
+   ]
+  },
+  "nobody": {
+   "openable": [
+    "F101",
+    "F102"
+   ],
+   "search_list": [
+    "F101",
+    "F102"
+   ],
+   "visible": [
+    "F101",
+    "F102"
+   ]
+  }
+ }
+}

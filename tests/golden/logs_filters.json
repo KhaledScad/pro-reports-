@@ -1,0 +1,533 @@
+{
+ "account name 'Mohammed'": {
+  "filter": {
+   "active": true,
+   "end": "",
+   "from": "",
+   "query": "log_user=Mohammed",
+   "result": "",
+   "role": "",
+   "start": "",
+   "survey": "",
+   "tab": "user",
+   "to": "",
+   "user": "Mohammed"
+  },
+  "rows": [
+   [
+    "2026-11-12T21:00:00Z",
+    "LOGIN_FAILED",
+    "mohammed",
+    "Mohammed Auditor",
+    null
+   ]
+  ],
+  "total": 1
+ },
+ "everything": {
+  "filter": {
+   "active": false,
+   "end": "",
+   "from": "",
+   "query": "",
+   "result": "",
+   "role": "",
+   "start": "",
+   "survey": "",
+   "tab": "user",
+   "to": "",
+   "user": ""
+  },
+  "rows": [
+   [
+    "2026-11-15T10:00:00Z",
+    "DASHBOARD_VIEW",
+    "ctrl",
+    "Team Controller",
+    null
+   ],
+   [
+    "2026-11-12T21:00:00Z",
+    "LOGIN_FAILED",
+    "mohammed",
+    "Mohammed Auditor",
+    null
+   ],
+   [
+    "2026-11-12T05:30:00Z",
+    "SURVEY_FRAME_VIEW",
+    "fatima",
+    "Fatima Auditor",
+    null
+   ],
+   [
+    "2026-11-10T08:00:00Z",
+    "LOGIN_SUCCESS",
+    "admin",
+    "Admin Person",
+    null
+   ]
+  ],
+  "total": 4
+ },
+ "from 2026-11-13 (UAE day)": {
+  "filter": {
+   "active": true,
+   "end": "",
+   "from": "2026-11-13T00:00",
+   "query": "log_from=2026-11-13T00%3A00",
+   "result": "",
+   "role": "",
+   "start": "2026-11-12T20:00:00Z",
+   "survey": "",
+   "tab": "user",
+   "to": "",
+   "user": ""
+  },
+  "rows": [
+   [
+    "2026-11-15T10:00:00Z",
+    "DASHBOARD_VIEW",
+    "ctrl",
+    "Team Controller",
+    null
+   ],
+   [
+    "2026-11-12T21:00:00Z",
+    "LOGIN_FAILED",
+    "mohammed",
+    "Mohammed Auditor",
+    null
+   ]
+  ],
+  "total": 2
+ },
+ "from-to minutes": {
+  "filter": {
+   "active": true,
+   "end": "2026-11-12T21:01:00Z",
+   "from": "2026-11-12T09:00",
+   "query": "log_from=2026-11-12T09%3A00&log_to=2026-11-13T01%3A00",
+   "result": "",
+   "role": "",
+   "start": "2026-11-12T05:00:00Z",
+   "survey": "",
+   "tab": "user",
+   "to": "2026-11-13T01:00",
+   "user": ""
+  },
+  "rows": [
+   [
+    "2026-11-12T21:00:00Z",
+    "LOGIN_FAILED",
+    "mohammed",
+    "Mohammed Auditor",
+    null
+   ],
+   [
+    "2026-11-12T05:30:00Z",
+    "SURVEY_FRAME_VIEW",
+    "fatima",
+    "Fatima Auditor",
+    null
+   ]
+  ],
+  "total": 2
+ },
+ "limit 2": [
+  "DASHBOARD_VIEW",
+  "LOGIN_FAILED"
+ ],
+ "not times": {
+  "filter": {
+   "active": false,
+   "end": "",
+   "from": "",
+   "query": "",
+   "result": "",
+   "role": "",
+   "start": "",
+   "survey": "",
+   "tab": "user",
+   "to": "",
+   "user": ""
+  },
+  "rows": [
+   [
+    "2026-11-15T10:00:00Z",
+    "DASHBOARD_VIEW",
+    "ctrl",
+    "Team Controller",
+    null
+   ],
+   [
+    "2026-11-12T21:00:00Z",
+    "LOGIN_FAILED",
+    "mohammed",
+    "Mohammed Auditor",
+    null
+   ],
+   [
+    "2026-11-12T05:30:00Z",
+    "SURVEY_FRAME_VIEW",
+    "fatima",
+    "Fatima Auditor",
+    null
+   ],
+   [
+    "2026-11-10T08:00:00Z",
+    "LOGIN_SUCCESS",
+    "admin",
+    "Admin Person",
+    null
+   ]
+  ],
+  "total": 4
+ },
+ "role USER": {
+  "filter": {
+   "active": true,
+   "end": "",
+   "from": "",
+   "query": "log_role=USER",
+   "result": "",
+   "role": "USER",
+   "start": "",
+   "survey": "",
+   "tab": "user",
+   "to": "",
+   "user": ""
+  },
+  "rows": [
+   [
+    "2026-11-12T21:00:00Z",
+    "LOGIN_FAILED",
+    "mohammed",
+    "Mohammed Auditor",
+    null
+   ],
+   [
+    "2026-11-12T05:30:00Z",
+    "SURVEY_FRAME_VIEW",
+    "fatima",
+    "Fatima Auditor",
+    null
+   ]
+  ],
+  "total": 2
+ },
+ "roles offered": [
+  "ADMIN",
+  "CONTROLLER",
+  "USER"
+ ],
+ "system": {
+  "filter": {
+   "active": false,
+   "end": "",
+   "from": "",
+   "query": "log_tab=system",
+   "result": "",
+   "role": "",
+   "start": "",
+   "survey": "",
+   "tab": "system",
+   "to": "",
+   "user": ""
+  },
+  "rows": [
+   [
+    "2026-11-14T09:00:00Z",
+    "FDI_DB_IMPORT_FAILED",
+    "SYSTEM",
+    "",
+    "failed"
+   ],
+   [
+    "2026-11-13T08:00:00Z",
+    "FDI_DB_IMPORTED",
+    "admin",
+    "Admin Person",
+    "unchanged"
+   ],
+   [
+    "2026-11-13T07:00:00Z",
+    "QES_DB_IMPORTED",
+    "SYSTEM",
+    "",
+    "changes"
+   ],
+   [
+    "2026-11-13T06:00:00Z",
+    "QES_DB_IMPORTED",
+    "SYSTEM",
+    "",
+    "unchanged"
+   ]
+  ],
+  "total": 4
+ },
+ "system FDI": {
+  "filter": {
+   "active": true,
+   "end": "",
+   "from": "",
+   "query": "log_tab=system&log_survey=FDI",
+   "result": "",
+   "role": "",
+   "start": "",
+   "survey": "FDI",
+   "tab": "system",
+   "to": "",
+   "user": ""
+  },
+  "rows": [
+   [
+    "2026-11-14T09:00:00Z",
+    "FDI_DB_IMPORT_FAILED",
+    "SYSTEM",
+    "",
+    "failed"
+   ],
+   [
+    "2026-11-13T08:00:00Z",
+    "FDI_DB_IMPORTED",
+    "admin",
+    "Admin Person",
+    "unchanged"
+   ]
+  ],
+  "total": 2
+ },
+ "system changes": {
+  "filter": {
+   "active": true,
+   "end": "",
+   "from": "",
+   "query": "log_tab=system&log_result=changes",
+   "result": "changes",
+   "role": "",
+   "start": "",
+   "survey": "",
+   "tab": "system",
+   "to": "",
+   "user": ""
+  },
+  "rows": [
+   [
+    "2026-11-13T07:00:00Z",
+    "QES_DB_IMPORTED",
+    "SYSTEM",
+    "",
+    "changes"
+   ]
+  ],
+  "total": 1
+ },
+ "system failed": {
+  "filter": {
+   "active": true,
+   "end": "",
+   "from": "",
+   "query": "log_tab=system&log_result=failed",
+   "result": "failed",
+   "role": "",
+   "start": "",
+   "survey": "",
+   "tab": "system",
+   "to": "",
+   "user": ""
+  },
+  "rows": [
+   [
+    "2026-11-14T09:00:00Z",
+    "FDI_DB_IMPORT_FAILED",
+    "SYSTEM",
+    "",
+    "failed"
+   ]
+  ],
+  "total": 1
+ },
+ "system unchanged": {
+  "filter": {
+   "active": true,
+   "end": "",
+   "from": "",
+   "query": "log_tab=system&log_result=unchanged",
+   "result": "unchanged",
+   "role": "",
+   "start": "",
+   "survey": "",
+   "tab": "system",
+   "to": "",
+   "user": ""
+  },
+  "rows": [
+   [
+    "2026-11-13T08:00:00Z",
+    "FDI_DB_IMPORTED",
+    "admin",
+    "Admin Person",
+    "unchanged"
+   ],
+   [
+    "2026-11-13T06:00:00Z",
+    "QES_DB_IMPORTED",
+    "SYSTEM",
+    "",
+    "unchanged"
+   ]
+  ],
+  "total": 2
+ },
+ "system unknown survey": {
+  "filter": {
+   "active": false,
+   "end": "",
+   "from": "",
+   "query": "log_tab=system",
+   "result": "",
+   "role": "",
+   "start": "",
+   "survey": "",
+   "tab": "system",
+   "to": "",
+   "user": ""
+  },
+  "rows": [
+   [
+    "2026-11-14T09:00:00Z",
+    "FDI_DB_IMPORT_FAILED",
+    "SYSTEM",
+    "",
+    "failed"
+   ],
+   [
+    "2026-11-13T08:00:00Z",
+    "FDI_DB_IMPORTED",
+    "admin",
+    "Admin Person",
+    "unchanged"
+   ],
+   [
+    "2026-11-13T07:00:00Z",
+    "QES_DB_IMPORTED",
+    "SYSTEM",
+    "",
+    "changes"
+   ],
+   [
+    "2026-11-13T06:00:00Z",
+    "QES_DB_IMPORTED",
+    "SYSTEM",
+    "",
+    "unchanged"
+   ]
+  ],
+  "total": 4
+ },
+ "to 2026-11-12 (UAE day)": {
+  "filter": {
+   "active": true,
+   "end": "2026-11-12T20:00:00Z",
+   "from": "",
+   "query": "log_to=2026-11-12T23%3A59",
+   "result": "",
+   "role": "",
+   "start": "",
+   "survey": "",
+   "tab": "user",
+   "to": "2026-11-12T23:59",
+   "user": ""
+  },
+  "rows": [
+   [
+    "2026-11-12T05:30:00Z",
+    "SURVEY_FRAME_VIEW",
+    "fatima",
+    "Fatima Auditor",
+    null
+   ],
+   [
+    "2026-11-10T08:00:00Z",
+    "LOGIN_SUCCESS",
+    "admin",
+    "Admin Person",
+    null
+   ]
+  ],
+  "total": 2
+ },
+ "user tab ignores system fields": {
+  "filter": {
+   "active": false,
+   "end": "",
+   "from": "",
+   "query": "",
+   "result": "",
+   "role": "",
+   "start": "",
+   "survey": "",
+   "tab": "user",
+   "to": "",
+   "user": ""
+  },
+  "rows": [
+   [
+    "2026-11-15T10:00:00Z",
+    "DASHBOARD_VIEW",
+    "ctrl",
+    "Team Controller",
+    null
+   ],
+   [
+    "2026-11-12T21:00:00Z",
+    "LOGIN_FAILED",
+    "mohammed",
+    "Mohammed Auditor",
+    null
+   ],
+   [
+    "2026-11-12T05:30:00Z",
+    "SURVEY_FRAME_VIEW",
+    "fatima",
+    "Fatima Auditor",
+    null
+   ],
+   [
+    "2026-11-10T08:00:00Z",
+    "LOGIN_SUCCESS",
+    "admin",
+    "Admin Person",
+    null
+   ]
+  ],
+  "total": 4
+ },
+ "username part 'fat'": {
+  "filter": {
+   "active": true,
+   "end": "",
+   "from": "",
+   "query": "log_user=fat",
+   "result": "",
+   "role": "",
+   "start": "",
+   "survey": "",
+   "tab": "user",
+   "to": "",
+   "user": "fat"
+  },
+  "rows": [
+   [
+    "2026-11-12T05:30:00Z",
+    "SURVEY_FRAME_VIEW",
+    "fatima",
+    "Fatima Auditor",
+    null
+   ]
+  ],
+  "total": 1
+ }
+}

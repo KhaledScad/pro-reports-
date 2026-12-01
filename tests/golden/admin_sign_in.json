@@ -1,0 +1,129 @@
+{
+ "after logout": {
+  "location": "/login",
+  "status": 307
+ },
+ "login page when signed in": {
+  "location": "/dashboard",
+  "status": 307
+ },
+ "logout": {
+  "location": "/login",
+  "status": 303
+ },
+ "logs": [
+  [
+   "LOGIN_FAILED",
+   "fatima",
+   "UNKNOWN",
+   "Invalid username or password"
+  ],
+  [
+   "LOGIN_FAILED",
+   "ghost",
+   "UNKNOWN",
+   "Invalid username or password"
+  ],
+  [
+   "LOGIN_SUSPENDED",
+   "gone",
+   "USER",
+   "Account is suspended"
+  ],
+  [
+   "LOGIN_SUCCESS",
+   "fatima",
+   "USER",
+   ""
+  ],
+  [
+   "LOGOUT",
+   "fatima",
+   "USER",
+   ""
+  ],
+  [
+   "LOGIN_SUCCESS",
+   "mohammed",
+   "USER",
+   ""
+  ]
+ ],
+ "spaces and capitals": {
+  "location": "/dashboard",
+  "status": 303
+ },
+ "suspended": {
+  "status": 200,
+  "text": [
+   "Login - Proactive Reporting",
+   "Proactive Reporting",
+   "QES / FDI calculation & comparison tool",
+   "العربية",
+   "System",
+   "Light",
+   "Night",
+   "Space",
+   "Abu Dhabi",
+   "Liwa Oasis",
+   "Al Ain",
+   "Login",
+   "Enter your username and password. Access is based on your Authorization / Job value from the uploaded Account sheet.",
+   "This account is suspended. Please contact an administrator.",
+   "Username",
+   "Password",
+   "Login",
+   "Proactive Reporting — local Python/FastAPI port"
+  ]
+ },
+ "suspended while signed in": {
+  "location": "/login",
+  "status": 307
+ },
+ "unknown user": {
+  "status": 200,
+  "text": [
+   "Login - Proactive Reporting",
+   "Proactive Reporting",
+   "QES / FDI calculation & comparison tool",
+   "العربية",
+   "System",
+   "Light",
+   "Night",
+   "Space",
+   "Abu Dhabi",
+   "Liwa Oasis",
+   "Al Ain",
+   "Login",
+   "Enter your username and password. Access is based on your Authorization / Job value from the uploaded Account sheet.",
+   "Invalid username or password.",
+   "Username",
+   "Password",
+   "Login",
+   "Proactive Reporting — local Python/FastAPI port"
+  ]
+ },
+ "wrong password": {
+  "status": 200,
+  "text": [
+   "Login - Proactive Reporting",
+   "Proactive Reporting",
+   "QES / FDI calculation & comparison tool",
+   "العربية",
+   "System",
+   "Light",
+   "Night",
+   "Space",
+   "Abu Dhabi",
+   "Liwa Oasis",
+   "Al Ain",
+   "Login",
+   "Enter your username and password. Access is based on your Authorization / Job value from the uploaded Account sheet.",
+   "Invalid username or password.",
+   "Username",
+   "Password",
+   "Login",
+   "Proactive Reporting — local Python/FastAPI port"
+  ]
+ }
+}

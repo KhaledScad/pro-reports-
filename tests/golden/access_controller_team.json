@@ -1,0 +1,19 @@
+{
+ "team": [
+  {
+   "job": "Auditor",
+   "name": "Fatima Auditor",
+   "tokens": [
+    "fatima",
+    "fatimaauditor"
+   ],
+   "username": "fatima"
+  }
+ ],
+ "tokens": [
+  "ctrl",
+  "fatima",
+  "fatimaauditor",
+  "teamcontroller"
+ ]
+}

@@ -1,0 +1,8 @@
+{
+ "": "error: Enter a SELECT query first.",
+ "  with x as (select 1) select * from x;": "with x as (select 1) select * from x",
+ "DELETE FROM V": "error: Only SELECT queries can run here — the tool never changes your database.",
+ "SELECT * FROM V": "SELECT * FROM V",
+ "SELECT 1; DROP TABLE V": "error: Enter a single SELECT statement (no ';').",
+ "select * from v for update": "select * from v for update"
+}

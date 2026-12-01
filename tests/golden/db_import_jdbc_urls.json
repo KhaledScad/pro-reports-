@@ -1,0 +1,69 @@
+{
+ "": "error: Supported JDBC URLs: jdbc:oracle:thin:@//host:1521/SERVICE and jdbc:sqlserver://host:1433;databaseName=DB.",
+ "describe": [
+  "Oracle db.example.invalid:1521/TESTSVC",
+  "Oracle db.example.invalid:1521/TSID",
+  "Oracle db.example.invalid:1521/SVC",
+  "Oracle",
+  "database",
+  "database",
+  "SQL Server sql.example.invalid:1433/TestDB",
+  "database",
+  "database",
+  "database"
+ ],
+ "jdbc:mysql://db.example.invalid/x": "error: Supported JDBC URLs: jdbc:oracle:thin:@//host:1521/SERVICE and jdbc:sqlserver://host:1433;databaseName=DB.",
+ "jdbc:oracle:thin:@(DESCRIPTION=(ADDRESS=(HOST=db.example.invalid)(PORT=1521)))": {
+  "dsn": "(DESCRIPTION=(ADDRESS=(HOST=db.example.invalid)(PORT=1521)))",
+  "engine": "oracle",
+  "label": "Oracle",
+  "password": "",
+  "user": ""
+ },
+ "jdbc:oracle:thin:@//db.example.invalid:1521/TESTSVC": {
+  "engine": "oracle",
+  "host": "db.example.invalid",
+  "label": "Oracle db.example.invalid:1521/TESTSVC",
+  "password": "",
+  "port": 1521,
+  "service": "TESTSVC",
+  "sid": null,
+  "user": ""
+ },
+ "jdbc:oracle:thin:@db.example.invalid:1521": "error: Add the service name (…:1521/SERVICE) or SID (…:1521:SID) to the URL.",
+ "jdbc:oracle:thin:@db.example.invalid:1521:TSID": {
+  "engine": "oracle",
+  "host": "db.example.invalid",
+  "label": "Oracle db.example.invalid:1521/TSID",
+  "password": "",
+  "port": 1521,
+  "service": null,
+  "sid": "TSID",
+  "user": ""
+ },
+ "jdbc:oracle:thin:@ldap://directory.example.invalid/x": "error: LDAP Oracle URLs are not supported; use //host:port/SERVICE.",
+ "jdbc:oracle:thin:someone/secret@//db.example.invalid/SVC": {
+  "engine": "oracle",
+  "host": "db.example.invalid",
+  "label": "Oracle db.example.invalid:1521/SVC",
+  "password": "secret",
+  "port": 1521,
+  "service": "SVC",
+  "sid": null,
+  "user": "someone"
+ },
+ "jdbc:sqlserver://;databaseName=x": "error: SQL Server JDBC URLs look like jdbc:sqlserver://host:1433;databaseName=DB.",
+ "jdbc:sqlserver://sql.example.invalid:1433;databaseName=TestDB;encrypt=true": {
+  "database": "TestDB",
+  "engine": "sqlserver",
+  "host": "sql.example.invalid",
+  "label": "SQL Server sql.example.invalid:1433/TestDB",
+  "options": {
+   "databasename": "TestDB",
+   "encrypt": "true"
+  },
+  "password": "",
+  "port": "1433",
+  "user": ""
+ }
+}

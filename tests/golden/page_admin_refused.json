@@ -1,0 +1,14 @@
+{
+ "ctrl": {
+  "location": "/dashboard",
+  "status": 307
+ },
+ "fatima": {
+  "location": "/dashboard",
+  "status": 307
+ },
+ "sup": {
+  "location": "/dashboard",
+  "status": 307
+ }
+}
