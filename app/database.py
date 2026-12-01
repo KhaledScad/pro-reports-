@@ -37,10 +37,13 @@ from pathlib import Path
 from datetime import datetime, timedelta, timezone
 
 APP_DIR = Path(__file__).resolve().parent.parent
-DURABLE_DATA_DIR = APP_DIR / "data"
+# PR_DATA_DIR / PR_LOCAL_DATA_DIR put the two copies somewhere else (the tests
+# use temporary folders); unset, the usual folders below are used.
+DURABLE_DATA_DIR = Path(os.environ.get("PR_DATA_DIR") or APP_DIR / "data")
 DURABLE_DATA_DIR.mkdir(exist_ok=True)
 
-LOCAL_DATA_DIR = Path(os.environ.get("LOCALAPPDATA") or tempfile.gettempdir()) / "ProactiveReporting" / "data"
+LOCAL_DATA_DIR = Path(os.environ.get("PR_LOCAL_DATA_DIR")
+                      or Path(os.environ.get("LOCALAPPDATA") or tempfile.gettempdir()) / "ProactiveReporting" / "data")
 LOCAL_DATA_DIR.mkdir(parents=True, exist_ok=True)
 
 SURVEY_TYPES = ["QES", "FDI"]
