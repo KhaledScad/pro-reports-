@@ -40,9 +40,10 @@ from . import database as db
 from . import excel_utils
 from .auth import AUDITOR_COLS, AUDITOR_NAME_COLS, ENUMERATOR_COLS, ENUMERATOR_NAME_COLS, SUPERVISOR_COLS
 from .calc_common import find_key, get_periods, normalize_header, period_label
+from .domain import surveys
 from .survey_layouts import FDI_COLUMNS, QES_COLUMNS
 
-DATASETS = db.SURVEY_TYPES + db.ANNUAL_ISIC_SOURCES
+DATASETS = surveys.codes()  # every survey with a query: QES, FDI, AES, FIS
 TIMEOUT_SECONDS = 15
 ROW_QUARTERS = "rows"  # db_quarter setting: each row's own YEAR / QUARTER, not one quarter for all
 
@@ -101,15 +102,15 @@ def to_excel_names(kind: str, records: list[dict]) -> None:
 
 # -------------------------------------------------------------- quarter ---
 
-# The quarters each survey is collected in. FDI runs three times a year —
-# Q1, Q2 and Q3, no Q4 — so after Q3 2025 its next quarter is Q1 2026.
-SURVEY_QUARTERS = {"FDI": (1, 2, 3)}
-ALL_QUARTERS = (1, 2, 3, 4)
+# The quarters each survey is collected in come from the survey registry.
+# FDI runs three times a year — Q1, Q2 and Q3, no Q4 — so after Q3 2025 its
+# next quarter is Q1 2026.
+ALL_QUARTERS = surveys.ALL_QUARTERS
 
 
 def survey_quarters(kind: str | None) -> tuple[int, ...]:
-    """The quarter numbers `kind` is collected in (Q1–Q4 unless listed above)."""
-    return SURVEY_QUARTERS.get((kind or "").upper(), ALL_QUARTERS)
+    """The quarter numbers `kind` is collected in (Q1–Q4 unless the registry says otherwise)."""
+    return surveys.quarters(kind)
 
 
 def fit_quarter(kind: str | None, quarter: str) -> str:

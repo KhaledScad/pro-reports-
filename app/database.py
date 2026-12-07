@@ -36,6 +36,8 @@ from contextlib import contextmanager
 from pathlib import Path
 from datetime import datetime, timedelta, timezone
 
+from .domain import surveys
+
 APP_DIR = Path(__file__).resolve().parent.parent
 # PR_DATA_DIR / PR_LOCAL_DATA_DIR put the two copies somewhere else (the tests
 # use temporary folders); unset, the usual folders below are used.
@@ -46,14 +48,15 @@ LOCAL_DATA_DIR = Path(os.environ.get("PR_LOCAL_DATA_DIR")
                       or Path(os.environ.get("LOCALAPPDATA") or tempfile.gettempdir()) / "ProactiveReporting" / "data")
 LOCAL_DATA_DIR.mkdir(parents=True, exist_ok=True)
 
-SURVEY_TYPES = ["QES", "FDI"]
+# The surveys with pages of their own (QES, FDI), from the survey registry.
+SURVEY_TYPES = surveys.codes(role=surveys.SURVEY)
 
 # Minimal annual reference data (Frame ID + {YYYY}_ISIC4 columns only) used
 # purely to cross-check ISIC classification stability on the QES/FDI
 # comparison pages against the establishment's AES / FIS annual filings.
 # These are deliberately NOT full survey types: no calculation engine, no
 # /survey or /compare pages of their own, no dashboard "access" cards.
-ANNUAL_ISIC_SOURCES = ["AES", "FIS"]
+ANNUAL_ISIC_SOURCES = surveys.codes(role=surveys.REFERENCE)
 
 # history.db: what each database import changed (Admin -> Database import
 # history) — apart from main.db, which changes every minute and is copied
@@ -68,7 +71,7 @@ ALL_DB_NAMES = ["main"] + SURVEY_TYPES + ANNUAL_ISIC_SOURCES + [HISTORY_DB, FEED
 
 # Surveys renamed after their data was first stored: new name -> the old
 # name their database files still have. FDI was called FISQ until October 2026.
-RENAMED_DBS = {"FDI": "FISQ"}
+RENAMED_DBS = surveys.renamed()
 
 SYNC_INTERVAL_SECONDS = 60
 
@@ -349,7 +352,10 @@ def init_db() -> None:
                     pass
 
     # One records table per survey type (and per annual-ISIC source), each
-    # in its own database file.
+    # in its own database file. Its frame_id column holds the unit key, which
+    # the survey registry's ID field names (surveys.id_field): the Frame ID of
+    # an economic survey's establishment, the Sample ID of a social survey's
+    # unit. The column keeps its name, so the stored data stays as it is.
     for survey_type in SURVEY_TYPES + ANNUAL_ISIC_SOURCES:
         with get_conn(survey_type) as conn:
             conn.execute("""

@@ -25,6 +25,7 @@ from . import db_import
 from . import disclaimers
 from . import feedback
 from . import visibility
+from .domain import surveys
 from .restricted import RESTRICTED, is_restricted
 from .sanitize import plain_text
 from .logs_export import build_logs_workbook, build_users_workbook, build_assignments_workbook, build_import_history_workbook
@@ -110,11 +111,9 @@ templates.env.tests["restricted"] = is_restricted
 templates.env.filters["dash"] = lambda v: v if is_restricted(v) or v else "-"
 LAST_N_PERIODS = 4  # current quarter + previous 3
 
-SURVEY_LABELS = {
-    "QES": "Quarter Economic Survey",
-    "FDI": "Foreign Direct Investment Survey",
-}
-CALCULATED_TYPES = {"QES", "FDI"}
+# From the survey registry: each survey's English name; the surveys with formulas.
+SURVEY_LABELS = {s.code: s.label_en for s in surveys.surveys(role=surveys.SURVEY)}
+CALCULATED_TYPES = {s.code for s in surveys.surveys() if s.calculations}
 # Old survey name -> new one (FISQ is now FDI), so old links still work.
 RENAMED_TYPES = {old: new for new, old in db.RENAMED_DBS.items()}
 USER_ROLES = ("ADMIN", "SUPERVISOR", "CONTROLLER", "USER")  # CONTROLLER: sees only their team's Frame IDs
@@ -867,6 +866,7 @@ def admin_page(request: Request):
                   disclaimer_roles=disclaimers.ROLES, disclaimer_placements=disclaimers.PLACEMENTS,
                   disclaimer_max=disclaimers.MAX_LENGTH,
                   feedback_areas=feedback.AREAS,
+                  survey_types=db.SURVEY_TYPES, reference_types=db.ANNUAL_ISIC_SOURCES, frame_map_types=FRAME_MAP_TYPES,
                   controllers=controllers, assignment_lists={t: assignment_summary(t) for t in db.SURVEY_TYPES},
                   frame_maps={t: frame_map_summary(t) for t in db.SURVEY_TYPES},
                   quarter_uploads={t: db.quarter_uploads(t) for t in db.SURVEY_TYPES},
@@ -1226,8 +1226,10 @@ def download_variable_reference(request: Request, survey_type: str):
     )
 
 
+# The Frame ID map (old -> new) is for establishments only (survey registry).
+FRAME_MAP_TYPES = [s.code for s in surveys.surveys(role=surveys.SURVEY) if s.establishments]
 UPLOAD_KINDS = {*db.SURVEY_TYPES, *db.ANNUAL_ISIC_SOURCES, "ACCOUNTS", *(f"ASSIGN_{t}" for t in db.SURVEY_TYPES),
-                *(f"MAP_{t}" for t in db.SURVEY_TYPES)}
+                *(f"MAP_{t}" for t in FRAME_MAP_TYPES)}
 
 
 def frame_map_summary(survey_type: str) -> dict | None:

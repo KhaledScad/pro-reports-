@@ -13,11 +13,10 @@ from collections import Counter
 from openpyxl import load_workbook
 
 from .calc_common import clean, key_period, normalize_header, period_label
+from .domain import surveys
 
-FRAME_ID_TOKENS = {
-    "frameid", "frame", "id", "establishmentid", "establishmentnumber",
-    "رقمالاطار", "الاطار", "رقمالمنشاة", "رقمالمنشأة",
-}
+# The header texts of a Frame ID column, from the survey registry.
+FRAME_ID_TOKENS = surveys.ID_FIELDS[surveys.FRAME_ID].headers
 
 
 def _is_frame_header_cell(value) -> bool:

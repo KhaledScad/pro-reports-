@@ -45,6 +45,7 @@ from __future__ import annotations
 
 import re
 from .calc_common import text_val, num_val, get_periods, period_label, fmt, find_key
+from .domain import surveys
 
 # The Excel file's names first, then the database view's (AES17.VW_QESIB_*:
 # LIC_NO, T_3_TOTAL / T_4_TOTA = table 3 / 4 total, T_4_COST_OF_SALES, EMPLYEE_COMPENSATION
@@ -52,7 +53,7 @@ from .calc_common import text_val, num_val, get_periods, period_label, fmt, find
 # 3/4/5's comments, …). Each was matched to the Excel file's values for the same
 # establishments; MAIN_REVENUE (main revenue only) and T_4_COST_OF_OPERATIONAL are not
 # Total_Revenue and Operations_Cost.
-LICENSE_NUMBER = ["Licence_Number", "License_Number", "LIC_NO"]
+LICENSE_NUMBER = list(surveys.LICENCE_COLUMNS)  # the survey registry's key columns
 
 REVENUE = ["Total_Revenue", "T_3_TOTAL"]
 EXPENSES = ["Total_Expenses", "T_4_TOTA", "T_4_TOTAL"]

@@ -113,7 +113,7 @@
     </form>
   </div>
 
-  {% for tp in ["QES", "FDI"] %}
+  {% for tp in survey_types %}
   <div class="card upload-card">
     <h3>{{ tp }} <span class="muted small">({{ counts[tp] }} {{ t('records_loaded') }}{% if database_counts[tp] %} &middot; {{ database_counts[tp] }} {{ t('records_from_database') }}{% endif %})</span></h3>
     <p class="muted">{{ survey_labels[tp] }}</p>
@@ -146,7 +146,7 @@
 <p class="muted small">{{ t('variable_reference_hint') }}</p>
 
 <div class="grid grid-2" style="margin-top:12px;">
-  {% for tp in ["AES", "FIS"] %}
+  {% for tp in reference_types %}
   <div class="card upload-card">
     <h3>{{ tp }} <span class="muted small">({{ annual_isic_counts[tp] }} {{ t('records_loaded') }}{% if database_counts[tp] %} &middot; {{ database_counts[tp] }} {{ t('records_from_database') }}{% endif %})</span></h3>
     <p class="muted">{{ t('annual_isic_' + tp|lower + '_upload_text') }}</p>
@@ -167,7 +167,7 @@
   {% if error %}<div class="notice bad">{{ error }}</div>{% endif %}
   {% endif %}
   <div class="grid grid-2">
-    {% for tp in ["QES", "FDI"] %}
+    {% for tp in survey_types %}
     {% set s = assignment_lists[tp] %}
     <div style="border:1px solid var(--border); border-radius:12px; padding:12px 14px; background:var(--surface-2);">
       <h4 style="margin:0 0 6px;">{{ tp }}</h4>
@@ -215,7 +215,7 @@
   {% if error %}<div class="notice bad">{{ error }}</div>{% endif %}
   {% endif %}
   <div class="grid grid-2">
-    {% for tp in ["QES", "FDI"] %}
+    {% for tp in frame_map_types %}
     {% set m = frame_maps[tp] %}
     <div style="border:1px solid var(--border); border-radius:12px; padding:12px 14px; background:var(--surface-2);">
       <h4 style="margin:0 0 6px;">{{ tp }}</h4>
