@@ -442,14 +442,29 @@ def _changed_frames_text(changes: dict[str, list[str]], limit: int = 30) -> str:
     return "".join(f"; {p}" for p in parts)
 
 
+def import_stopped(kind: str, settings: dict | None = None) -> bool:
+    """Admin -> Database connection -> Stop importing: `kind` is not imported
+    (by hand or by auto-refresh) until it is resumed. Its query and the data
+    it imported last stay."""
+    return (settings if settings is not None else db.get_settings()).get(f"import_stopped_{kind}") == "1"
+
+
+def set_import_stopped(kinds: list[str], stopped: bool) -> None:
+    db.save_settings({f"import_stopped_{kind}": "1" if stopped else "" for kind in kinds})
+
+
 def import_dataset(kind: str, username: str = "SYSTEM", role: str = "SYSTEM", ip: str = "",
                    automatic: bool = False) -> tuple[bool, str]:
     """Run `kind`'s query and load its rows in place of the current dataset.
     Returns (ok, message). An automatic run that finds the same data as the
     last import rewrites nothing; the log keeps one line per run of such
-    imports, with how many there were (database.add_repeated_log)."""
+    imports, with how many there were (database.add_repeated_log). A
+    stopped dataset (import_stopped) is not imported at all."""
     with _import_lock:
         settings = db.get_settings()
+        if import_stopped(kind, settings):
+            return False, (f"{kind}: importing from the database is stopped (Admin → Database connection). "
+                           "The data imported last stays; resume importing to load new data.")
         try:
             rows = fetch_rows(settings, settings.get(f"query_{kind}", ""))
             records, notes = excel_utils.records_from_rows(rows, "database", _query_quarter(kind, settings))
@@ -492,9 +507,9 @@ def import_dataset(kind: str, username: str = "SYSTEM", role: str = "SYSTEM", ip
 
 
 def start_auto_refresh() -> None:
-    """Re-import every dataset that has a query, every `refresh_minutes`
-    (Admin setting; 0 = off). Checks the setting every 30 seconds, so a change
-    takes effect without a restart."""
+    """Re-import every dataset that has a query and is not stopped, every
+    `refresh_minutes` (Admin setting; 0 = off). Checks the settings every 30
+    seconds, so a change takes effect without a restart."""
     def loop():
         last_run = 0.0
         while True:
@@ -506,7 +521,7 @@ def start_auto_refresh() -> None:
                     continue
                 last_run = time.monotonic()
                 for kind in DATASETS:
-                    if settings.get(f"query_{kind}", "").strip():
+                    if settings.get(f"query_{kind}", "").strip() and not import_stopped(kind, settings):
                         import_dataset(kind, automatic=True)
             except Exception:  # noqa: BLE001 — keep the loop alive; the next tick retries
                 pass

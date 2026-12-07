@@ -4,7 +4,7 @@
 <h2>FDI &mdash; {{ survey_labels.FDI }}</h2>
 <div class="sub-nav">
   <a class="active" href="/survey/fdi{% if frame_id %}?frame_id={{ frame_id|urlencode }}{% endif %}">{{ t('calculations') }}</a>
-  <a href="/compare/fdi{% if frame_id %}?frame_id={{ frame_id|urlencode }}{% endif %}">{{ t('comparison') }}</a>
+  {% if page_links.comparison %}<a href="/compare/fdi{% if frame_id %}?frame_id={{ frame_id|urlencode }}{% endif %}">{{ t('comparison') }}</a>{% endif %}
   <a href="/guide?tab=fdi">{{ t('nav_guide') }}</a>
 </div>
 <p class="muted">{{ t('fdi_calc_hint') }}</p>
@@ -48,20 +48,23 @@
 {% if result %}
 {# A figure the file has no column for (a missing _PREV column) shows as a dash, never 0. #}
 {% macro num(v) %}{% if v is none %}<span class="muted">&mdash;</span>{% else %}{{ v|fmt }}{% endif %}{% endmacro %}
-{% macro check_cls(v) %}{% if v is not none %}{{ 'positive' if (v|abs) < 0.01 else 'negative' }}{% endif %}{% endmacro %}
+{% macro check_cls(v) %}{% if v is not none and v is not restricted %}{{ 'positive' if (v|abs) < 0.01 else 'negative' }}{% endif %}{% endmacro %}
 
-{# The asset equation and the 7.1 + 7.2 + 7.3 check, for the quarter's own figures or the previous period's. #}
+{# The asset equation and the 7.1 + 7.2 + 7.3 check, for the quarter's own figures or the previous period's.
+   A line is left out when Admin -> Data visibility removes the figure it works out. #}
 {% macro equation_lines(x) %}
-    <div class="formula-line">{{ t('total_assets') }} = {{ t('current_assets') }} + {{ t('non_current_assets') }}
-      = {{ num(x.current_assets) }} + {{ num(x.non_current_assets) }} = <strong>{{ num(x.total_assets) }}</strong></div>
-    <div class="formula-line">{{ t('total_liabilities') }} = {{ t('current_liabilities') }} + {{ t('non_current_liabilities') }}
-      = {{ num(x.current_liabilities) }} + {{ num(x.non_current_liabilities) }} = <strong>{{ num(x.total_liabilities) }}</strong></div>
-    <div class="formula-line">{{ t('calculated_equity') }} = {{ t('total_assets') }} &minus; {{ t('total_liabilities') }}
-      = {{ num(x.total_assets) }} &minus; {{ num(x.total_liabilities) }} = <strong>{{ num(x.calculated_equity) }}</strong></div>
-    <div class="formula-line">{{ t('difference') }} = {{ t('calculated_equity') }} &minus; {{ t('equity_in_form') }}
-      = {{ num(x.calculated_equity) }} &minus; {{ num(x.equity_in_form) }} = <strong class="{{ check_cls(x.equation_difference) }}">{{ num(x.equation_difference) }}</strong></div>
-    <div class="formula-line">7.1 + {{ t('paid_up_capital') }} + {{ t('other_equity') }} &minus; {{ t('equity_in_form') }}
-      = {{ num(x.equity_7_1) }} + {{ num(x.equity_7_2) }} + {{ num(x.equity_7_3) }} &minus; {{ num(x.equity_in_form) }} = <strong class="{{ check_cls(x.equity_items_difference) }}">{{ num(x.equity_items_difference) }}</strong>{% if x.equity_items_status %} ({{ x.equity_items_status }}){% endif %}</div>
+    {% set show_eq = shown('equity_in_form', 'calculated_equity') %}
+    {% set show_items = shown('equity_in_form', 'equity_7_1', 'equity_7_2', 'equity_7_3') %}
+    {% if shown('total_assets') %}<div class="formula-line">{{ t('total_assets') }} = {{ t('current_assets') }} + {{ t('non_current_assets') }}
+      = {{ num(x.current_assets) }} + {{ num(x.non_current_assets) }} = <strong>{{ num(x.total_assets) }}</strong></div>{% endif %}
+    {% if shown('total_liabilities') %}<div class="formula-line">{{ t('total_liabilities') }} = {{ t('current_liabilities') }} + {{ t('non_current_liabilities') }}
+      = {{ num(x.current_liabilities) }} + {{ num(x.non_current_liabilities) }} = <strong>{{ num(x.total_liabilities) }}</strong></div>{% endif %}
+    {% if shown('calculated_equity') %}<div class="formula-line">{{ t('calculated_equity') }} = {{ t('total_assets') }} &minus; {{ t('total_liabilities') }}
+      = {{ num(x.total_assets) }} &minus; {{ num(x.total_liabilities) }} = <strong>{{ num(x.calculated_equity) }}</strong></div>{% endif %}
+    {% if show_eq %}<div class="formula-line">{{ t('difference') }} = {{ t('calculated_equity') }} &minus; {{ t('equity_in_form') }}
+      = {{ num(x.calculated_equity) }} &minus; {{ num(x.equity_in_form) }} = <strong class="{{ check_cls(x.equation_difference) }}">{{ num(x.equation_difference) }}</strong></div>{% endif %}
+    {% if show_items %}<div class="formula-line">7.1 + {{ t('paid_up_capital') }} + {{ t('other_equity') }} &minus; {{ t('equity_in_form') }}
+      = {{ num(x.equity_7_1) }} + {{ num(x.equity_7_2) }} + {{ num(x.equity_7_3) }} &minus; {{ num(x.equity_in_form) }} = <strong class="{{ check_cls(x.equity_items_difference) }}">{{ num(x.equity_items_difference) }}</strong>{% if x.equity_items_status %} ({{ x.equity_items_status }}){% endif %}</div>{% endif %}
 {% endmacro %}
 
 {# One side of the result panel: Current (the quarter's own figures) or Prev. #}
@@ -69,15 +72,16 @@
       <div class="result-col {{ cls }}">
         <h4 style="margin:0;">{{ title }}</h4>
         {% if not x.get('in_file', true) %}<p class="muted small" style="margin:0;">{{ t('prev_not_in_file') }}</p>{% endif %}
-        <div class="field"><span>{{ t('total_assets') }}</span><strong>{{ num(x.total_assets) }}</strong>{% if x.total_assets_file %}<span class="sub">file: {{ x.total_assets_file|fmt }}</span>{% endif %}</div>
-        <div class="field"><span>{{ t('total_liabilities') }}</span><strong>{{ num(x.total_liabilities) }}</strong>{% if x.total_liabilities_file %}<span class="sub">file: {{ x.total_liabilities_file|fmt }}</span>{% endif %}</div>
-        <div class="field"><span>{{ t('total_equity') }}</span><strong>{{ num(x.equity_in_form) }}</strong></div>
-        <div class="field"><span>{{ t('equity_7_1') }}</span><strong>{{ num(x.equity_7_1) }}</strong></div>
-        <div class="field"><span>{{ t('paid_up_capital') }}</span><strong>{{ num(x.equity_7_2) }}</strong></div>
-        <div class="field"><span>{{ t('other_equity') }}</span><strong>{{ num(x.equity_7_3) }}</strong></div>
-        <div class="field"><span>{{ t('status') }}</span>
-          {% if x.status %}<strong class="{{ 'positive' if x.status == 'Balanced' else 'negative' }}">{{ t('balanced') if x.status == 'Balanced' else t('not_balanced') }}</strong>
-          {% else %}<strong>{{ num(none) }}</strong>{% if x.get('in_file', true) %}<span class="sub">{{ t('prev_figures_missing') }}</span>{% endif %}{% endif %}</div>
+        {% if shown('total_assets') %}<div class="field"><span>{{ t('total_assets') }}</span><strong>{{ num(x.total_assets) }}</strong>{% if x.total_assets_file %}<span class="sub">file: {{ x.total_assets_file|fmt }}</span>{% endif %}</div>{% endif %}
+        {% if shown('total_liabilities') %}<div class="field"><span>{{ t('total_liabilities') }}</span><strong>{{ num(x.total_liabilities) }}</strong>{% if x.total_liabilities_file %}<span class="sub">file: {{ x.total_liabilities_file|fmt }}</span>{% endif %}</div>{% endif %}
+        {% if shown('equity_in_form') %}<div class="field"><span>{{ t('total_equity') }}</span><strong>{{ num(x.equity_in_form) }}</strong></div>{% endif %}
+        {% if shown('equity_7_1') %}<div class="field"><span>{{ t('equity_7_1') }}</span><strong>{{ num(x.equity_7_1) }}</strong></div>{% endif %}
+        {% if shown('equity_7_2') %}<div class="field"><span>{{ t('paid_up_capital') }}</span><strong>{{ num(x.equity_7_2) }}</strong></div>{% endif %}
+        {% if shown('equity_7_3') %}<div class="field"><span>{{ t('other_equity') }}</span><strong>{{ num(x.equity_7_3) }}</strong></div>{% endif %}
+        {% if shown('equity_in_form', 'calculated_equity', 'equity_7_1', 'equity_7_2', 'equity_7_3') %}<div class="field"><span>{{ t('status') }}</span>
+          {% if x.status is restricted %}<strong>{{ x.status }}</strong>
+          {% elif x.status %}<strong class="{{ 'positive' if x.status == 'Balanced' else 'negative' }}">{{ t('balanced') if x.status == 'Balanced' else t('not_balanced') }}</strong>
+          {% else %}<strong>{{ num(none) }}</strong>{% if x.get('in_file', true) %}<span class="sub">{{ t('prev_figures_missing') }}</span>{% endif %}{% endif %}</div>{% endif %}
       </div>
 {% endmacro %}
 
@@ -106,7 +110,8 @@
   </details>
 
   {% set mv = movement_map.get(c.period) %}
-  {% if mv %}
+  {# Every figure of the asset equation is in this table: it is left out when any of them is removed. #}
+  {% if mv and shown('current_assets', 'non_current_assets', 'current_liabilities', 'non_current_liabilities', 'equity_in_form', 'calculated_equity') %}
   <h4 style="margin:16px 0 8px;">{{ t('movement_heading') }}</h4>
   <div class="table-wrap">
     <table>

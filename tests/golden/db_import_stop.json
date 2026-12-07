@@ -1,0 +1,52 @@
+{
+ "all stopped": [
+  true,
+  true,
+  true,
+  true
+ ],
+ "automatic while stopped": [
+  false,
+  "QES: importing from the database is stopped (Admin → Database connection). The data imported last stays; resume importing to load new data."
+ ],
+ "card": [
+  "Stopped",
+  "Importing",
+  "Importing",
+  "Importing"
+ ],
+ "import after resuming": true,
+ "import while stopped": {
+  "location": "/admin?section=database&error=QES: importing from the database is stopped (Admin → Database connection). The data imported last stays; resume importing to load new data.#database",
+  "status": 303
+ },
+ "logs": [
+  "QES_DB_IMPORT_STOPPED",
+  "QES_DB_IMPORT_RESUMED",
+  "FDI_DB_IMPORT_RESUMED",
+  "AES_DB_IMPORT_RESUMED",
+  "FIS_DB_IMPORT_RESUMED",
+  "QES_DB_IMPORT_STOPPED",
+  "FDI_DB_IMPORT_STOPPED",
+  "AES_DB_IMPORT_STOPPED",
+  "FIS_DB_IMPORT_STOPPED"
+ ],
+ "records from the database": 0,
+ "resume all": {
+  "location": "/admin?section=database&message=Importing resumed for QES, FDI, AES, FIS.#database",
+  "status": 303
+ },
+ "stop QES": {
+  "location": "/admin?section=database&message=Importing stopped for QES: nothing new is imported until you resume it; the data imported last stays.#database",
+  "status": 303
+ },
+ "stop all": {
+  "location": "/admin?section=database&message=Importing stopped for QES, FDI, AES, FIS: nothing new is imported until you resume it; the data imported last stays.#database",
+  "status": 303
+ },
+ "stopped": true,
+ "unknown dataset": {
+  "location": "/admin?section=database&error=Unknown dataset.#database",
+  "status": 303
+ }
+}

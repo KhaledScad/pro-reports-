@@ -2,7 +2,7 @@
 {% block title %}{{ t('admin_panel') }} - {{ t('app_title') }}{% endblock %}
 {% block content %}
 <h2>{{ t('admin_panel') }}</h2>
-{% if section not in ('users', 'database', 'controllers', 'assignments', 'framemap', 'disclaimers') %}
+{% if section not in ('users', 'database', 'controllers', 'assignments', 'framemap', 'disclaimers', 'visibility') %}
 {% if message %}<div class="notice ok">{{ message }}</div>{% endif %}
 {% if error %}<div class="notice bad">{{ error }}</div>{% endif %}
 {% endif %}
@@ -278,12 +278,22 @@
     </div>
   </form>
 
-  <h4 style="margin:22px 0 6px;">{{ t('db_queries_title') }}</h4>
+  <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin:22px 0 6px;">
+    <h4 style="margin:0;">{{ t('db_queries_title') }}</h4>
+    {# Stop importing: nothing is imported from the database (by hand or auto-refresh); the queries and the data stay. #}
+    <form method="post" action="/admin/database/importing" style="margin:0;"
+          {% if not database.all_stopped %}onsubmit='return confirm({{ t("db_stop_all_confirm")|tojson }});'{% endif %}>
+      <input type="hidden" name="on" value="{{ '1' if database.all_stopped else '0' }}" />
+      <button type="submit" class="btn small {{ '' if database.all_stopped else 'ghost danger' }}">{{ t('db_resume_all') if database.all_stopped else t('db_stop_all') }}</button>
+    </form>
+  </div>
   <p class="muted small">{{ t('db_query_hint') }}</p>
+  <p class="muted small">{{ t('db_stop_hint') }}</p>
   <div class="grid grid-2">
     {% for d in database.datasets %}
     <form method="post" action="/admin/database/{{ d.kind|lower }}" class="field" style="padding:12px 14px;">
-      <label for="query_{{ d.kind }}" style="margin-top:0;">{{ d.kind }} &mdash; {{ t('db_query_label') }}</label>
+      <label for="query_{{ d.kind }}" style="margin-top:0;">{{ d.kind }} &mdash; {{ t('db_query_label') }}
+        <span class="pill {{ '' if d.stopped else 'pill-active' }}">{{ t('db_import_state_stopped') if d.stopped else t('db_import_state_on') }}</span></label>
       <textarea id="query_{{ d.kind }}" name="query" rows="4" spellcheck="false"
                 placeholder="SELECT * FROM {{ d.kind }}_SURVEY_VIEW">{{ d.query }}</textarea>
       <span class="sub" style="margin-top:6px;">{{ t('db_loaded_now') }}: {% for source, at in d.loaded %}{% if not loop.first %} + {% endif %}{{ source or '-' }}{% if at %} &middot; {{ at|uae_time }}{% endif %}{% else %}-{% endfor %}</span>
@@ -291,8 +301,11 @@
       <div class="inline-actions" style="margin-top:8px;">
         <button type="submit" class="btn ghost small" name="action" value="save">{{ t('db_save_query') }}</button>
         <button type="submit" class="btn ghost small" name="action" value="preview">{{ t('db_preview') }}</button>
-        <button type="submit" class="btn small" name="action" value="import"
+        <button type="submit" class="btn small" name="action" value="import" {{ 'disabled' if d.stopped }}
                 onclick='return confirm({{ t("db_import_confirm").replace("{kind}", d.kind)|tojson }});'>{{ t('db_import') }}</button>
+        <button type="submit" class="btn ghost small {{ '' if d.stopped else 'danger' }}" formaction="/admin/database/{{ d.kind|lower }}/importing"
+                name="on" value="{{ '1' if d.stopped else '0' }}"
+                {% if not d.stopped %}onclick='return confirm({{ t("db_stop_confirm").replace("{kind}", d.kind)|tojson }});'{% endif %}>{{ t('db_resume') if d.stopped else t('db_stop') }}</button>
       </div>
     </form>
     {% endfor %}
@@ -552,6 +565,268 @@
     labels.forEach(function (label) { label.querySelector("input").addEventListener("change", drawChips); });
     drawChips();
   });
+})();
+</script>
+
+{# Admin -> Data visibility (visibility.py): rules that hide project data from roles, users or
+   everyone. They are applied on the server, so hidden data never reaches anyone's browser. #}
+{% set vr = vis_edit_rule %}
+{% macro preview_options() %}
+  <option value="">{{ t('vis_preview_pick') }}</option>
+  <optgroup label="{{ t('vis_target_role') }}">{% for r in vis_roles %}<option value="role:{{ r }}">{{ t('disclaimer_role_' ~ r|lower) }}</option>{% endfor %}</optgroup>
+  <optgroup label="{{ t('vis_target_user') }}">{% for u in users %}<option value="user:{{ u.username }}">{{ u.name or u.username }} · {{ u.username }} · {{ u.authorization }}</option>{% endfor %}</optgroup>
+{% endmacro %}
+<div class="card" id="visibility" style="margin-top:20px;">
+  <h3 style="margin:0;">{{ t('vis_title') }} <span class="muted small">({{ vis_total }})</span></h3>
+  <p class="muted small" style="margin:6px 0 0;">{{ t('vis_intro') }}</p>
+  {% if section == 'visibility' %}
+  {% if message %}<div class="notice ok">{{ message }}</div>{% endif %}
+  {% if error %}<div class="notice bad">{{ error }}</div>{% endif %}
+  {% endif %}
+
+  <details class="vis-builder" {{ 'open' if vr or not vis_total }}>
+    <summary>{{ t('vis_edit_title').replace('{id}', vr.rule_id|string) if vr else t('vis_add_title') }}</summary>
+    <form method="post" action="/admin/visibility{% if vr %}/{{ vr.rule_id }}{% endif %}" class="vis-form" id="vis-form" autocomplete="off">
+      {% if vr %}<input type="hidden" name="rule_id" value="{{ vr.rule_id }}" />{% endif %}
+      {% set scope = vr.scope_type if vr else 'field' %}
+      {% set target = vr.target_type if vr else 'role' %}
+      {% set records = vr.scope_target if vr and vr.scope_type == 'records' else {'by': 'frame_id', 'values': []} %}
+
+      <div class="grid grid-2" style="gap:0 16px;">
+        <div>
+          <label for="vis-project">1. {{ t('vis_project') }}</label>
+          <select id="vis-project" name="project_id">
+            {% for p in vis_projects %}<option value="{{ p.id }}" {{ 'selected' if vr and vr.project_id == p.id }}>{{ p.id }} — {{ p.label }}</option>{% endfor %}
+          </select>
+        </div>
+        <fieldset class="vis-method">
+          <legend>3. {{ t('vis_method') }}</legend>
+          {% for m in ('remove', 'mask') %}
+          <label class="radio-row"><input type="radio" name="hide_method" value="{{ m }}" {{ 'checked' if (vr.hide_method if vr else 'mask') == m }} /> {{ t('vis_method_' ~ m) }}</label>
+          {% endfor %}
+        </fieldset>
+      </div>
+
+      <fieldset class="vis-scope">
+        <legend>2. {{ t('vis_scope') }}</legend>
+        <div class="vis-choices">
+          {% for s in ('project', 'page', 'field', 'records') %}
+          <label class="radio-row"><input type="radio" name="scope_type" value="{{ s }}" {{ 'checked' if scope == s }} /> {{ t('vis_scope_' ~ s) }}</label>
+          {% endfor %}
+        </div>
+        <div class="vis-panel" data-scope="project"><p class="muted small">{{ t('vis_scope_project_hint') }}</p></div>
+        <div class="vis-panel" data-scope="page">
+          {% for p in vis_pages %}
+          <label class="radio-row"><input type="checkbox" name="pages" value="{{ p }}" {{ 'checked' if vr and vr.scope_type == 'page' and p in vr.scope_target }} /> {{ t('vis_page_' ~ p) }}</label>
+          {% endfor %}
+        </div>
+        <div class="vis-panel" data-scope="field">
+          {% for project, cat in vis_catalog.items() %}
+          <div class="vis-fields" data-project="{{ project }}">
+            {% for group, fields in cat.groups.items() %}
+            <div class="vis-field-group">
+              <strong class="small">{{ t('vis_fields_' ~ group) }}</strong>
+              {% for f in fields %}
+              <label class="radio-row"><input type="checkbox" name="fields" value="{{ f }}" data-label="{{ vis_field_label(f) }}"
+                {{ 'checked' if vr and vr.scope_type == 'field' and vr.project_id == project and f in vr.scope_target }} /> {{ vis_field_label(f) }}</label>
+              {% endfor %}
+            </div>
+            {% endfor %}
+          </div>
+          {% endfor %}
+          <p class="muted small vis-also" hidden><strong>{{ t('vis_also_hidden') }}</strong> <span></span></p>
+        </div>
+        <div class="vis-panel" data-scope="records">
+          <div class="grid grid-2" style="gap:0 16px;">
+            <div>
+              <label for="vis-record-by">{{ t('vis_records_by') }}</label>
+              <select id="vis-record-by" name="record_by">
+                {% for by in vis_record_filters %}<option value="{{ by }}" {{ 'selected' if records.by == by }}>{{ t('vis_by_' ~ by) }}</option>{% endfor %}
+              </select>
+            </div>
+            <div>
+              <label for="vis-record-values">{{ t('vis_records_values') }}</label>
+              <textarea id="vis-record-values" name="record_values" rows="3" class="plain" spellcheck="false">{{ records['values']|join('\n') }}</textarea>
+            </div>
+          </div>
+          <p class="muted small">{{ t('vis_records_hint') }}</p>
+        </div>
+      </fieldset>
+
+      <fieldset class="vis-target">
+        <legend>4. {{ t('vis_hide_from') }}</legend>
+        <div class="vis-choices">
+          {% for k in ('role', 'user', 'everyone') %}
+          <label class="radio-row"><input type="radio" name="target_type" value="{{ k }}" {{ 'checked' if target == k }} /> {{ t('vis_target_' ~ k) }}</label>
+          {% endfor %}
+        </div>
+        <div class="vis-panel" data-target="role">
+          {% for r in vis_roles %}
+          <label class="radio-row"><input type="checkbox" name="roles" value="{{ r }}" {{ 'checked' if vr and vr.target_type == 'role' and r in vr.target_ids }} /> {{ t('disclaimer_role_' ~ r|lower) }}</label>
+          {% endfor %}
+        </div>
+        <div class="vis-panel" data-target="user">
+          <input type="search" class="vis-user-search" placeholder="{{ t('vis_users_search') }}" aria-label="{{ t('vis_users_search') }}" />
+          <div class="vis-user-list">
+            {% for u in users %}
+            <label class="radio-row" data-search="{{ (u.name ~ ' ' ~ u.username)|lower }}"><input type="checkbox" name="users" value="{{ u.username }}"
+              {{ 'checked' if vr and vr.target_type == 'user' and u.username in vr.target_ids }} /> {{ u.name or u.username }} <span class="muted small">· {{ u.username }} · {{ u.authorization }}</span></label>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="vis-panel" data-target="everyone">
+          <p class="muted small">{{ t('vis_everyone_hint') }}</p>
+          <label class="radio-row"><input type="checkbox" name="include_admins" value="1" {{ 'checked' if vr and vr.include_admins }} /> {{ t('vis_include_admins') }}</label>
+        </div>
+      </fieldset>
+
+      <div class="grid grid-3" style="gap:0 16px;">
+        <div>
+          <span class="label">5. {{ t('vis_status') }}</span>
+          <label class="radio-row"><input type="checkbox" name="is_active" value="1" {{ 'checked' if not vr or vr.is_active }} /> {{ t('vis_status_on') }}</label>
+        </div>
+        <div><label for="vis-start">{{ t('vis_start') }}</label><input type="date" id="vis-start" name="start_date" value="{{ vr.start_date or '' if vr else '' }}" /></div>
+        <div><label for="vis-end">{{ t('vis_end') }}</label><input type="date" id="vis-end" name="end_date" value="{{ vr.end_date or '' if vr else '' }}" /></div>
+      </div>
+      <p class="muted small">{{ t('vis_dates_hint') }}</p>
+      <label for="vis-reason">6. {{ t('vis_reason') }}</label>
+      <textarea id="vis-reason" name="reason" rows="2" class="plain" maxlength="1000" dir="auto" placeholder="{{ t('vis_reason_placeholder') }}">{{ vr.reason or '' if vr else '' }}</textarea>
+
+      <div class="inline-actions vis-actions">
+        <button type="submit" class="btn">{{ t('vis_save') if vr else t('vis_add') }}</button>
+        <span class="vis-preview-with">
+          <select name="preview_as" aria-label="{{ t('vis_preview_as') }}">{{ preview_options() }}</select>
+          <button type="submit" class="btn ghost" formaction="/admin/visibility/preview" name="with_draft" value="1">{{ t('vis_preview_rule') }}</button>
+        </span>
+        {% if vr %}<a class="btn ghost" href="/admin?section=visibility#visibility">{{ t('vis_cancel') }}</a>{% endif %}
+      </div>
+      <p class="muted small">{{ t('vis_preview_hint') }}</p>
+    </form>
+  </details>
+
+  <h4 style="margin:20px 0 6px;">{{ t('vis_rules_title') }}</h4>
+  <div class="vis-toolbar">
+    <form method="get" action="/admin" class="vis-filter">
+      <input type="hidden" name="section" value="visibility" />
+      <select name="vis_project" aria-label="{{ t('vis_project') }}"><option value="">{{ t('vis_filter_project') }}</option>
+        {% for p in vis_projects %}<option value="{{ p.id }}" {{ 'selected' if vis_filter.project == p.id }}>{{ p.id }}</option>{% endfor %}</select>
+      <select name="vis_role" aria-label="{{ t('vis_target_role') }}"><option value="">{{ t('vis_filter_role') }}</option>
+        {% for r in vis_roles %}<option value="{{ r }}" {{ 'selected' if vis_filter.role == r }}>{{ t('disclaimer_role_' ~ r|lower) }}</option>{% endfor %}</select>
+      <input type="search" name="vis_user" value="{{ vis_filter.user }}" list="vis-user-options" placeholder="{{ t('vis_filter_user') }}" aria-label="{{ t('vis_filter_user') }}" />
+      <datalist id="vis-user-options">{% for u in users %}<option value="{{ u.username }}">{{ u.name }}</option>{% endfor %}</datalist>
+      <button type="submit" class="btn ghost small">{{ t('vis_filter_btn') }}</button>
+      {% if vis_filter.active %}<a class="btn ghost small" href="/admin?section=visibility#visibility">{{ t('vis_filter_clear') }}</a>{% endif %}
+    </form>
+    <form method="post" action="/admin/visibility/preview" class="vis-filter">
+      <select name="project_id" aria-label="{{ t('vis_project') }}">{% for p in vis_projects %}<option value="{{ p.id }}">{{ p.id }}</option>{% endfor %}</select>
+      <select name="preview_as" aria-label="{{ t('vis_preview_as') }}" required>{{ preview_options() }}</select>
+      <button type="submit" class="btn small">{{ t('vis_preview_as') }}</button>
+    </form>
+  </div>
+  {% if vis_rules %}
+  <div class="table-wrap">
+    <table class="vis-rules">
+      <thead><tr><th>#</th><th>{{ t('vis_project') }}</th><th>{{ t('vis_col_scope') }}</th><th>{{ t('vis_hide_from') }}</th><th>{{ t('vis_method') }}</th><th>{{ t('vis_status') }}</th><th>{{ t('vis_col_created_by') }}</th><th>{{ t('vis_col_date') }}</th><th></th></tr></thead>
+      <tbody>
+        {% for r in vis_rules %}
+        <tr id="vis-rule-{{ r.rule_id }}">
+          <td>{{ r.rule_id }}</td>
+          <td>{{ r.project_id }}</td>
+          <td>{{ t('vis_scope_' ~ r.scope_type) }}<div class="muted small">{{ r.scope_text }}</div>{% if r.reason %}<div class="muted small" dir="auto">{{ r.reason }}</div>{% endif %}</td>
+          <td>{{ r.hidden_from_text }}</td>
+          <td>{{ r.method_text }}</td>
+          <td><span class="pill {{ 'pill-active' if r.state == 'on' }}">{{ t('vis_state_' ~ r.state) }}</span>{% if r.dates_text %}<div class="muted small" dir="ltr">{{ r.dates_text }}</div>{% endif %}</td>
+          <td>{{ r.created_by or '-' }}</td>
+          <td>{{ r.created_at|uae_time if r.created_at else '-' }}{% if r.updated_at and r.updated_at != r.created_at %}<div class="muted small">{{ t('vis_changed') }} {{ r.updated_at|uae_time }}</div>{% endif %}</td>
+          <td class="vis-row-actions">
+            <a class="btn ghost small" href="/admin?section=visibility&vis_edit={{ r.rule_id }}#visibility">{{ t('vis_edit') }}</a>
+            <form method="post" action="/admin/visibility/{{ r.rule_id }}/duplicate"><button type="submit" class="btn ghost small">{{ t('vis_duplicate') }}</button></form>
+            <form method="post" action="/admin/visibility/{{ r.rule_id }}/active"><input type="hidden" name="on" value="{{ '0' if r.is_active else '1' }}" />
+              <button type="submit" class="btn ghost small">{{ t('vis_deactivate') if r.is_active else t('vis_activate') }}</button></form>
+            <form method="post" action="/admin/visibility/{{ r.rule_id }}/delete"
+                  onsubmit='return confirm({{ t("vis_delete_confirm").replace("{id}", r.rule_id|string)|tojson }});'>
+              <button type="submit" class="btn ghost small danger">{{ t('vis_delete') }}</button></form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="muted small">{{ t('vis_none_match') if vis_filter.active else t('vis_none') }}</p>
+  {% endif %}
+
+  <details class="vis-audit" style="margin-top:16px;">
+    <summary>{{ t('vis_audit_title') }} <span class="muted small">({{ vis_audit|length }})</span></summary>
+    {% if vis_audit %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>{{ t('vis_audit_time') }}</th><th>{{ t('vis_audit_admin') }}</th><th>{{ t('vis_audit_action') }}</th><th>#</th><th>{{ t('vis_audit_before') }}</th><th>{{ t('vis_audit_after') }}</th></tr></thead>
+        <tbody>
+          {% for a in vis_audit %}
+          <tr><td>{{ a.time|uae_time }}</td><td>{{ a.admin_name or a.admin_username }}</td><td>{{ t('vis_action_' ~ a.action) }}</td>
+            <td>{{ a.rule_id }}</td><td class="small">{{ a.before or '-' }}</td><td class="small">{{ a.after or '-' }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}<p class="muted small">{{ t('vis_audit_none') }}</p>{% endif %}
+  </details>
+</div>
+<script>
+(function () {
+  // Data visibility rule form: show the choices that belong to the scope, the
+  // project and the "hide from" picked; list what a hidden field also hides;
+  // filter the user list. The server checks everything again on save.
+  var form = document.getElementById("vis-form");
+  if (!form) return;
+  var catalog = {{ vis_catalog|tojson }};
+  var project = form.querySelector("#vis-project");
+  function picked(name) { var r = form.querySelector('input[name="' + name + '"]:checked'); return r ? r.value : ""; }
+  function alsoHidden() {
+    var box = form.querySelector(".vis-also"), derived = (catalog[project.value] || {}).derived || {};
+    var hidden = {}, labels = {};
+    form.querySelectorAll('.vis-fields[data-project="' + project.value + '"] input[name="fields"]').forEach(function (input) {
+      labels[input.value] = input.getAttribute("data-label");
+      if (input.checked) hidden[input.value] = true;
+    });
+    var also = [], changed = true;
+    while (changed) {
+      changed = false;
+      Object.keys(derived).forEach(function (field) {
+        if (!hidden[field] && derived[field].some(function (f) { return hidden[f]; })) { hidden[field] = true; also.push(labels[field] || field); changed = true; }
+      });
+    }
+    box.querySelector("span").textContent = also.join(", ");
+    box.hidden = !also.length;
+  }
+  function draw() {
+    var scope = picked("scope_type"), target = picked("target_type");
+    form.querySelectorAll(".vis-panel[data-scope]").forEach(function (p) { p.hidden = p.getAttribute("data-scope") !== scope; });
+    form.querySelectorAll(".vis-panel[data-target]").forEach(function (p) { p.hidden = p.getAttribute("data-target") !== target; });
+    form.querySelectorAll(".vis-fields").forEach(function (box) {
+      var other = box.getAttribute("data-project") !== project.value;
+      box.hidden = other;
+      box.querySelectorAll("input").forEach(function (input) { input.disabled = other; });  // only the project's own fields are sent
+    });
+    alsoHidden();
+  }
+  form.addEventListener("change", draw);
+  var search = form.querySelector(".vis-user-search");
+  search.addEventListener("input", function () {
+    var text = search.value.trim().toLowerCase();
+    form.querySelectorAll(".vis-user-list label").forEach(function (label) {
+      label.hidden = text && label.getAttribute("data-search").indexOf(text) < 0 && !label.querySelector("input").checked;
+    });
+  });
+  search.addEventListener("keydown", function (e) { if (e.key === "Enter") e.preventDefault(); });
+  form.addEventListener("submit", function (e) {
+    if (e.submitter && e.submitter.name === "with_draft" && !form.querySelector('select[name="preview_as"]').value) {
+      e.preventDefault();
+      form.querySelector('select[name="preview_as"]').focus();
+    }
+  });
+  draw();
 })();
 </script>
 

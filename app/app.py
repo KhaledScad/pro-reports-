@@ -24,6 +24,8 @@ from . import variable_reference
 from . import db_import
 from . import disclaimers
 from . import feedback
+from . import visibility
+from .restricted import RESTRICTED, is_restricted
 from .sanitize import plain_text
 from .logs_export import build_logs_workbook, build_users_workbook, build_assignments_workbook, build_import_history_workbook
 from .calc_common import (fmt, pct, period_label, get_periods, key_period, record_meta, assignment_meta, text_val,
@@ -74,8 +76,9 @@ templates.env.globals["static_version"] = str(int(max(p.stat().st_mtime for p in
 
 
 def trend_cls(prev_val, curr_val) -> str:
-    """green if this quarter is up vs the previous one, red if down."""
-    if prev_val is None:
+    """green if this quarter is up vs the previous one, red if down; no
+    colour beside a hidden (Restricted) value."""
+    if prev_val is None or is_restricted(prev_val) or is_restricted(curr_val):
         return ""
     if curr_val > prev_val:
         return "trend-up"
@@ -93,14 +96,18 @@ GROWTH_FLAG_PCT = 30
 
 def growth_flag(prev_val, curr_val):
     """The growth rate (%) since the previous quarter when it is flagged, else
-    None. No rate without a previous quarter or when its figure is 0."""
-    if not prev_val:
+    None. No rate without a previous quarter or when its figure is 0, nor
+    beside a hidden (Restricted) value."""
+    if not prev_val or is_restricted(prev_val) or is_restricted(curr_val):
         return None
     rate = ((curr_val or 0) - prev_val) / abs(prev_val) * 100
     return rate if abs(round(rate, 9)) >= GROWTH_FLAG_PCT else None
 
 
 templates.env.globals["growth_flag"] = growth_flag
+# Admin -> Data visibility: {% if v is restricted %}, and {{ v|dash }} — the value, ●●●● when hidden, else "-".
+templates.env.tests["restricted"] = is_restricted
+templates.env.filters["dash"] = lambda v: v if is_restricted(v) or v else "-"
 LAST_N_PERIODS = 4  # current quarter + previous 3
 
 SURVEY_LABELS = {
@@ -174,6 +181,10 @@ def render(request: Request, template: str, **ctx):
                           for d in disclaimers.visible(db.list_disclaimers(), ctx["user"], request.url.path)]
     # Admin -> Feedback can close the Feedback page (and its tab) for everyone but admins.
     ctx["feedback_open"] = feedback.is_open(settings)
+    # Admin -> Data visibility: a project's tab shows only while one of its pages opens.
+    views = {t: project_view(request, ctx["user"], t) for t in db.SURVEY_TYPES} if ctx["user"] else {}
+    ctx["nav_projects"] = [{"type": t, "href": v.landing()} for t, v in views.items() if v.landing()]
+    ctx["vis_preview"] = visibility_preview(request, ctx["user"])
     ctx["survey_labels"] = SURVEY_LABELS
     ctx["lang"] = lang
     ctx["t"] = lambda key: i18n.t(key, lang)
@@ -191,6 +202,62 @@ def require_login(request: Request) -> dict:
     if not user:
         return None
     return user
+
+
+# ------------------------------------------------------- data visibility ---
+
+def visibility_preview(request: Request, user: dict | None) -> dict | None:
+    """The admin's "Preview as" (Admin -> Data visibility), while one is on:
+    {type: role / user, value, project, draft (an unsaved rule), rule_id}."""
+    preview = request.session.get("vis_preview")
+    return preview if preview and auth.is_admin(user) else None
+
+
+def viewer_of(request: Request, user: dict) -> tuple[dict, dict]:
+    """(whose access decides which records show, whose visibility rules
+    apply): the signed-in user's own — or, while an admin previews, the
+    previewed user's. A previewed role keeps the admin's own records."""
+    preview = visibility_preview(request, user)
+    if not preview:
+        return user, user
+    if preview["type"] == "user":
+        account = db.get_user(preview["value"])
+        if account:
+            person = {k: account[k] for k in ("username", "authorization", "name", "job", "location")}
+            return person, person
+        return user, user
+    return user, {"username": "", "authorization": preview["value"]}
+
+
+def visibility_rules(request: Request, user: dict | None) -> list[dict]:
+    """The rules in force — with an unsaved rule being previewed in place of
+    the rule it edits (or added, for a new one)."""
+    rules = db.list_visibility_rules()
+    preview = visibility_preview(request, user)
+    draft = preview and preview.get("draft") and db.get_settings().get(f"vis_preview_draft_{user['username'].lower()}")
+    if draft:
+        rules = [r for r in rules if r["rule_id"] != preview.get("rule_id")]
+        rules.append({**json.loads(draft), "rule_id": preview.get("rule_id")})
+    return rules
+
+
+def project_view(request: Request, user: dict | None, project: str) -> visibility.View:
+    """What this page view may show of `project`."""
+    if not user:
+        return visibility.View(project, {})
+    _, identity = viewer_of(request, user)
+    return visibility.view_for(identity, project, visibility_rules(request, user))
+
+
+def visibility_context(view: visibility.View, hidden: dict[str, str]) -> dict:
+    """What a project page's template needs to leave hidden data out:
+    shown('field', …) is False when a field is removed; each page part's
+    method (sections); which of the project's pages open (page_links); and
+    whether to show the "Some data is restricted" note."""
+    return {"shown": lambda *fields: visibility.is_shown(hidden, *fields),
+            "sections": {s: view.page(s) for s in visibility.SECTIONS},
+            "page_links": {p: view.opens(p) for p in ("calculations", "comparison")},
+            "restricted_note": view.restricted}
 
 
 def merged_row(records: list[dict]) -> dict:
@@ -570,33 +637,43 @@ def dashboard(request: Request):
         return RedirectResponse("/login")
     # Only the current quarter's assignments: a Frame ID someone else has
     # taken over since an earlier quarter is no longer listed as yours.
+    viewer, _ = viewer_of(request, user)  # while an admin previews someone, their Home page
     access = []
-    team = auth.team_members(user) if auth.is_controller(user) else None
+    team = auth.team_members(viewer) if auth.is_controller(viewer) else None
+    restricted = False
     for t in db.SURVEY_TYPES:
+        view = project_view(request, user, t)  # Admin -> Data visibility
+        restricted = restricted or view.restricted
+        if not view.opens("home") or not view.landing():
+            continue
         period = db.current_period(t)
         assigned_in = auth.assignment_period(t)  # the current quarter, or the file's newest when it leaves that out
-        if auth.sees_all_records(user):
+        if auth.sees_all_records(viewer):
             # Admins and supervisors: every Frame ID the database import loaded
             # (or, without one, the current distribution).
             shown = auth.all_current_frames(t)
-            records = [r for r in auth.visible_records(user, t) if r["frame_id"].strip() in shown]
+            records = [r for r in auth.visible_records(viewer, t) if r["frame_id"].strip() in shown]
         else:
             current = auth.current_frames(t)  # the current distribution only, not older Frame IDs a database import files under this quarter
-            records = [r for r in auth.visible_records(user, t, assigned_in) if r["frame_id"].strip() in current]
+            records = [r for r in auth.visible_records(viewer, t, assigned_in) if r["frame_id"].strip() in current]
+        records = view.keep_records(records)
+        masked = view.page("home") == visibility.MASK
         access.append({
             "type": t,
             "label": SURVEY_LABELS[t],
             "period": period,
-            "frame_ids": sorted({r["frame_id"] for r in records}),
+            "frame_ids": [] if masked else sorted({r["frame_id"] for r in records}),
+            "masked": masked,
+            "pages": {page: view.opens(page) for page in ("calculations", "comparison")},
         })
         if team:  # a CONTROLLER's Home page: each employee's Frame IDs this quarter (and from the auditor list)
             assigned = [(r["frame_id"], auth.assigned_values(r["data"], assigned_in)) for r in records]
             for member in team:
                 listed = auth.listed_frames(t, member["tokens"]) or set()
-                member.setdefault("counts", {})[t] = len({fid for fid, people in assigned
-                                                          if member["tokens"] & people or fid.strip() in listed})
+                member.setdefault("counts", {})[t] = RESTRICTED if masked else len(
+                    {fid for fid, people in assigned if member["tokens"] & people or fid.strip() in listed})
     db.add_log(user["username"], user["authorization"], "DASHBOARD_VIEW", "", client_ip(request))
-    return render(request, "dashboard.html", access=access, team=team)
+    return render(request, "dashboard.html", access=access, team=team, restricted_note=restricted, home_user=viewer)
 
 
 @app.get("/guide", response_class=HTMLResponse)
@@ -765,9 +842,11 @@ def admin_page(request: Request):
         "quarter": db_import.quarter_setting(settings), "quarters": db_import.quarter_choices(settings.get("db_quarter", "")),
         "row_quarters": db_import.ROW_QUARTERS,
         "datasets": [{"kind": k, "query": settings.get(f"query_{k}", ""), "status": db_import.status(k, settings),
-                      "loaded": [p for p in (db.last_load(k, database=False), db.last_load(k, database=True)) if any(p)]}
+                      "loaded": [p for p in (db.last_load(k, database=False), db.last_load(k, database=True)) if any(p)],
+                      "stopped": db_import.import_stopped(k, settings)}
                      for k in db_import.DATASETS],
     }
+    database["all_stopped"] = all(d["stopped"] for d in database["datasets"])
     teams = db.all_teams()
     controllers = []
     names = {u["username"].lower(): u["name"] or u["username"] for u in account_users}
@@ -793,6 +872,7 @@ def admin_page(request: Request):
                   quarter_uploads={t: db.quarter_uploads(t) for t in db.SURVEY_TYPES},
                   upload_quarters={t: db_import.quarter_choices(kind=t) for t in db.SURVEY_TYPES},
                   users=account_users, user_roles=USER_ROLES, **action_logs_view(request.query_params),
+                  **visibility_admin_view(request.query_params, account_users, get_lang(request)),
                   message=request.query_params.get("message"), error=request.query_params.get("error"),
                   section=request.query_params.get("section", ""))
 
@@ -1055,6 +1135,13 @@ def history_search(survey: str, frame_id: str, name: str, license: str, limit: i
              "license": by_id.get(e["frame_id"], {}).get("license", "")} for e in entries], total
 
 
+def visible_history(request: Request, user: dict, entries: list[dict]) -> list[dict]:
+    """The import history without what a data-visibility rule that includes
+    admins hides from this admin (visibility.View.mask_history)."""
+    views = {s: project_view(request, user, s) for s in {e["survey"] for e in entries}}
+    return [shown for e in entries for shown in views[e["survey"]].mask_history([e])]
+
+
 @app.get("/admin/import-history", response_class=HTMLResponse)
 def admin_import_history(request: Request, survey: str = "", frame_id: str = "", name: str = "", license: str = ""):
     """Admin only: what each database import changed — per Frame ID, when new
@@ -1067,6 +1154,7 @@ def admin_import_history(request: Request, survey: str = "", frame_id: str = "",
         return RedirectResponse("/dashboard")
     survey, frame_id, name, license = _history_survey(survey), frame_id.strip(), name.strip(), license.strip()
     entries, total = history_search(survey, frame_id, name, license, IMPORT_HISTORY_SHOWN)
+    entries = visible_history(request, user, entries)
     db.add_log(user["username"], user["authorization"], "IMPORT_HISTORY_VIEW",
                " ".join(f for f in (survey, frame_id, name, license) if f), client_ip(request))
     return render(request, "import_history.html", entries=entries, total=total, survey=survey, frame_id=frame_id,
@@ -1083,6 +1171,7 @@ def download_import_history(request: Request, survey: str = "", frame_id: str = 
             db.add_log(user["username"], user["authorization"], "ADMIN_ACCESS_DENIED", "/admin/import-history.xlsx", client_ip(request))
         return RedirectResponse("/dashboard")
     entries, total = history_search(_history_survey(survey), frame_id.strip(), name.strip(), license.strip())
+    entries = visible_history(request, user, entries)
     content = build_import_history_workbook(entries)
     db.add_log(user["username"], user["authorization"], "IMPORT_HISTORY_EXPORTED", str(total), client_ip(request))
     return StreamingResponse(
@@ -1469,6 +1558,193 @@ def admin_delete_disclaimer(request: Request, disclaimer_id: int):
     return disclaimers_redirect(i18n.t("disclaimer_deleted", lang))
 
 
+# ----------------------------------------------------- admin: data visibility ---
+
+def visibility_redirect(message: str = "", error: str = "", edit: int | None = None) -> RedirectResponse:
+    text = f"message={quote(message)}" if message else f"error={quote(error)}"
+    return RedirectResponse(f"/admin?section=visibility&{text}{f'&vis_edit={edit}' if edit else ''}#visibility",
+                            status_code=303)
+
+
+async def visibility_form(request: Request) -> dict[str, list[str]]:
+    """The rule form's fields, each as the list of values sent (ticked boxes)."""
+    form = await request.form()
+    return {key: [v for v in form.getlist(key) if isinstance(v, str)] for key in form.keys()}
+
+
+def visibility_rule_from(form: dict) -> dict:
+    """A checked rule from the form; visibility.VisibilityError if it is not one."""
+    return visibility.prepare(form, db.SURVEY_TYPES, [u["username"] for u in db.list_users()])
+
+
+def visibility_log(user: dict, request: Request, action: str, rule_id: int, rule: dict | None, lang: str = "en") -> None:
+    details = f"#{rule_id}" + (f": {visibility.describe(rule, lang)['summary']}" if rule else "")
+    db.add_log(user["username"], user["authorization"], action, details, client_ip(request))
+
+
+@app.post("/admin/visibility")
+async def admin_add_visibility_rule(request: Request):
+    """Admin -> Data visibility: add a rule."""
+    return await save_visibility_form(request, None)
+
+
+@app.post("/admin/visibility/{rule_id:int}")
+async def admin_save_visibility_rule(request: Request, rule_id: int):
+    """Admin -> Data visibility: change a rule."""
+    return await save_visibility_form(request, rule_id)
+
+
+async def save_visibility_form(request: Request, rule_id: int | None):
+    user, refused = admin_only(request, "/admin/visibility")
+    if refused:
+        return refused
+    lang = get_lang(request)
+    try:
+        rule = visibility_rule_from(await visibility_form(request))
+    except visibility.VisibilityError as exc:
+        return visibility_redirect(error=i18n.t(exc.args[0], lang), edit=rule_id)
+    saved = db.save_visibility_rule(rule, user, rule_id)
+    if saved is None:
+        return visibility_redirect(error=i18n.t("vis_error_not_found", lang))
+    visibility_log(user, request, "VISIBILITY_RULE_ADDED" if rule_id is None else "VISIBILITY_RULE_SAVED", saved, rule)
+    return visibility_redirect(i18n.t("vis_added" if rule_id is None else "vis_saved", lang).replace("{id}", str(saved)))
+
+
+@app.post("/admin/visibility/{rule_id:int}/duplicate")
+def admin_duplicate_visibility_rule(request: Request, rule_id: int):
+    """A copy of a rule, switched off, opened for editing."""
+    user, refused = admin_only(request, "/admin/visibility")
+    if refused:
+        return refused
+    lang = get_lang(request)
+    rule = db.get_visibility_rule(rule_id)
+    if not rule:
+        return visibility_redirect(error=i18n.t("vis_error_not_found", lang))
+    copy = {**rule, "is_active": False}
+    new_id = db.save_visibility_rule(copy, user, action="duplicate")
+    visibility_log(user, request, "VISIBILITY_RULE_DUPLICATED", new_id, copy)
+    return visibility_redirect(i18n.t("vis_duplicated", lang).replace("{id}", str(rule_id)).replace("{new}", str(new_id)),
+                               edit=new_id)
+
+
+@app.post("/admin/visibility/{rule_id:int}/active")
+def admin_switch_visibility_rule(request: Request, rule_id: int, on: str = Form("1")):
+    """Turn a rule on or off."""
+    user, refused = admin_only(request, "/admin/visibility")
+    if refused:
+        return refused
+    lang = get_lang(request)
+    rule = db.get_visibility_rule(rule_id)
+    if not rule:
+        return visibility_redirect(error=i18n.t("vis_error_not_found", lang))
+    active = on == "1"
+    db.save_visibility_rule({**rule, "is_active": active}, user, rule_id, action="activate" if active else "deactivate")
+    visibility_log(user, request, "VISIBILITY_RULE_ON" if active else "VISIBILITY_RULE_OFF", rule_id, None)
+    return visibility_redirect(i18n.t("vis_turned_on" if active else "vis_turned_off", lang).replace("{id}", str(rule_id)))
+
+
+@app.post("/admin/visibility/{rule_id:int}/delete")
+def admin_delete_visibility_rule(request: Request, rule_id: int):
+    user, refused = admin_only(request, "/admin/visibility")
+    if refused:
+        return refused
+    lang = get_lang(request)
+    rule = db.get_visibility_rule(rule_id)
+    if not rule or not db.delete_visibility_rule(rule_id, user):
+        return visibility_redirect(error=i18n.t("vis_error_not_found", lang))
+    visibility_log(user, request, "VISIBILITY_RULE_DELETED", rule_id, rule)
+    return visibility_redirect(i18n.t("vis_deleted", lang).replace("{id}", str(rule_id)))
+
+
+def _draft_key(user: dict) -> str:
+    return f"vis_preview_draft_{user['username'].lower()}"
+
+
+@app.post("/admin/visibility/preview")
+async def admin_start_visibility_preview(request: Request):
+    """Preview as a role or a user: the admin sees the pages as that person
+    would, with the rules in force — and, from the rule form, the unsaved
+    rule too (kept in main.db settings, not in the session cookie)."""
+    user, refused = admin_only(request, "/admin/visibility")
+    if refused:
+        return refused
+    lang = get_lang(request)
+    form = await visibility_form(request)
+    who = (form.get("preview_as") or [""])[0].strip()
+    kind, _, value = who.partition(":")
+    if not ((kind == "role" and value in visibility.ROLES) or (kind == "user" and db.get_user(value))):
+        return visibility_redirect(error=i18n.t("vis_error_preview", lang))
+    project = (form.get("project_id") or [""])[0].strip().upper()
+    rule_text = (form.get("rule_id") or [""])[0].strip()
+    rule_id = int(rule_text) if rule_text.isdigit() else None  # the saved rule the form edits, if any
+    draft = None
+    if (form.get("with_draft") or [""])[0] == "1":
+        try:
+            draft = visibility_rule_from(form)
+        except visibility.VisibilityError as exc:
+            return visibility_redirect(error=i18n.t(exc.args[0], lang), edit=rule_id)
+        project = draft["project_id"]
+    else:
+        rule_id = None
+    db.save_settings({_draft_key(user): json.dumps(draft) if draft else ""})
+    request.session["vis_preview"] = {"type": kind, "value": db.get_user(value)["username"] if kind == "user" else value,
+                                      "project": project, "draft": bool(draft), "rule_id": rule_id}
+    db.add_log(user["username"], user["authorization"], "VISIBILITY_PREVIEW_STARTED",
+               f"{who}{f' / {project}' if project else ''}{' / unsaved rule' if draft else ''}", client_ip(request))
+    landing = project_view(request, user, project).landing() if project in db.SURVEY_TYPES else None
+    return RedirectResponse(landing or "/dashboard", status_code=303)
+
+
+@app.post("/admin/visibility/preview/stop")
+def admin_stop_visibility_preview(request: Request):
+    user, refused = admin_only(request, "/admin/visibility/preview/stop")
+    if refused:
+        return refused
+    if request.session.pop("vis_preview", None) is not None:
+        db.save_settings({_draft_key(user): ""})
+        db.add_log(user["username"], user["authorization"], "VISIBILITY_PREVIEW_ENDED", "", client_ip(request))
+    return RedirectResponse("/admin?section=visibility#visibility", status_code=303)
+
+
+def visibility_admin_view(params, users: list[dict], lang: str) -> dict:
+    """The Admin page's Data visibility card: the rules (with the page's
+    filter by project, role or user), the rule being edited, the field lists
+    and the audit log."""
+    rules = db.list_visibility_rules()
+    f = {"project": params.get("vis_project", "").strip().upper(), "role": params.get("vis_role", "").strip().upper(),
+         "user": params.get("vis_user", "").strip()}
+    account = next((u for u in users if u["username"].lower() == f["user"].lower()), None) if f["user"] else None
+
+    def matches(rule: dict) -> bool:
+        if f["project"] and rule["project_id"] != f["project"]:
+            return False
+        if f["role"] and not (rule["target_type"] == "everyone" or (rule["target_type"] == "role" and f["role"] in rule["target_ids"])):
+            return False
+        if f["user"]:
+            viewer = account or {"username": f["user"], "authorization": ""}
+            return visibility.applies(rule, viewer)
+        return True
+
+    try:
+        editing = db.get_visibility_rule(int(params.get("vis_edit") or 0))
+    except ValueError:
+        editing = None
+    today = visibility.uae_today()
+    return {
+        "vis_rules": [{**r, **visibility.describe(r, lang), "state": visibility.state(r, today)} for r in rules if matches(r)],
+        "vis_total": len(rules), "vis_filter": {**f, "active": any(f.values())},
+        "vis_edit_rule": editing,
+        "vis_projects": [{"id": t, "label": SURVEY_LABELS.get(t, t)} for t in db.SURVEY_TYPES],
+        "vis_catalog": {t: {"groups": visibility.FIELDS.get(t, {"identity": visibility.IDENTITY}),
+                            "derived": visibility.DERIVED.get(t, {})} for t in db.SURVEY_TYPES},
+        "vis_field_label": lambda field: i18n.t(visibility.FIELD_LABELS.get(field, f"vis_field_{field}"), lang),
+        "vis_pages": visibility.PAGES, "vis_roles": visibility.ROLES, "vis_record_filters": visibility.RECORD_FILTERS,
+        "vis_audit": [{**a, "before": visibility.describe(a["old_value"], lang)["summary"] if a["old_value"] else "",
+                       "after": visibility.describe(a["new_value"], lang)["summary"] if a["new_value"] else ""}
+                      for a in db.visibility_audit()],
+    }
+
+
 def feedback_area_label(area: str | None, lang: str) -> str:
     """QES / FDI / QES and FDI / Other, as the form's dropdown names them."""
     return i18n.t(f"feedback_area_{area.lower()}", lang) if area else ""
@@ -1582,6 +1858,35 @@ def admin_database_connection(request: Request, db_url: str = Form(""), db_user:
     return database_redirect(message=message)
 
 
+@app.post("/admin/database/importing")
+def admin_database_importing_all(request: Request, on: str = Form("1")):
+    """Stop (on=0) or resume (on=1) importing every dataset from the database."""
+    return switch_database_import(request, db_import.DATASETS, on == "1")
+
+
+@app.post("/admin/database/{kind}/importing")
+def admin_database_importing(request: Request, kind: str, on: str = Form("1")):
+    """Stop (on=0) or resume (on=1) importing one dataset from the database.
+    Stopped, neither Import now nor the auto-refresh loads it; its query and
+    the data it imported last stay."""
+    return switch_database_import(request, [kind.upper()], on == "1")
+
+
+def switch_database_import(request: Request, kinds: list[str], importing: bool) -> RedirectResponse:
+    user, refused = admin_only(request, "/admin/database/importing")
+    if refused:
+        return refused
+    if any(kind not in db_import.DATASETS for kind in kinds):
+        return database_redirect(error="Unknown dataset.")
+    db_import.set_import_stopped(kinds, not importing)
+    for kind in kinds:
+        db.add_log(user["username"], user["authorization"],
+                   f"{kind}_DB_IMPORT_RESUMED" if importing else f"{kind}_DB_IMPORT_STOPPED", "", client_ip(request))
+    names = ", ".join(kinds)
+    message = i18n.t("db_importing_resumed" if importing else "db_importing_stopped", get_lang(request))
+    return database_redirect(message=message.replace("{kind}", names))
+
+
 @app.post("/admin/database/{kind}")
 def admin_database_query(request: Request, kind: str, query: str = Form(""), action: str = Form("save")):
     """Save one dataset's SELECT query; with action=preview, run it and say
@@ -1646,10 +1951,16 @@ def survey_search(request: Request, survey_type: str, frame_id: str = "", licens
     if survey_type not in db.SURVEY_TYPES:
         return RedirectResponse("/dashboard")
     lang = get_lang(request)
+    viewer, _ = viewer_of(request, user)
+    view = project_view(request, user, survey_type)  # Admin -> Data visibility
+    if not view.opens("calculations"):
+        return RedirectResponse(view.landing() or "/dashboard")
 
-    visible = openable_records(user, survey_type)
+    visible = view.keep_records(openable_records(viewer, survey_type))
     frame_options = frame_choices(visible)
-    frame_id = search_frame(request, survey_type, frame_options, frame_id, license)
+    hidden = view.fields("calculations")
+    search_options = view.mask_choices(frame_options, hidden)
+    frame_id = search_frame(request, survey_type, search_options, frame_id, license)
 
     result = None
     error = None
@@ -1661,6 +1972,8 @@ def survey_search(request: Request, survey_type: str, frame_id: str = "", licens
 
     if frame_id:
         frame_ids, pool = establishment_group(survey_type, frame_options, frame_id)
+        pool = view.keep_records(pool)
+        hidden = view.fields("calculations", view.masks_records([r for r in pool if r["frame_id"] in frame_ids]))
         row, sources = licence_row(pool, frame_ids, REPORTED_FIGURES.get(survey_type, []))
         if not row:
             error = i18n.t("not_found_or_access", lang)
@@ -1702,13 +2015,17 @@ def survey_search(request: Request, survey_type: str, frame_id: str = "", licens
     elif survey_type == "FDI" and result and result.get("calcs"):
         detail_map = {c["period"]: fdi_component_groups(row, c["period"], lang) for c in result["calcs"]}
 
+    # Admin -> Data visibility: every hidden value is taken out or masked here, before the page.
+    result, meta = view.mask_result(result, hidden), view.mask_meta(meta, hidden)
+    movement_map = {p: view.mask_calc(mv, hidden) for p, mv in movement_map.items()}
+    detail_map = {p: view.mask_groups(groups, hidden, p) for p, groups in detail_map.items()}
     template = f"survey_{survey_type.lower()}.html" if survey_type in CALCULATED_TYPES else "survey_generic.html"
     return render(request, template, survey_type=survey_type, frame_id=frame_id, mode=mode,
                   license=license.strip(), period_sources=period_sources,
-                  quarter=quarter, quarters=quarters, frame_options=frame_options, periods=periods,
-                  search_options=search_choices(survey_type, frame_options),
-                  result=result, error=error, row=row, meta=meta, raw_fields=raw_fields, movement_map=movement_map,
-                  detail_map=detail_map)
+                  quarter=quarter, quarters=quarters, frame_options=search_options, periods=periods,
+                  search_options=search_choices(survey_type, search_options),
+                  result=result, error=error, meta=meta, raw_fields=raw_fields, movement_map=movement_map,
+                  detail_map=detail_map, **visibility_context(view, hidden))
 
 
 # ------------------------------------------------------------- comparison ---
@@ -1725,10 +2042,16 @@ def compare_view(request: Request, survey_type: str, frame_id: str = "", license
     if survey_type not in CALCULATED_TYPES:
         return RedirectResponse("/dashboard")
     lang = get_lang(request)
+    viewer, _ = viewer_of(request, user)
+    view = project_view(request, user, survey_type)  # Admin -> Data visibility
+    if not view.opens("comparison"):
+        return RedirectResponse(view.landing() or "/dashboard")
 
-    visible = openable_records(user, survey_type)
+    visible = view.keep_records(openable_records(viewer, survey_type))
     frame_options = frame_choices(visible)
-    frame_id = search_frame(request, survey_type, frame_options, frame_id, license)
+    hidden = view.fields("comparison")
+    search_options = view.mask_choices(frame_options, hidden)
+    frame_id = search_frame(request, survey_type, search_options, frame_id, license)
     error = None
     row = None
     all_periods = []
@@ -1739,6 +2062,8 @@ def compare_view(request: Request, survey_type: str, frame_id: str = "", license
 
     if frame_id:
         frame_ids, pool = establishment_group(survey_type, frame_options, frame_id)
+        pool = view.keep_records(pool)
+        hidden = view.fields("comparison", view.masks_records([r for r in pool if r["frame_id"] in frame_ids]))
         row, sources = licence_row(pool, frame_ids, REPORTED_FIGURES[survey_type])
         if not row:
             error = i18n.t("not_found_or_access", lang)
@@ -1839,7 +2164,7 @@ def compare_view(request: Request, survey_type: str, frame_id: str = "", license
                 change_pct = (cur_val - prev_val) / abs(prev_val) * 100
                 if abs(change_pct) > 30:
                     movement_flags.append({
-                        "period": c["period"], "metric": label_ar if lang == "ar" else label_en,
+                        "period": c["period"], "key": key, "metric": label_ar if lang == "ar" else label_en,
                         "prev_value": prev_val, "value": cur_val, "change_pct": change_pct,
                     })
 
@@ -1861,20 +2186,51 @@ def compare_view(request: Request, survey_type: str, frame_id: str = "", license
         var_defs = CHART_VARIABLES[survey_type]
         chart = {
             "labels": [period_label(c["period"], lang) for c in calcs],
+            "periods": [c["period"] for c in calcs],
             "variables": [{"key": k, "label": i18n.t(label_key, lang)} for k, label_key in var_defs],
             "series": {k: [c.get(k) or 0 for c in calcs] for k, _ in var_defs},
             "default": CHART_DEFAULT_VARIABLES[survey_type],
         }
 
+    # Admin -> Data visibility: every table above is worked out from the real
+    # figures, then each hidden value is taken out or masked, before the page.
+    if view.restricted and calcs:
+        masked = {c["period"]: view.mask_calc(c, hidden) for c in calcs}
+        calcs = [masked[c["period"]] for c in calcs]
+        inventory_rows = [{**ir, "calc": masked[ir["calc"]["period"]],
+                           "ok": RESTRICTED if is_restricted(masked[ir["calc"]["period"]]["begin_inventory"])
+                           or (i and is_restricted(calcs[i - 1]["end_inventory"])) else ir["ok"]}
+                          for i, ir in enumerate(inventory_rows)]
+        employee_rows = [{**er, "calc": masked[er["calc"]["period"]],
+                          **({"change": RESTRICTED, "change_pct": RESTRICTED}
+                             if is_restricted(masked[er["calc"]["period"]]["employees"]) else {})}
+                         for er in employee_rows]
+        if headline:
+            key = "added_value" if survey_type == "QES" else "equity_in_form"
+            if hidden.get(key) == visibility.REMOVE:
+                headline = None
+            else:
+                headline = {**headline, "first": calcs[0], "last": calcs[-1]}
+                if is_restricted(calcs[0][key]) or is_restricted(calcs[-1][key]):
+                    headline.update(change=RESTRICTED, percent=RESTRICTED)
+        isic_rows = view.mask_isic_rows(isic_rows, hidden)
+        movement_rows = [view.mask_calc(mv, hidden) for mv in movement_rows]
+        movement_flags = [f for f in movement_flags if not is_restricted(masked[f["period"]][f["key"]])]
+        detail_rows = [{**d, "groups": view.mask_groups(d["groups"], hidden, d["period"])} for d in detail_rows]
+        if view.page("isic") or hidden.get("isic_activity"):
+            aes_isic_rows = fis_isic_rows = None
+        chart = view.mask_chart(chart, hidden)
+        meta = view.mask_meta(meta, hidden)
+
     template = f"compare_{survey_type.lower()}.html"
     return render(request, template, survey_type=survey_type, frame_id=frame_id, frame_ids=frame_ids,
                   license=license.strip(), period_sources=period_sources,
-                  frame_options=frame_options, search_options=search_choices(survey_type, frame_options),
+                  frame_options=search_options, search_options=search_choices(survey_type, search_options),
                   all_periods=all_periods, selected_periods=[c["period"] for c in calcs], calcs=calcs,
                   inventory_rows=inventory_rows, employee_rows=employee_rows, isic_rows=isic_rows,
                   movement_rows=movement_rows, movement_flags=movement_flags, detail_rows=detail_rows,
                   aes_isic_rows=aes_isic_rows, fis_isic_rows=fis_isic_rows,
-                  headline=headline, error=error, row=row, meta=meta, chart=chart)
+                  headline=headline, error=error, meta=meta, chart=chart, **visibility_context(view, hidden))
 
 
 # ------------------------------------------------------------------ main ---

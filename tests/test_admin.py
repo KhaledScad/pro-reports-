@@ -12,7 +12,7 @@ from tests.asgi_client import Client
 # Values for the routes' path parameters, and a form that satisfies every
 # admin route's fields — so each refusal comes from the access check itself.
 PATH_VALUES = {"kind": "QES", "survey_type": "QES", "quarter": "Q3_2026", "controller": "ctrl",
-               "disclaimer_id": "1", "ref": "FB-000001"}
+               "disclaimer_id": "1", "ref": "FB-000001", "rule_id": "1"}
 FORM = {"token": "0" * 32, "sheet": "__ALL__", "username": "intruder", "password": "x", "authorization": "ADMIN",
         "original_username": "admin", "suspended": "1", "message": "hello", "roles": "USER", "placement": "all",
         "active": "1", "members": "fatima", "query": "SELECT 1 FROM DUAL", "action": "save", "on": "0",

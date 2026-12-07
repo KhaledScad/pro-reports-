@@ -157,8 +157,22 @@
   [
    "POST"
   ],
+  "/admin/database/importing",
+  "admin_database_importing_all"
+ ],
+ [
+  [
+   "POST"
+  ],
   "/admin/database/{kind}",
   "admin_database_query"
+ ],
+ [
+  [
+   "POST"
+  ],
+  "/admin/database/{kind}/importing",
+  "admin_database_importing"
  ],
  [
   [
@@ -236,6 +250,55 @@
   ],
   "/admin/users/suspend",
   "admin_suspend_user"
+ ],
+ [
+  [
+   "POST"
+  ],
+  "/admin/visibility",
+  "admin_add_visibility_rule"
+ ],
+ [
+  [
+   "POST"
+  ],
+  "/admin/visibility/preview",
+  "admin_start_visibility_preview"
+ ],
+ [
+  [
+   "POST"
+  ],
+  "/admin/visibility/preview/stop",
+  "admin_stop_visibility_preview"
+ ],
+ [
+  [
+   "POST"
+  ],
+  "/admin/visibility/{rule_id:int}",
+  "admin_save_visibility_rule"
+ ],
+ [
+  [
+   "POST"
+  ],
+  "/admin/visibility/{rule_id:int}/active",
+  "admin_switch_visibility_rule"
+ ],
+ [
+  [
+   "POST"
+  ],
+  "/admin/visibility/{rule_id:int}/delete",
+  "admin_delete_visibility_rule"
+ ],
+ [
+  [
+   "POST"
+  ],
+  "/admin/visibility/{rule_id:int}/duplicate",
+  "admin_duplicate_visibility_rule"
  ],
  [
   [

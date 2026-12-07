@@ -3,7 +3,7 @@
 {% block content %}
 <h2>QES &mdash; {{ t('comparison') }}</h2>
 <div class="sub-nav">
-  <a href="/survey/qes{% if frame_id %}?frame_id={{ frame_id|urlencode }}{% endif %}">{{ t('calculations') }}</a>
+  {% if page_links.calculations %}<a href="/survey/qes{% if frame_id %}?frame_id={{ frame_id|urlencode }}{% endif %}">{{ t('calculations') }}</a>{% endif %}
   <a class="active" href="/compare/qes{% if frame_id %}?frame_id={{ frame_id|urlencode }}{% endif %}">{{ t('comparison') }}</a>
   <a href="/guide?tab=qes">{{ t('nav_guide') }}</a>
 </div>
@@ -38,21 +38,26 @@
 <div class="notice bad">{{ t('compensation_tp_flag') }}:
   {% for c in tp_flags|reverse %}{{ c.period|period_label(lang) }} ({{ c.employee_salary|fmt }} &gt; {{ c.gross_output|fmt }}){% if not loop.last %} &middot; {% endif %}{% endfor %}</div>
 {% endif %}
+{# Admin -> Data visibility: a removed field's column (or a table whose columns are all
+   removed) is left out; a masked value shows ●●●●. #}
+{% if sections.isic != 'remove' %}
+{% set show_lic = shown('license_number') %}
 <div class="card">
   <h3>{{ t('isic_status') }}</h3>
   <div class="table-wrap">
     <table>
-      <thead><tr><th>{{ t('period') }}</th><th>{{ t('license_number') }}</th><th>{{ t('isic4') }}</th><th>{{ t('activity_type') }}</th><th>{{ t('status') }}</th></tr></thead>
+      <thead><tr><th>{{ t('period') }}</th>{% if show_lic %}<th>{{ t('license_number') }}</th>{% endif %}<th>{{ t('isic4') }}</th><th>{{ t('activity_type') }}</th><th>{{ t('status') }}</th></tr></thead>
       <tbody>
         {% for ir in isic_rows|reverse %}
         <tr>
           <td>{{ ir.period|period_label(lang) }}</td>
-          <td>{% if ir.license and not ir.license_in_quarter %}<span class="muted">{{ ir.license }}</span>{% else %}{{ ir.license or '-' }}{% endif %}</td>
-          <td class="{{ 'negative' if ir.isic_changed }}">{{ ir.isic4 or '-' }}</td>
-          <td class="{{ 'negative' if ir.activity_changed }}">{{ ir.activity or '-' }}</td>
+          {% if show_lic %}<td>{% if ir.license and not ir.license_in_quarter %}<span class="muted">{{ ir.license }}</span>{% else %}{{ ir.license|dash }}{% endif %}</td>{% endif %}
+          <td class="{{ 'negative' if ir.isic_changed }}">{{ ir.isic4|dash }}</td>
+          <td class="{{ 'negative' if ir.activity_changed }}">{{ ir.activity|dash }}</td>
+          {% if ir.restricted %}<td><span class="restricted">●●●●</span></td>{% else %}
           <td class="{{ '' if ir.is_base or ir.no_data else ('negative' if ir.changed else 'positive') }}">
             {{ t('base_period') if ir.is_base else (t('no_data') if ir.no_data else (t('changed') if ir.changed else t('no_change'))) }}
-          </td>
+          </td>{% endif %}
         </tr>
         {% endfor %}
       </tbody>
@@ -60,7 +65,9 @@
   </div>
   {% if isic_rows|rejectattr('license_in_quarter')|selectattr('license')|list %}<p class="muted small">{{ t('license_from_frame_note') }}</p>{% endif %}
 </div>
+{% endif %}
 
+{% if shown('begin_inventory', 'end_inventory') %}
 <div class="card">
   <h3>{{ t('inventory_continuity') }}</h3>
   <div class="table-wrap">
@@ -70,37 +77,44 @@
         {% for ir in inventory_rows|reverse %}
         <tr>
           <td>{{ ir.calc.period|period_label(lang) }}</td><td>{{ ir.calc.begin_inventory|fmt }}</td><td>{{ ir.calc.end_inventory|fmt }}</td>
-          <td class="{{ 'positive' if ir.ok else 'negative' }}">{{ 'Base period' if ir.is_base else ('Start equals previous end' if ir.ok else 'Mismatch: start must equal previous end') }}</td>
+          {% if ir.ok is restricted %}<td>{{ ir.ok }}</td>{% else %}
+          <td class="{{ 'positive' if ir.ok else 'negative' }}">{{ 'Base period' if ir.is_base else ('Start equals previous end' if ir.ok else 'Mismatch: start must equal previous end') }}</td>{% endif %}
         </tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
 </div>
+{% endif %}
 
+{% set show_emp, show_comp, show_avg = shown('employees'), shown('employee_salary'), shown('average_salary') %}
+{% if show_emp or show_comp or show_avg %}
 <div class="card">
   <h3>{{ t('employee_comparison') }}</h3>
   <div class="table-wrap">
     <table>
-      <thead><tr><th>{{ t('period') }}</th><th>{{ t('employees') }}</th><th>{{ t('compensation') }}</th><th>{{ t('average_salary') }}</th></tr></thead>
+      <thead><tr><th>{{ t('period') }}</th>{% if show_emp %}<th>{{ t('employees') }}</th>{% endif %}{% if show_comp %}<th>{{ t('compensation') }}</th>{% endif %}{% if show_avg %}<th>{{ t('average_salary') }}</th>{% endif %}</tr></thead>
       <tbody>
         {% for er in employee_rows|reverse %}
         <tr>
-          <td>{{ er.calc.period|period_label(lang) }}</td><td>{{ er.calc.employees|fmt }}</td>
-          <td class="{{ 'negative' if er.calc.compensation_exceeds_production }}">{{ er.calc.employee_salary|fmt }}</td>
-          <td>{{ er.calc.average_salary|fmt }}</td>
+          <td>{{ er.calc.period|period_label(lang) }}</td>{% if show_emp %}<td>{{ er.calc.employees|fmt }}</td>{% endif %}
+          {% if show_comp %}<td class="{{ 'negative' if er.calc.compensation_exceeds_production }}">{{ er.calc.employee_salary|fmt }}</td>{% endif %}
+          {% if show_avg %}<td>{{ er.calc.average_salary|fmt }}</td>{% endif %}
         </tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
 </div>
+{% endif %}
 
+{% set show_go, show_ic, show_av = shown('gross_output'), shown('intermediate_consumption'), shown('added_value') %}
+{% if show_go or show_ic or show_av %}
 <div class="card">
   <h3>{{ t('financial_comparison') }}</h3>
   <div class="table-wrap">
     <table>
-      <thead><tr><th>{{ t('period') }}</th><th>{{ t('frame_id') }}</th><th>{{ t('gross_output') }}</th><th>{{ t('intermediate_consumption') }}</th><th>{{ t('added_value') }}</th></tr></thead>
+      <thead><tr><th>{{ t('period') }}</th><th>{{ t('frame_id') }}</th>{% if show_go %}<th>{{ t('gross_output') }}</th>{% endif %}{% if show_ic %}<th>{{ t('intermediate_consumption') }}</th>{% endif %}{% if show_av %}<th>{{ t('added_value') }}</th>{% endif %}</tr></thead>
       <tbody>
         {% for c in calcs|reverse %}
         {% set i = calcs|length - loop.index %}
@@ -109,24 +123,30 @@
         <tr>
           <td>{{ c.period|period_label(lang) }}</td>
           <td>{{ src.frame_id if src else frame_ids[0] }}{% if src and src.also %}<div class="muted small">{{ t('also_reported_under') }} {{ src.also|join(', ') }}</div>{% endif %}</td>
-          <td class="{{ trend_cls(p.gross_output if p else None, c.gross_output) }}">{{ c.gross_output|fmt }}</td>
-          <td class="{{ trend_cls(p.intermediate_consumption if p else None, c.intermediate_consumption) }}">{{ c.intermediate_consumption|fmt }}</td>
-          <td class="{{ trend_cls(p.added_value if p else None, c.added_value) }}">{{ c.added_value|fmt }}</td>
+          {% if show_go %}<td class="{{ trend_cls(p.gross_output if p else None, c.gross_output) }}">{{ c.gross_output|fmt }}</td>{% endif %}
+          {% if show_ic %}<td class="{{ trend_cls(p.intermediate_consumption if p else None, c.intermediate_consumption) }}">{{ c.intermediate_consumption|fmt }}</td>{% endif %}
+          {% if show_av %}<td class="{{ trend_cls(p.added_value if p else None, c.added_value) }}">{{ c.added_value|fmt }}</td>{% endif %}
         </tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
 </div>
+{% endif %}
 {% if headline %}
-<div class="notice {{ 'ok' if headline.change >= 0 else 'bad' }}">
+<div class="notice {{ '' if headline.change is restricted else ('ok' if headline.change >= 0 else 'bad') }}">
   {{ t('added_value') }} {{ headline.first.period|period_label(lang) }} &rarr; {{ headline.last.period|period_label(lang) }}:
   <strong>{{ headline.change|fmt }}</strong> ({{ headline.percent|pct }})
 </div>
 {% endif %}
 {% endif %}
 
-{% if chart %}
+{% if chart and chart.restricted %}
+<div class="card">
+  <h3>{{ t('trend_charts') }}</h3>
+  <p class="muted"><span class="restricted">●●●●</span> {{ t('vis_section_restricted') }}</p>
+</div>
+{% elif chart %}
 <div class="card">
   <h3>{{ t('trend_charts') }}</h3>
   <div class="chart-toolbar">

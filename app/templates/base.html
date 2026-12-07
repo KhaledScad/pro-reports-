@@ -55,8 +55,10 @@
     {% if user %}
     <nav>
       <a href="/dashboard" class="{{ 'active' if request.url.path == '/dashboard' }}">{{ t('nav_home') }}</a>
-      <a href="/survey/qes" class="{{ 'active' if '/qes' in request.url.path }}">QES</a>
-      <a href="/survey/fdi" class="{{ 'active' if '/fdi' in request.url.path }}">FDI</a>
+      {# A project's tab, unless Admin -> Data visibility hides all its pages from this user. #}
+      {% for p in nav_projects or [] %}
+      <a href="{{ p.href }}" class="{{ 'active' if '/' ~ p.type|lower in request.url.path }}">{{ p.type }}</a>
+      {% endfor %}
       <a href="/guide" class="{{ 'active' if request.url.path == '/guide' }}">{{ t('nav_guide') }}</a>
       {% if feedback_open or is_admin %}<a href="/feedback" class="{{ 'active' if request.url.path == '/feedback' }}">{{ t('nav_feedback') }}</a>{% endif %}
       {% if is_admin %}<a href="/admin" class="{{ 'active' if request.url.path == '/admin' }}">{{ t('nav_admin') }}</a>{% endif %}
@@ -75,6 +77,18 @@
     {% endif %}
   </header>
   <main>
+    {# Admin -> Data visibility -> Preview as: the admin sees the pages as this role or user would. #}
+    {% if vis_preview %}
+    <div class="notice preview-banner" role="status">
+      <span><strong>{{ t('vis_preview_banner') }}</strong>
+        {{ t('disclaimer_role_' ~ vis_preview.value|lower) if vis_preview.type == 'role' else vis_preview.value }}
+        {% if vis_preview.draft %}&middot; {{ t('vis_preview_with_draft') }}{% endif %}</span>
+      {% if vis_preview.type == 'role' %}<span class="muted small">{{ t('vis_preview_role_note') }}</span>{% endif %}
+      <form method="post" action="/admin/visibility/preview/stop" class="preview-stop">
+        <button type="submit" class="btn small">{{ t('vis_preview_stop') }}</button>
+      </form>
+    </div>
+    {% endif %}
     {# Admin -> Disclaimers placed for this user's role and this page. Each line
        of the message (English or Arabic) shows in its own direction. #}
     {% for d in disclaimers or [] %}
@@ -82,6 +96,7 @@
       {% for line in d.lines %}<div dir="auto">{% if line.strip() %}{{ line }}{% else %}&nbsp;{% endif %}</div>{% endfor %}
     </div>
     {% endfor %}
+    {% if restricted_note %}<div class="notice restricted-note small" role="note">{{ t('vis_restricted_note') }}</div>{% endif %}
     {% block content %}{% endblock %}
   </main>
   <footer>{{ t('app_title') }} &mdash; local Python/FastAPI port</footer>

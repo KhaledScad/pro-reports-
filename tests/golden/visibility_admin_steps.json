@@ -1,0 +1,123 @@
+{
+ "add": {
+  "location": "/admin?section=visibility&message=Rule #1 added.#visibility",
+  "status": 303
+ },
+ "add without fields": {
+  "location": "/admin?section=visibility&error=Tick at least one field of this project.#visibility",
+  "status": 303
+ },
+ "audit": [
+  [
+   "delete",
+   2,
+   "admin",
+   true,
+   false
+  ],
+  [
+   "activate",
+   1,
+   "admin",
+   true,
+   true
+  ],
+  [
+   "deactivate",
+   1,
+   "admin",
+   true,
+   true
+  ],
+  [
+   "duplicate",
+   2,
+   "admin",
+   false,
+   true
+  ],
+  [
+   "edit",
+   1,
+   "admin",
+   true,
+   true
+  ],
+  [
+   "create",
+   1,
+   "admin",
+   false,
+   true
+  ]
+ ],
+ "card lines": [
+  "Users",
+  "Only SELECT (or WITH … SELECT) queries run — the tool never changes your database. The result needs a Frame ID column (alias one if needed: … AS FRAME_ID). A query whose columns have no quarter prefix is read as the quarter chosen above; one whose columns already have them (Q2_2026_Total_Revenue, …) is read like the Excel file. Leave a query empty to keep using Excel uploads for that dataset. Test query shows what would be loaded without loading it, which columns are read from the database's own names (T_3_TOTAL as Total_Revenue, …) and which the pages read but the query does not return — add those to the query, aliased to the Excel name if needed (… AS Comment_Revenue).",
+  "Revenue",
+  "Users",
+  "Users",
+  "Users",
+  "Users",
+  "Revenue",
+  "Users",
+  "Removed",
+  "QES · Revenue · Hide from: Users · Removed · Off",
+  "QES · Revenue · Hide from: Users · Removed · Off",
+  "QES · Revenue · Hide from: Users · Removed · On",
+  "QES · Revenue · Hide from: Users · Removed · On",
+  "QES · Revenue · Hide from: Users · Removed · Off",
+  "QES · Revenue · Hide from: Users · Removed · Off",
+  "QES · Revenue · Hide from: Users · Masked · On",
+  "QES · Revenue · Hide from: Users · Removed · On",
+  "QES · Revenue · Hide from: Users · Masked · On",
+  "#2: QES · Revenue · Hide from: Users · Removed · Off",
+  "#2: QES · Revenue · Hide from: Users · Removed · Off",
+  "#1: QES · Revenue · Hide from: Users · Removed · On",
+  "#1: QES · Revenue · Hide from: Users · Masked · On"
+ ],
+ "delete again": {
+  "location": "/admin?section=visibility&error=That rule no longer exists.#visibility",
+  "status": 303
+ },
+ "delete copy": {
+  "location": "/admin?section=visibility&message=Rule #2 deleted.#visibility",
+  "status": 303
+ },
+ "duplicate": {
+  "location": "/admin?section=visibility&message=Rule #1 copied as #2. The copy is off: change it, then turn it on.&vis_edit=2#visibility",
+  "status": 303
+ },
+ "edit": {
+  "location": "/admin?section=visibility&message=Rule #1 saved.#visibility",
+  "status": 303
+ },
+ "edit unknown": {
+  "location": "/admin?section=visibility&error=That rule no longer exists.#visibility",
+  "status": 303
+ },
+ "logs": [
+  "VISIBILITY_RULE_ADDED",
+  "VISIBILITY_RULE_SAVED",
+  "VISIBILITY_RULE_DUPLICATED",
+  "VISIBILITY_RULE_OFF",
+  "VISIBILITY_RULE_ON",
+  "VISIBILITY_RULE_DELETED"
+ ],
+ "rules": [
+  [
+   1,
+   "remove",
+   true,
+   "admin"
+  ]
+ ],
+ "turn off": {
+  "location": "/admin?section=visibility&message=Rule #1 is off.#visibility",
+  "status": 303
+ },
+ "turn on": {
+  "location": "/admin?section=visibility&message=Rule #1 is on.#visibility",
+  "status": 303
+ }
+}

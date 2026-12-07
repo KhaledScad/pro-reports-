@@ -3,11 +3,13 @@
 {% block content %}
 
 <div class="card">
+  {# person: whose Home this is — the signed-in user, or the one an admin previews (Data visibility). #}
+  {% set person = home_user or user %}
   <h3>{{ t('your_access') }}</h3>
   <p class="muted">
-    {{ t('welcome') }}, <strong>{{ user.name or user.username }}</strong> &middot;
-    <span class="pill pill-{{ user.authorization|lower }}">{{ user.authorization }}</span>
-    {% if user.job %} &middot; {{ t('job') }}: {{ user.job }}{% endif %}
+    {{ t('welcome') }}, <strong>{{ person.name or person.username }}</strong> &middot;
+    <span class="pill pill-{{ person.authorization|lower }}">{{ person.authorization }}</span>
+    {% if person.job %} &middot; {{ t('job') }}: {{ person.job }}{% endif %}
   </p>
 
   <div class="grid grid-2" style="margin-top:14px;">
@@ -18,15 +20,17 @@
         <span class="muted small">{{ a.label }}</span>
       </div>
       <div class="inline-actions">
-        <a class="btn small" href="/survey/{{ a.type|lower }}">{{ t('calculations') }}</a>
-        <a class="btn small ghost" href="/compare/{{ a.type|lower }}">{{ t('comparison') }}</a>
+        {% if a.pages.calculations %}<a class="btn small" href="/survey/{{ a.type|lower }}">{{ t('calculations') }}</a>{% endif %}
+        {% if a.pages.comparison %}<a class="btn small ghost" href="/compare/{{ a.type|lower }}">{{ t('comparison') }}</a>{% endif %}
       </div>
-      {% set team = '_team' if user.authorization == 'CONTROLLER' else ('_all' if user.authorization in ('ADMIN', 'SUPERVISOR') else '') %}
+      {% set team = '_team' if person.authorization == 'CONTROLLER' else ('_all' if person.authorization in ('ADMIN', 'SUPERVISOR') else '') %}
       <div class="chip-label">
         {% if a.period %}{{ t('assigned_frame_ids' ~ team ~ '_in') }} {{ a.period|period_label(lang) }}{% else %}{{ t('assigned_frame_ids' ~ team) }}{% endif %}
-        ({{ a.frame_ids|length }})
+        ({% if a.masked %}<span class="restricted">●●●●</span>{% else %}{{ a.frame_ids|length }}{% endif %})
       </div>
-      {% if a.frame_ids %}
+      {% if a.masked %}
+      <p class="muted small">{{ t('vis_list_restricted') }}</p>
+      {% elif a.frame_ids %}
       <div class="chip-list">
         {% for f in a.frame_ids %}<span class="chip">{{ f }}</span>{% endfor %}
       </div>

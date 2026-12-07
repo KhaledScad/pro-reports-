@@ -1,0 +1,83 @@
+{
+ "bad quarter": "error: vis_error_quarter",
+ "end before start": "error: vis_error_dates",
+ "everyone with admins": {
+  "end_date": "2026-12-31",
+  "hide_method": "remove",
+  "include_admins": true,
+  "is_active": true,
+  "project_id": "QES",
+  "reason": "Board request",
+  "scope_target": [
+   "total_revenue",
+   "profit"
+  ],
+  "scope_type": "field",
+  "start_date": "2026-12-01",
+  "target_ids": [],
+  "target_type": "everyone"
+ },
+ "good": {
+  "end_date": "2026-12-31",
+  "hide_method": "remove",
+  "include_admins": false,
+  "is_active": true,
+  "project_id": "QES",
+  "reason": "Board request",
+  "scope_target": [
+   "total_revenue",
+   "profit"
+  ],
+  "scope_type": "field",
+  "start_date": "2026-12-01",
+  "target_ids": [
+   "fatima"
+  ],
+  "target_type": "user"
+ },
+ "no fields of the project": "error: vis_error_fields",
+ "no method": "error: vis_error_method",
+ "no pages": "error: vis_error_pages",
+ "no project": "error: vis_error_project",
+ "no roles": "error: vis_error_roles",
+ "no users": "error: vis_error_users",
+ "records by quarter": {
+  "end_date": "2026-12-31",
+  "hide_method": "remove",
+  "include_admins": false,
+  "is_active": true,
+  "project_id": "QES",
+  "reason": "Board request",
+  "scope_target": {
+   "by": "quarter",
+   "values": [
+    "Q3_2026",
+    "Q2_2026"
+   ]
+  },
+  "scope_type": "records",
+  "start_date": "2026-12-01",
+  "target_ids": [
+   "fatima"
+  ],
+  "target_type": "user"
+ },
+ "role with admins box": {
+  "end_date": "2026-12-31",
+  "hide_method": "remove",
+  "include_admins": false,
+  "is_active": true,
+  "project_id": "QES",
+  "reason": "Board request",
+  "scope_target": [
+   "total_revenue",
+   "profit"
+  ],
+  "scope_type": "field",
+  "start_date": "2026-12-01",
+  "target_ids": [
+   "USER"
+  ],
+  "target_type": "role"
+ }
+}
