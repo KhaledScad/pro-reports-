@@ -34,7 +34,7 @@ FILTERS = {
     "system failed": {"log_tab": "system", "log_result": "failed"},
     "system FDI": {"log_tab": "system", "log_survey": "fdi"},
     "system unknown survey": {"log_tab": "system", "log_survey": "XYZ"},
-    "user tab ignores system fields": {"log_survey": "QES", "log_result": "failed"},
+    "user tab: survey applies, result ignored": {"log_survey": "QES", "log_result": "failed"},
 }
 
 

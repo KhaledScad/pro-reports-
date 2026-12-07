@@ -2,6 +2,7 @@
  "account name 'Mohammed'": {
   "filter": {
    "active": true,
+   "department": "",
    "end": "",
    "from": "",
    "query": "log_user=Mohammed",
@@ -27,6 +28,7 @@
  "everything": {
   "filter": {
    "active": false,
+   "department": "",
    "end": "",
    "from": "",
    "query": "",
@@ -73,6 +75,7 @@
  "from 2026-11-13 (UAE day)": {
   "filter": {
    "active": true,
+   "department": "",
    "end": "",
    "from": "2026-11-13T00:00",
    "query": "log_from=2026-11-13T00%3A00",
@@ -105,6 +108,7 @@
  "from-to minutes": {
   "filter": {
    "active": true,
+   "department": "",
    "end": "2026-11-12T21:01:00Z",
    "from": "2026-11-12T09:00",
    "query": "log_from=2026-11-12T09%3A00&log_to=2026-11-13T01%3A00",
@@ -141,6 +145,7 @@
  "not times": {
   "filter": {
    "active": false,
+   "department": "",
    "end": "",
    "from": "",
    "query": "",
@@ -187,6 +192,7 @@
  "role USER": {
   "filter": {
    "active": true,
+   "department": "",
    "end": "",
    "from": "",
    "query": "log_role=USER",
@@ -224,6 +230,7 @@
  "system": {
   "filter": {
    "active": false,
+   "department": "",
    "end": "",
    "from": "",
    "query": "log_tab=system",
@@ -270,6 +277,7 @@
  "system FDI": {
   "filter": {
    "active": true,
+   "department": "",
    "end": "",
    "from": "",
    "query": "log_tab=system&log_survey=FDI",
@@ -302,6 +310,7 @@
  "system changes": {
   "filter": {
    "active": true,
+   "department": "",
    "end": "",
    "from": "",
    "query": "log_tab=system&log_result=changes",
@@ -327,6 +336,7 @@
  "system failed": {
   "filter": {
    "active": true,
+   "department": "",
    "end": "",
    "from": "",
    "query": "log_tab=system&log_result=failed",
@@ -352,6 +362,7 @@
  "system unchanged": {
   "filter": {
    "active": true,
+   "department": "",
    "end": "",
    "from": "",
    "query": "log_tab=system&log_result=unchanged",
@@ -384,6 +395,7 @@
  "system unknown survey": {
   "filter": {
    "active": false,
+   "department": "",
    "end": "",
    "from": "",
    "query": "log_tab=system",
@@ -430,6 +442,7 @@
  "to 2026-11-12 (UAE day)": {
   "filter": {
    "active": true,
+   "department": "",
    "end": "2026-11-12T20:00:00Z",
    "from": "",
    "query": "log_to=2026-11-12T23%3A59",
@@ -459,55 +472,36 @@
   ],
   "total": 2
  },
- "user tab ignores system fields": {
+ "user tab: survey applies, result ignored": {
   "filter": {
-   "active": false,
+   "active": true,
+   "department": "",
    "end": "",
    "from": "",
-   "query": "",
+   "query": "log_survey=QES",
    "result": "",
    "role": "",
    "start": "",
-   "survey": "",
+   "survey": "QES",
    "tab": "user",
    "to": "",
    "user": ""
   },
   "rows": [
    [
-    "2026-11-15T10:00:00Z",
-    "DASHBOARD_VIEW",
-    "ctrl",
-    "Team Controller",
-    null
-   ],
-   [
-    "2026-11-12T21:00:00Z",
-    "LOGIN_FAILED",
-    "mohammed",
-    "Mohammed Auditor",
-    null
-   ],
-   [
     "2026-11-12T05:30:00Z",
     "SURVEY_FRAME_VIEW",
     "fatima",
     "Fatima Auditor",
     null
-   ],
-   [
-    "2026-11-10T08:00:00Z",
-    "LOGIN_SUCCESS",
-    "admin",
-    "Admin Person",
-    null
    ]
   ],
-  "total": 4
+  "total": 1
  },
  "username part 'fat'": {
   "filter": {
    "active": true,
+   "department": "",
    "end": "",
    "from": "",
    "query": "log_user=fat",

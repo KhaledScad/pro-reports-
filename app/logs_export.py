@@ -16,9 +16,11 @@ HEADER_FILL = PatternFill(start_color="1F2937", end_color="1F2937", fill_type="s
 HEADER_FONT = Font(color="FFFFFF", bold=True)
 WRAP = Alignment(wrap_text=True, vertical="top")
 
-# (column title, width, record key)
+# (column title, width, record key). Survey (domain.log_scope; empty for none) is last, so the
+# earlier columns keep their positions for anyone reading the file by column.
 LOG_COLUMNS = [("Time (UAE)", 22, "time"), ("Username", 20, "username"), ("Name", 28, "name"), ("Role", 16, "role"),
-               ("Action", 30, "action"), ("Details", 60, "details"), ("IP address", 16, "ip_address")]
+               ("Action", 30, "action"), ("Details", 60, "details"), ("IP address", 16, "ip_address"),
+               ("Survey", 10, "survey")]
 # Passwords are deliberately left out, as on the Admin page.
 USER_COLUMNS = [("Username", 22, "username"), ("Authorization", 16, "authorization"), ("Name", 32, "name"),
                 ("Job", 32, "job"), ("Location", 20, "location"), ("Status", 14, "status"), ("Employees", 40, "employees")]

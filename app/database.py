@@ -804,13 +804,16 @@ IMPORT_RESULTS = {"changes": f"({_IMPORTED} AND NOT {_NO_CHANGES})",
 
 def search_logs(role: str = "", user: str = "", also: tuple | list = (), start: str = "", end: str = "",
                 limit: int | None = None, system: bool | None = None, survey: str = "",
-                result: str = "") -> tuple[list[dict], int]:
+                result: str = "", keep=None) -> tuple[list[dict], int]:
     """(entries, how many match) of the activity log, newest first — for the
     Admin page's Action logs: of one role (authorization), of usernames that
     contain `user` or are listed in `also`, and from `start` up to, not
     including, `end`; at most `limit` entries. `system` True keeps only the
     database imports (each with its `result`, an IMPORT_RESULTS key), of one
-    `survey` and one `result` if given; False leaves them out. Times are
+    `survey` and one `result` if given; False leaves them out. `keep`, if
+    given, is a test every entry must pass as well, made in Python (the
+    department and survey an entry is about, worked out as it is read:
+    app.filtered_logs); the count is then of the entries it keeps. Times are
     stored as UTC ISO strings, so they compare as text."""
     where, params = [], []
     if system is not None:
@@ -837,6 +840,10 @@ def search_logs(role: str = "", user: str = "", also: tuple | list = (), start: 
     columns = ("*, CASE WHEN {failed} THEN 'failed' WHEN {unchanged} THEN 'unchanged' ELSE 'changes' END AS result"
                .format(**IMPORT_RESULTS) if system else "*")
     with get_conn("main") as conn:
+        if keep is not None:
+            kept = [r for r in map(dict, conn.execute(f"SELECT {columns} FROM logs{clause} ORDER BY id DESC", params))
+                    if keep(r)]
+            return kept[:limit] if limit else kept, len(kept)
         total = conn.execute(f"SELECT COUNT(*) AS c FROM logs{clause}", params).fetchone()["c"]
         rows = conn.execute(f"SELECT {columns} FROM logs{clause} ORDER BY id DESC" + (" LIMIT ?" if limit else ""),
                             params + ([limit] if limit else [])).fetchall()

@@ -540,6 +540,11 @@ TRANSLATIONS: dict[str, tuple[str, str]] = {
     "action_logs_hint": ("Every login, page view, upload, download, and access-denied attempt is logged per user, with name and IP address. Filter by authorization, username or name, and time (UAE). The download button gives the full log, or only the entries the filter matches.",
                          "يُسجَّل كل تسجيل دخول، وعرض صفحة، ورفع، وتنزيل، ومحاولة وصول مرفوضة لكل مستخدم، مع الاسم وعنوان IP. يمكن التصفية حسب الصلاحية، واسم المستخدم أو الاسم، والوقت (بتوقيت الإمارات). يعطي زر التنزيل السجل الكامل، أو السجلات المطابقة للتصفية فقط."),
     "logs_filter_user": ("Username or name contains", "اسم المستخدم أو الاسم يحتوي على"),
+    # Action logs by department and survey (domain.log_scope): worked out from each entry as it is read
+    "logs_filter_department": ("Department", "القسم"),
+    "logs_department_general": ("General", "عام"),
+    "logs_scope_hint": ("Department and Survey come from what each entry records: its action and details. Entries about no survey — signing in, feedback, accounts, settings — are General.",
+                        "يُستخلص القسم والمسح مما يسجّله كل إدخال: الإجراء وتفاصيله. والإدخالات التي لا تخص مسحاً — تسجيل الدخول والملاحظات والحسابات والإعدادات — تُعدّ «عام»."),
     "logs_filter_from": ("From (UAE time)", "من (بتوقيت الإمارات)"),
     "logs_filter_to": ("To (UAE time)", "إلى (بتوقيت الإمارات)"),
     "logs_filter_clear": ("Clear filter", "مسح التصفية"),

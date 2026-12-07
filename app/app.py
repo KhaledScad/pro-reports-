@@ -25,7 +25,7 @@ from . import db_import
 from . import disclaimers
 from . import feedback
 from . import visibility
-from .domain import surveys
+from .domain import log_scope, surveys
 from .restricted import RESTRICTED, is_restricted
 from .sanitize import plain_text
 from .logs_export import build_logs_workbook, build_users_workbook, build_assignments_workbook, build_import_history_workbook
@@ -989,9 +989,16 @@ LOGS_SHOWN = 2000  # the Action logs table's rows at most; the .xlsx download ha
 
 def with_account_names(logs: list[dict]) -> list[dict]:
     """Each log entry plus its account's display name — empty when the
-    username has no account (e.g. a failed login with an unknown name)."""
+    username has no account (e.g. a failed login with an unknown name) —,
+    and its department and survey ("" for none), worked out from its action
+    and details (domain.log_scope)."""
     names = {auth.norm_user(u["username"]): u.get("name") or "" for u in db.list_users()}
-    return [{**entry, "name": names.get(auth.norm_user(entry.get("username")), "")} for entry in logs]
+    out = []
+    for entry in logs:
+        department, survey = log_scope.scope(entry.get("action"), entry.get("details"))
+        out.append({**entry, "name": names.get(auth.norm_user(entry.get("username")), ""),
+                    "department": department, "survey": survey})
+    return out
 
 
 def _uae_box(value: str, end: bool = False) -> tuple[str, str]:
@@ -1013,19 +1020,25 @@ def _uae_box(value: str, end: bool = False) -> tuple[str, str]:
 
 def log_filter(params) -> dict:
     """The Action logs filter in the query string: which logs (user, or
-    system: the database imports); authorization and username or name (user
-    logs) or survey and result (system logs); From / To in UAE time. With
-    the query string that repeats it."""
+    system: the database imports); department (or General) and survey, on
+    both (domain.log_scope); authorization and username or name (user logs)
+    or result (system logs); From / To in UAE time. With the query string
+    that repeats it."""
     from_box, start = _uae_box(params.get("log_from", ""))
     to_box, end = _uae_box(params.get("log_to", ""), end=True)
     system = params.get("log_tab", "") == "system"
-    survey, result = params.get("log_survey", "").strip().upper(), params.get("log_result", "").strip()
+    department = params.get("log_department", "").strip().lower()
+    department = department if department in log_scope.DEPARTMENT_FILTERS else ""
+    survey = surveys.get(params.get("log_survey", ""))
+    # A survey outside the chosen department is ignored, as the page's list leaves it out then.
+    survey = survey.code if survey and department in ("", survey.department) else ""
+    result = params.get("log_result", "").strip()
     f = {"tab": "system" if system else "user", "from": from_box, "to": to_box, "start": start, "end": end,
          "role": "" if system else params.get("log_role", "").strip(),
          "user": "" if system else params.get("log_user", "").strip(),
-         "survey": survey if system and survey in db_import.DATASETS else "",
+         "department": department, "survey": survey,
          "result": result if system and result in db.IMPORT_RESULTS else ""}
-    keys = ("role", "user", "survey", "result", "from", "to")
+    keys = ("role", "user", "department", "survey", "result", "from", "to")
     f["active"] = any(f[k] for k in keys)
     f["query"] = "&".join((["log_tab=system"] if system else []) + [f"log_{k}={quote(f[k])}" for k in keys if f[k]])
     return f
@@ -1039,19 +1052,26 @@ def filtered_logs(f: dict, limit: int | None = None, days: int | None = None) ->
     text = normalize_header(f["user"])
     named = [u["username"] for u in db.list_users() if text and text in normalize_header(u.get("name") or "")]
     start = f["start"] or ((datetime.utcnow() - timedelta(days=days)).isoformat(timespec="seconds") + "Z" if days else "")
+    keep = None
+    if f["department"] or f["survey"]:
+        def keep(entry: dict) -> bool:  # what each entry is about is worked out as it is read, not stored
+            department, survey = log_scope.scope(entry["action"], entry["details"])
+            return f["department"] in ("", department) and f["survey"] in ("", survey)
     rows, total = db.search_logs(f["role"], f["user"], named, start, f["end"], limit,
-                                 system=f["tab"] == "system", survey=f["survey"], result=f["result"])
+                                 system=f["tab"] == "system", result=f["result"], keep=keep)
     return with_account_names(rows), total
 
 
 def action_logs_view(params) -> dict:
-    """The Admin page's Action logs card: its filter, the roles and surveys it
-    offers and the newest entries it matches (the last LOG_DAYS_SHOWN days
-    without a From time)."""
+    """The Admin page's Action logs card: its filter, the roles, departments
+    and surveys it offers (every registered survey, by department) and the
+    newest entries it matches (the last LOG_DAYS_SHOWN days without a From
+    time)."""
     f = log_filter(params)
     logs, total = filtered_logs(f, LOGS_SHOWN, LOG_DAYS_SHOWN)
     return {"logs": logs, "logs_total": total, "log_filter": f, "log_days": LOG_DAYS_SHOWN,
-            "log_roles": sorted(set(db.log_roles()) | ({f["role"]} - {""})), "log_surveys": db_import.DATASETS}
+            "log_roles": sorted(set(db.log_roles()) | ({f["role"]} - {""})),
+            "log_departments": surveys.by_department(include_disabled=True)}
 
 
 def _public_user(user: dict | None) -> dict | None:
@@ -1693,8 +1713,12 @@ def visibility_rule_from(form: dict) -> dict:
     return visibility.prepare(form, db.SURVEY_TYPES, [u["username"] for u in db.list_users()])
 
 
-def visibility_log(user: dict, request: Request, action: str, rule_id: int, rule: dict | None, lang: str = "en") -> None:
-    details = f"#{rule_id}" + (f": {visibility.describe(rule, lang)['summary']}" if rule else "")
+def visibility_log(user: dict, request: Request, action: str, rule_id: int, rule: dict | None, lang: str = "en",
+                   switched: str = "") -> None:
+    """Log a rule change: "#3: <summary>", or for a switch on or off, `switched`
+    ("#3: QES · on"). Either way the details start with the rule's project,
+    so the Action logs place the entry under its survey (domain.log_scope)."""
+    details = f"#{rule_id}" + (f": {visibility.describe(rule, lang)['summary']}" if rule else f": {switched}" if switched else "")
     db.add_log(user["username"], user["authorization"], action, details, client_ip(request))
 
 
@@ -1755,7 +1779,8 @@ def admin_switch_visibility_rule(request: Request, rule_id: int, on: str = Form(
         return visibility_redirect(error=i18n.t("vis_error_not_found", lang))
     active = on == "1"
     db.save_visibility_rule({**rule, "is_active": active}, user, rule_id, action="activate" if active else "deactivate")
-    visibility_log(user, request, "VISIBILITY_RULE_ON" if active else "VISIBILITY_RULE_OFF", rule_id, None)
+    visibility_log(user, request, "VISIBILITY_RULE_ON" if active else "VISIBILITY_RULE_OFF", rule_id, None,
+                   switched=f"{rule['project_id']} · {'on' if active else 'off'}")
     return visibility_redirect(i18n.t("vis_turned_on" if active else "vis_turned_off", lang).replace("{id}", str(rule_id)))
 
 

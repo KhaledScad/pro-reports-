@@ -418,6 +418,7 @@ Delete the items in the L1 table, one commit per item. The only exception is `no
 3. **`logs` table:**
    - Add indexes on `time` and `action`.
    - Agree on retention, or move page-view entries out of `main.db`, so the per-minute copy stays small.
+   - Store survey and department as columns, and stop parsing text in `log_scope.py`. *(Added 2026-12-08: the Action logs' Department and Survey filters work them out from each entry's action and details.)*
 4. **Single-instance lock** on the share: a second server refuses to start, or warns.
 
 **Done when:** a migration test passes on a dummy DB, and an old DB opens and migrates. To roll back, restore the backup.

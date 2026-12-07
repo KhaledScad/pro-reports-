@@ -902,14 +902,24 @@
   {% else %}
   <p class="muted small">{{ t('action_logs_hint') }}</p>
   {% endif %}
-  <form method="get" action="/admin#logs" class="inline-actions" style="align-items:flex-end;">
-    {% if system_logs %}
-    <input type="hidden" name="log_tab" value="system" />
+  <form method="get" action="/admin#logs" class="inline-actions" style="align-items:flex-end;" id="log-filter">
+    {% if system_logs %}<input type="hidden" name="log_tab" value="system" />{% endif %}
+    {# Department and survey: worked out from each entry's action and details (domain.log_scope);
+       the Survey list offers the chosen department's surveys only (the script below). #}
+    <div><label for="log_department">{{ t('logs_filter_department') }}</label>
+      <select id="log_department" name="log_department">
+        <option value="">{{ t('all') }}</option>
+        {% for department, _ in log_departments %}<option value="{{ department.code }}" {% if department.code == log_filter.department %}selected{% endif %}>{{ department.label(lang) }}</option>{% endfor %}
+        <option value="general" {% if log_filter.department == 'general' %}selected{% endif %}>{{ t('logs_department_general') }}</option>
+      </select></div>
     <div><label for="log_survey">{{ t('import_history_survey') }}</label>
       <select id="log_survey" name="log_survey">
         <option value="">{{ t('all') }}</option>
-        {% for s in log_surveys %}<option value="{{ s }}" {% if s == log_filter.survey %}selected{% endif %}>{{ s }}</option>{% endfor %}
+        {% for department, listed in log_departments %}<optgroup label="{{ department.label(lang) }}" data-department="{{ department.code }}">
+          {% for s in listed %}<option value="{{ s.code }}" {% if s.code == log_filter.survey %}selected{% endif %}>{{ s.code }}</option>{% endfor %}
+        </optgroup>{% endfor %}
       </select></div>
+    {% if system_logs %}
     <div><label for="log_result">{{ t('logs_filter_result') }}</label>
       <select id="log_result" name="log_result">
         <option value="">{{ t('all') }}</option>
@@ -931,6 +941,24 @@
     <button type="submit" class="btn">{{ t('filter') }}</button>
     {% if log_filter.active %}<a class="btn ghost" href="/admin{{ '?log_tab=system' if system_logs }}#logs">{{ t('logs_filter_clear') }}</a>{% endif %}
   </form>
+  <p class="muted small">{{ t('logs_scope_hint') }}</p>
+  <script>
+  (function () {
+    // The Survey list offers the chosen department's surveys only (all of them under All, none under General).
+    var department = document.getElementById("log_department"), survey = document.getElementById("log_survey");
+    function follow() {
+      survey.querySelectorAll("optgroup").forEach(function (group) {
+        var shown = !department.value || group.getAttribute("data-department") === department.value;
+        group.hidden = !shown;
+        group.disabled = !shown;
+      });
+      var picked = survey.options[survey.selectedIndex];
+      if (picked && picked.parentNode.disabled) survey.value = "";
+    }
+    department.addEventListener("change", follow);
+    follow();
+  })();
+  </script>
   <p class="muted small">{% if not log_filter.from %}{{ t('logs_last_days').replace('{days}', log_days|string) }} {% endif %}{{ (t('logs_shown') if logs_total > logs|length else t('logs_count')).replace('{shown}', logs|length|string).replace('{total}', logs_total|string) }}</p>
   {% if not logs %}<p class="muted">{{ t('logs_none') }}</p>
   {% elif system_logs %}
@@ -939,7 +967,7 @@
       <thead><tr><th>{{ t('time_uae') }}</th><th>{{ t('import_history_survey') }}</th><th>{{ t('logs_filter_result') }}</th><th>{{ t('details') }}</th><th>{{ t('import_history_by') }}</th></tr></thead>
       <tbody>
         {% for l in logs %}
-        <tr><td style="white-space:nowrap;">{{ l.time|uae_time }}</td><td>{{ l.action.split('_')[0] }}</td>
+        <tr><td style="white-space:nowrap;">{{ l.time|uae_time }}</td><td>{{ l.survey or l.action.split('_')[0] }}</td>
           <td><span class="pill {{ 'positive' if l.result == 'changes' else 'negative' if l.result == 'failed' else '' }}">{{ t('logs_result_' ~ l.result) }}</span></td>
           <td>{{ l.details }}</td><td>{{ l.username }}</td></tr>
         {% endfor %}
@@ -949,10 +977,10 @@
   {% else %}
   <div class="table-wrap" style="max-height:420px;">
     <table>
-      <thead><tr><th>{{ t('time_uae') }}</th><th>{{ t('username') }}</th><th>{{ t('name') }}</th><th>{{ t('role') }}</th><th>{{ t('action') }}</th><th>{{ t('details') }}</th><th>{{ t('ip_address') }}</th></tr></thead>
+      <thead><tr><th>{{ t('time_uae') }}</th><th>{{ t('username') }}</th><th>{{ t('name') }}</th><th>{{ t('role') }}</th><th>{{ t('action') }}</th><th>{{ t('details') }}</th><th>{{ t('ip_address') }}</th><th>{{ t('import_history_survey') }}</th></tr></thead>
       <tbody>
         {% for l in logs %}
-        <tr><td>{{ l.time|uae_time }}</td><td>{{ l.username }}</td><td>{{ l.name or '-' }}</td><td>{{ l.role }}</td><td>{{ l.action }}</td><td>{{ l.details }}</td><td>{{ l.ip_address or '-' }}</td></tr>
+        <tr><td>{{ l.time|uae_time }}</td><td>{{ l.username }}</td><td>{{ l.name or '-' }}</td><td>{{ l.role }}</td><td>{{ l.action }}</td><td>{{ l.details }}</td><td>{{ l.ip_address or '-' }}</td><td>{{ l.survey or '-' }}</td></tr>
         {% endfor %}
       </tbody>
     </table>
