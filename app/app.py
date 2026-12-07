@@ -70,6 +70,7 @@ templates.env.filters["pct"] = pct
 templates.env.filters["period_label"] = period_label
 templates.env.filters["uae_time"] = db.uae_time
 templates.env.filters["uae_clock"] = db.uae_clock
+templates.env.filters["department_label"] = surveys.department_label  # a survey code -> its department's name: code|department_label(lang)
 templates.env.globals["tr"] = i18n.t  # a text in a given language, whatever the page's: tr('key', 'ar')
 # Cache-bust /static assets whenever any of them changes (i.e. every deploy) so
 # browsers can't keep serving a stale style.css/charts.js after an update.
@@ -923,6 +924,9 @@ def admin_page(request: Request):
                      for k in db_import.DATASETS],
     }
     database["all_stopped"] = all(d["stopped"] for d in database["datasets"])
+    sections = admin_departments()
+    by_kind = {d["kind"]: d for d in database["datasets"]}
+    database["departments"] = [{**s, "datasets": [by_kind[k] for k in s["surveys"] + s["references"]]} for s in sections]
     teams = db.all_teams()
     controllers = []
     names = {u["username"].lower(): u["name"] or u["username"] for u in account_users}
@@ -943,7 +947,8 @@ def admin_page(request: Request):
                   disclaimer_roles=disclaimers.ROLES, disclaimer_placements=disclaimers.PLACEMENTS,
                   disclaimer_max=disclaimers.MAX_LENGTH,
                   feedback_areas=feedback.AREAS,
-                  survey_types=db.SURVEY_TYPES, reference_types=db.ANNUAL_ISIC_SOURCES, frame_map_types=FRAME_MAP_TYPES,
+                  admin_departments=sections,
+                  survey_types=db.SURVEY_TYPES,
                   controllers=controllers, assignment_lists={t: assignment_summary(t) for t in db.SURVEY_TYPES},
                   frame_maps={t: frame_map_summary(t) for t in db.SURVEY_TYPES},
                   quarter_uploads={t: db.quarter_uploads(t) for t in db.SURVEY_TYPES},
@@ -952,6 +957,30 @@ def admin_page(request: Request):
                   **visibility_admin_view(request.query_params, account_users, get_lang(request)),
                   message=request.query_params.get("message"), error=request.query_params.get("error"),
                   section=request.query_params.get("section", ""))
+
+
+def admin_departments() -> list[dict]:
+    """Admin's uploads and database imports, one section per department (survey
+    registry): its surveys with pages of their own (QES, FDI), its ISIC
+    reference data (AES, FIS) — each with an upload and an import slot —, its
+    surveys with a Frame ID map (establishments only, so never a social
+    survey's) and those still being set up (LFS), shown as "setup in
+    progress" with no slot."""
+    return [{"department": department,
+             "surveys": [s.code for s in listed if s.enabled and s.role == surveys.SURVEY],
+             "references": [s.code for s in listed if s.enabled and s.role == surveys.REFERENCE],
+             "frame_maps": [s.code for s in listed if s.code in FRAME_MAP_TYPES],
+             "setup": [s for s in listed if not s.enabled]}
+            for department, listed in surveys.by_department(include_disabled=True)]
+
+
+def survey_being_set_up(kind: str, lang: str) -> str:
+    """Why an upload or import of `kind` is refused when it is a registered
+    survey not switched on yet; "" for anything else."""
+    survey = surveys.get(kind)
+    if not survey or survey.enabled:
+        return ""
+    return i18n.t("admin_setup_refused", lang).replace("{survey}", survey.code)
 
 
 LOG_DAYS_SHOWN = 30  # one month: the Admin page's Action logs table without a From time; every entry is kept, and the .xlsx download has them all
@@ -1235,7 +1264,7 @@ def admin_import_history(request: Request, survey: str = "", frame_id: str = "",
     db.add_log(user["username"], user["authorization"], "IMPORT_HISTORY_VIEW",
                " ".join(f for f in (survey, frame_id, name, license) if f), client_ip(request))
     return render(request, "import_history.html", entries=entries, total=total, survey=survey, frame_id=frame_id,
-                  name=name, license=license, surveys=db_import.DATASETS)
+                  name=name, license=license, survey_groups=surveys.by_department())
 
 
 @app.get("/admin/import-history.xlsx")
@@ -1378,6 +1407,14 @@ def upload_quarter(kind: str, quarter: str) -> str:
     return quarter
 
 
+def unknown_upload(request: Request, kind: str) -> RedirectResponse:
+    """Back to Admin when there is no upload slot for `kind`, saying why for a
+    survey still being set up."""
+    refused = survey_being_set_up(kind, get_lang(request))
+    return RedirectResponse(f"/admin?error={quote(refused)}" if refused else "/admin?error=Unknown+upload+type",
+                            status_code=303)
+
+
 @app.post("/admin/upload/{kind}/preview")
 async def upload_preview(request: Request, kind: str, file: UploadFile = File(...), quarter: str = Form("")):
     """Step 1: stash the file and let the admin pick which sheet to import.
@@ -1389,7 +1426,7 @@ async def upload_preview(request: Request, kind: str, file: UploadFile = File(..
         return RedirectResponse("/dashboard")
     kind = kind.upper()
     if kind not in UPLOAD_KINDS:
-        return RedirectResponse("/admin?error=Unknown+upload+type", status_code=303)
+        return unknown_upload(request, kind)
     content = await file.read()
     try:
         quarter = upload_quarter(kind, quarter)
@@ -1435,7 +1472,7 @@ def upload_confirm(request: Request, kind: str, token: str = Form(...), sheet: s
         return RedirectResponse("/dashboard")
     kind = kind.upper()
     if kind not in UPLOAD_KINDS:
-        return RedirectResponse("/admin?error=Unknown+upload+type", status_code=303)
+        return unknown_upload(request, kind)
     loaded = tempstore.load(token)
     if not loaded:
         return RedirectResponse("/admin?error=Upload+expired,+please+try+again", status_code=303)
@@ -1956,7 +1993,7 @@ def switch_database_import(request: Request, kinds: list[str], importing: bool) 
     if refused:
         return refused
     if any(kind not in db_import.DATASETS for kind in kinds):
-        return database_redirect(error="Unknown dataset.")
+        return database_redirect(error=survey_being_set_up(kinds[0], get_lang(request)) or "Unknown dataset.")
     db_import.set_import_stopped(kinds, not importing)
     for kind in kinds:
         db.add_log(user["username"], user["authorization"],
@@ -1977,7 +2014,7 @@ def admin_database_query(request: Request, kind: str, query: str = Form(""), act
         return RedirectResponse("/dashboard")
     kind = kind.upper()
     if kind not in db_import.DATASETS:
-        return database_redirect(error="Unknown dataset.")
+        return database_redirect(error=survey_being_set_up(kind, get_lang(request)) or "Unknown dataset.")
     query = query.strip()
     try:
         if query:

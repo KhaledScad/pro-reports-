@@ -10,6 +10,7 @@ from openpyxl.utils import get_column_letter
 
 from .calc_common import period_label
 from .database import uae_clock, uae_time
+from .domain.surveys import department_label
 
 HEADER_FILL = PatternFill(start_color="1F2937", end_color="1F2937", fill_type="solid")
 HEADER_FONT = Font(color="FFFFFF", bold=True)
@@ -67,10 +68,12 @@ def build_users_workbook(users: list[dict]) -> bytes:
     return _build_workbook("Users", USER_COLUMNS, users)
 
 
+# Department is last, so the earlier columns keep their positions for anyone reading the file by column.
 IMPORT_HISTORY_COLUMNS = [("Time (UAE)", 22, "time"), ("Survey", 10, "survey"), ("Frame ID", 18, "frame_id"),
                           ("Name", 30, "name"), ("License Number", 18, "license"),
                           ("Change", 12, "change_type"), ("Quarter", 12, "quarter"), ("Column", 34, "column"),
-                          ("Old value", 24, "old"), ("New value", 24, "new"), ("By", 16, "username")]
+                          ("Old value", 24, "old"), ("New value", 24, "new"), ("By", 16, "username"),
+                          ("Department", 20, "department")]
 
 
 def build_import_history_workbook(entries: list[dict]) -> bytes:
@@ -78,7 +81,8 @@ def build_import_history_workbook(entries: list[dict]) -> bytes:
     changed value; a removed Frame ID gets one row with no column."""
     rows = []
     for e in entries:
-        base = {**e, "time": uae_clock(e["time"]), "change_type": e["change_type"].capitalize(),
+        base = {**e, "time": uae_clock(e["time"]), "department": department_label(e["survey"]),
+                "change_type": e["change_type"].capitalize(),
                 "quarter": period_label(e["quarter"]) if e["quarter"] else ""}
         rows += [{**base, "column": c, "old": old, "new": new} for c, old, new in e["fields"]] or [base]
     return _build_workbook("Import history", IMPORT_HISTORY_COLUMNS, rows)

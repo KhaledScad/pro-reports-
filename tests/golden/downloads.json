@@ -2,7 +2,7 @@
  "import history": {
   "book": {
    "Import history": {
-    "columns": 11,
+    "columns": 12,
     "first": [
      [
       "Time (UAE)",
@@ -15,7 +15,8 @@
       "Column",
       "Old value",
       "New value",
-      "By"
+      "By",
+      "Department"
      ]
     ],
     "rows": 1

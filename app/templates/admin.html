@@ -103,6 +103,20 @@
 
 {% include "_feedback_admin.html" %}
 
+{# Admin -> a survey registered but not switched on yet (app.admin_departments): no upload or import slot. #}
+{% macro setup_slot(s, note_key, cls) %}
+<div class="{{ cls }} dept-setup">
+  <h3 style="margin-bottom:6px;">{{ s.code }} <span class="pill">{{ t('dept_setup_in_progress') }}</span></h3>
+  <p class="muted" style="margin:0;">{{ s.label(lang) }}</p>
+  <p class="muted small" style="margin:6px 0 0;">{{ t(note_key) }}</p>
+</div>
+{% endmacro %}
+{# One collapsible section per department (survey registry); open or closed as this browser last left
+   it (the script after the database card), open without browser storage. #}
+{% macro dept_summary(g) %}
+<summary><span class="dept-section-title">{{ g.department.label(lang) }}</span>
+  <span class="muted small">{{ (g.surveys + g.references + g.setup|map(attribute='code')|list)|join(' · ') }}</span></summary>
+{% endmacro %}
 <div class="grid grid-2">
   <div class="card upload-card">
     <h3>{{ t('account_db') }}</h3>
@@ -112,8 +126,14 @@
       <button type="submit" class="btn" style="margin-top:10px;">{{ t('next_choose_sheet') }}</button>
     </form>
   </div>
+</div>
 
-  {% for tp in survey_types %}
+{% for g in admin_departments %}
+<details class="dept-section" id="uploads-{{ g.department.code }}" data-remember="uploads-{{ g.department.code }}" open>
+{{ dept_summary(g) }}
+{% if g.surveys %}
+<div class="grid grid-2">
+  {% for tp in g.surveys %}
   <div class="card upload-card">
     <h3>{{ tp }} <span class="muted small">({{ counts[tp] }} {{ t('records_loaded') }}{% if database_counts[tp] %} &middot; {{ database_counts[tp] }} {{ t('records_from_database') }}{% endif %})</span></h3>
     <p class="muted">{{ survey_labels[tp] }}</p>
@@ -144,9 +164,11 @@
 </div>
 <p class="muted small">{{ t('survey_data_text') }}</p>
 <p class="muted small">{{ t('variable_reference_hint') }}</p>
+{% endif %}
 
+{% if g.references %}
 <div class="grid grid-2" style="margin-top:12px;">
-  {% for tp in reference_types %}
+  {% for tp in g.references %}
   <div class="card upload-card">
     <h3>{{ tp }} <span class="muted small">({{ annual_isic_counts[tp] }} {{ t('records_loaded') }}{% if database_counts[tp] %} &middot; {{ database_counts[tp] }} {{ t('records_from_database') }}{% endif %})</span></h3>
     <p class="muted">{{ t('annual_isic_' + tp|lower + '_upload_text') }}</p>
@@ -158,6 +180,53 @@
   {% endfor %}
 </div>
 <p class="muted small">{{ t('annual_isic_upload_hint') }}</p>
+{% endif %}
+
+{# The Frame ID map (old -> new): establishment surveys only, so never in Social. #}
+{% if g.frame_maps %}
+<div class="card" id="framemap" style="margin-top:12px;">
+  <h3>{{ t('map_title') }}</h3>
+  <p class="muted">{{ t('map_intro') }}</p>
+  {% if section == 'framemap' %}
+  {% if message %}<div class="notice ok">{{ message }}</div>{% endif %}
+  {% if error %}<div class="notice bad">{{ error }}</div>{% endif %}
+  {% endif %}
+  <div class="grid grid-2">
+    {% for tp in g.frame_maps %}
+    {% set m = frame_maps[tp] %}
+    <div style="border:1px solid var(--border); border-radius:12px; padding:12px 14px; background:var(--surface-2);">
+      <h4 style="margin:0 0 6px;">{{ tp }}</h4>
+      {% if m %}
+      <p class="small" style="margin:0;"><strong class="positive">{{ t('assign_active') }}</strong>:
+        {{ m.pairs }} {{ t('map_pairs') }} &middot; {{ m.found }} {{ t('map_found') }}</p>
+      <p class="muted small" style="margin:2px 0 0;">{{ m.meta.file }}{% if m.meta.time %} &middot; {{ m.meta.time|uae_time }}{% endif %}{% if m.meta.by %} &middot; {{ m.meta.by }}{% endif %}</p>
+      {% if m.not_in_data %}<p class="muted small" style="margin:6px 0 0;">{{ t('map_not_in_data') }} ({{ m.not_in_data|length }}): {{ m.not_in_data[:10]|join(', ') }}{% if m.not_in_data|length > 10 %} &hellip;{% endif %}</p>{% endif %}
+      {% if m.meta.conflicts %}<p class="small negative" style="margin:6px 0 0;">{{ t('map_conflicts') }} ({{ m.meta.conflicts|length }}): {{ m.meta.conflicts[:10]|join(', ') }}{% if m.meta.conflicts|length > 10 %} &hellip;{% endif %}</p>{% endif %}
+      {% if m.both %}<p class="muted small" style="margin:6px 0 0;">{{ t('map_both') }} ({{ m.both|length }}): {{ m.both[:10]|join(', ') }}{% if m.both|length > 10 %} &hellip;{% endif %}</p>{% endif %}
+      <form method="post" action="/admin/frame-map/{{ tp|lower }}/clear" style="margin:8px 0 0;"
+            onsubmit='return confirm({{ t("map_remove_confirm").replace("{kind}", tp)|tojson }});'>
+        <button type="submit" class="btn ghost small">{{ t('assign_remove') }}</button>
+      </form>
+      {% else %}
+      <p class="muted small" style="margin:0;">{{ t('map_none') }}</p>
+      {% endif %}
+      <form method="post" action="/admin/upload/map_{{ tp|lower }}/preview" enctype="multipart/form-data" style="margin-top:10px;">
+        <input type="file" name="file" accept=".xlsx,.xls" required />
+        <button type="submit" class="btn small" style="margin-top:8px;">{{ t('map_upload') }}</button>
+      </form>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+{% if g.setup %}
+<div class="grid grid-2">
+  {% for s in g.setup %}{{ setup_slot(s, 'admin_setup_no_upload', 'card upload-card') }}{% endfor %}
+</div>
+{% endif %}
+</details>
+{% endfor %}
 
 <div class="card" id="assignments" style="margin-top:20px;">
   <h3>{{ t('assign_title') }}</h3>
@@ -201,41 +270,6 @@
       <form method="post" action="/admin/upload/assign_{{ tp|lower }}/preview" enctype="multipart/form-data" style="margin-top:10px;">
         <input type="file" name="file" accept=".xlsx,.xls" required />
         <button type="submit" class="btn small" style="margin-top:8px;">{{ t('assign_upload') }}</button>
-      </form>
-    </div>
-    {% endfor %}
-  </div>
-</div>
-
-<div class="card" id="framemap" style="margin-top:20px;">
-  <h3>{{ t('map_title') }}</h3>
-  <p class="muted">{{ t('map_intro') }}</p>
-  {% if section == 'framemap' %}
-  {% if message %}<div class="notice ok">{{ message }}</div>{% endif %}
-  {% if error %}<div class="notice bad">{{ error }}</div>{% endif %}
-  {% endif %}
-  <div class="grid grid-2">
-    {% for tp in frame_map_types %}
-    {% set m = frame_maps[tp] %}
-    <div style="border:1px solid var(--border); border-radius:12px; padding:12px 14px; background:var(--surface-2);">
-      <h4 style="margin:0 0 6px;">{{ tp }}</h4>
-      {% if m %}
-      <p class="small" style="margin:0;"><strong class="positive">{{ t('assign_active') }}</strong>:
-        {{ m.pairs }} {{ t('map_pairs') }} &middot; {{ m.found }} {{ t('map_found') }}</p>
-      <p class="muted small" style="margin:2px 0 0;">{{ m.meta.file }}{% if m.meta.time %} &middot; {{ m.meta.time|uae_time }}{% endif %}{% if m.meta.by %} &middot; {{ m.meta.by }}{% endif %}</p>
-      {% if m.not_in_data %}<p class="muted small" style="margin:6px 0 0;">{{ t('map_not_in_data') }} ({{ m.not_in_data|length }}): {{ m.not_in_data[:10]|join(', ') }}{% if m.not_in_data|length > 10 %} &hellip;{% endif %}</p>{% endif %}
-      {% if m.meta.conflicts %}<p class="small negative" style="margin:6px 0 0;">{{ t('map_conflicts') }} ({{ m.meta.conflicts|length }}): {{ m.meta.conflicts[:10]|join(', ') }}{% if m.meta.conflicts|length > 10 %} &hellip;{% endif %}</p>{% endif %}
-      {% if m.both %}<p class="muted small" style="margin:6px 0 0;">{{ t('map_both') }} ({{ m.both|length }}): {{ m.both[:10]|join(', ') }}{% if m.both|length > 10 %} &hellip;{% endif %}</p>{% endif %}
-      <form method="post" action="/admin/frame-map/{{ tp|lower }}/clear" style="margin:8px 0 0;"
-            onsubmit='return confirm({{ t("map_remove_confirm").replace("{kind}", tp)|tojson }});'>
-        <button type="submit" class="btn ghost small">{{ t('assign_remove') }}</button>
-      </form>
-      {% else %}
-      <p class="muted small" style="margin:0;">{{ t('map_none') }}</p>
-      {% endif %}
-      <form method="post" action="/admin/upload/map_{{ tp|lower }}/preview" enctype="multipart/form-data" style="margin-top:10px;">
-        <input type="file" name="file" accept=".xlsx,.xls" required />
-        <button type="submit" class="btn small" style="margin-top:8px;">{{ t('map_upload') }}</button>
       </form>
     </div>
     {% endfor %}
@@ -289,15 +323,18 @@
   </div>
   <p class="muted small">{{ t('db_query_hint') }}</p>
   <p class="muted small">{{ t('db_stop_hint') }}</p>
+  {% for g in database.departments %}
+  <details class="dept-section" id="database-{{ g.department.code }}" data-remember="database-{{ g.department.code }}" open>
+  {{ dept_summary(g) }}
   <div class="grid grid-2">
-    {% for d in database.datasets %}
+    {% for d in g.datasets %}
     <form method="post" action="/admin/database/{{ d.kind|lower }}" class="field" style="padding:12px 14px;">
       <label for="query_{{ d.kind }}" style="margin-top:0;">{{ d.kind }} &mdash; {{ t('db_query_label') }}
         <span class="pill {{ '' if d.stopped else 'pill-active' }}">{{ t('db_import_state_stopped') if d.stopped else t('db_import_state_on') }}</span></label>
       <textarea id="query_{{ d.kind }}" name="query" rows="4" spellcheck="false"
                 placeholder="SELECT * FROM {{ d.kind }}_SURVEY_VIEW">{{ d.query }}</textarea>
       <span class="sub" style="margin-top:6px;">{{ t('db_loaded_now') }}: {% for source, at in d.loaded %}{% if not loop.first %} + {% endif %}{{ source or '-' }}{% if at %} &middot; {{ at|uae_time }}{% endif %}{% else %}-{% endfor %}</span>
-      {% if d.status %}<span class="sub {{ 'positive' if d.status.ok else 'negative' }}">{{ t('db_last_import') }} {{ d.status.time|uae_time }}: {{ d.status.message }}</span>{% endif %}
+      {% if d.status %}<span class="sub {{ 'positive' if d.status.ok else 'negative' }}">{{ g.department.label(lang) }} &middot; {{ d.kind }} &mdash; {{ t('db_last_import') }} {{ d.status.time|uae_time }}: {{ d.status.message }}</span>{% endif %}
       <div class="inline-actions" style="margin-top:8px;">
         <button type="submit" class="btn ghost small" name="action" value="save">{{ t('db_save_query') }}</button>
         <button type="submit" class="btn ghost small" name="action" value="preview">{{ t('db_preview') }}</button>
@@ -309,8 +346,28 @@
       </div>
     </form>
     {% endfor %}
+    {% for s in g.setup %}{{ setup_slot(s, 'admin_setup_no_import', 'field') }}{% endfor %}
   </div>
+  </details>
+  {% endfor %}
 </div>
+<script>
+(function () {
+  // Admin -> each department's section (uploads, database imports) opens as this browser last
+  // left it. Without browser storage (blocked, private window) every section stays open, and so
+  // does the one the address points into (#framemap after a Frame ID map upload, with its message).
+  var PREFIX = "admin-dept:";
+  var target = window.location.hash ? document.getElementById(window.location.hash.slice(1)) : null;
+  document.querySelectorAll("details.dept-section[data-remember]").forEach(function (section) {
+    var key = PREFIX + section.getAttribute("data-remember");
+    var pointedAt = target && section.contains(target);
+    try { if (!pointedAt && window.localStorage.getItem(key) === "closed") section.open = false; } catch (e) { /* stays open */ }
+    section.addEventListener("toggle", function () {
+      try { window.localStorage.setItem(key, section.open ? "open" : "closed"); } catch (e) { /* not remembered */ }
+    });
+  });
+})();
+</script>
 
 <div class="card" id="users" style="margin-top:20px;">
   <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">

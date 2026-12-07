@@ -386,6 +386,7 @@ TRANSLATIONS: dict[str, tuple[str, str]] = {
     "import_history_download": ("Download (.xlsx)", "تنزيل (.xlsx)"),
     "import_history_none": ("No changes from the database recorded yet.", "لم تُسجَّل أي تغييرات من قاعدة البيانات بعد."),
     "import_history_shown": ("Showing the newest {shown} of {total} — download the file for all of them.", "يُعرض أحدث {shown} من {total} — نزّل الملف للاطلاع عليها كلها."),
+    "import_history_department": ("Department", "القسم"),
     "import_history_survey": ("Survey", "المسح"),
     "import_history_quarter": ("Quarter", "الربع"),
     "import_history_change": ("Change", "التغيير"),
@@ -782,6 +783,13 @@ TRANSLATIONS: dict[str, tuple[str, str]] = {
     "db_importing_stopped": ("Importing stopped for {kind}: nothing new is imported until you resume it; the data imported last stays.",
                              "أُوقف الاستيراد لـ {kind}: لا يُستورد شيء جديد حتى تستأنفه؛ وتبقى البيانات المستوردة آخر مرة."),
     "db_importing_resumed": ("Importing resumed for {kind}.", "استؤنف الاستيراد لـ {kind}."),
+    # Admin -> uploads and database imports by department: a survey registered but not switched on yet
+    "admin_setup_no_upload": ("Registered, not switched on yet: it gets an upload once its details are complete.",
+                              "مسجّل ولم يُفعَّل بعد: يصبح رفعه متاحاً عند اكتمال تفاصيله."),
+    "admin_setup_no_import": ("Registered, not switched on yet: it gets a query and Import now once its details are complete.",
+                              "مسجّل ولم يُفعَّل بعد: يصبح له استعلام و«استيراد الآن» عند اكتمال تفاصيله."),
+    "admin_setup_refused": ("{survey}: setup in progress — no upload or database import until it is switched on.",
+                            "{survey}: جارٍ الإعداد — لا رفع ولا استيراد من قاعدة البيانات حتى يُفعَّل."),
 
     # Admin -> Data visibility (visibility.py)
     "vis_title": ("Data visibility", "التحكم في ظهور البيانات"),

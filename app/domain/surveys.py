@@ -186,10 +186,25 @@ def for_department(department: str, admin: bool = False) -> tuple[Survey, ...]:
     return surveys(department, SURVEY, include_disabled=admin)
 
 
+def by_department(include_disabled: bool = False) -> list[tuple[Department, tuple[Survey, ...]]]:
+    """Each department with its surveys, both in registry order — every role,
+    and with include_disabled also those not switched on yet; a department
+    with none is left out (Admin's upload and import sections)."""
+    return [(department, listed) for department in DEPARTMENTS.values()
+            if (listed := surveys(department.code, include_disabled=include_disabled))]
+
+
 def department_of(code: str | None) -> Department | None:
     """The department of the survey with this current or earlier code."""
     survey = resolve(code)
     return DEPARTMENTS[survey.department] if survey else None
+
+
+def department_label(code: str | None, lang: str = "en") -> str:
+    """The name of the department of the survey with this current or earlier
+    code, in `lang`; "" for anything else."""
+    department = department_of(code)
+    return department.label(lang) if department else ""
 
 
 def id_field(code: str | None) -> IdField:

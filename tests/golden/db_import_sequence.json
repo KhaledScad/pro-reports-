@@ -812,6 +812,7 @@
     "Quarter",
     "What changed",
     "By",
+    "Department",
     "<TIME>",
     "QES",
     "F101",
@@ -824,6 +825,7 @@
     "Total_Revenue",
     ": 450000 → 470000",
     "auto-refresh",
+    "Economic Surveys",
     "<TIME>",
     "QES",
     "F102",
@@ -871,6 +873,7 @@
     "Total_Finished_Goods_End_of_period",
     ": 21000",
     "admin",
+    "Economic Surveys",
     "<TIME>",
     "QES",
     "F101",
@@ -918,6 +921,7 @@
     "Total_Finished_Goods_End_of_period",
     ": 21000",
     "admin",
+    "Economic Surveys",
     "<TIME>",
     "QES",
     "D903",
@@ -965,6 +969,7 @@
     "Total_Finished_Goods_End_of_period",
     ": 21000",
     "admin",
+    "Economic Surveys",
     "Proactive Reporting — local Python/FastAPI port"
    ]
   },
@@ -1014,6 +1019,7 @@
     "Quarter",
     "What changed",
     "By",
+    "Department",
     "<TIME>",
     "QES",
     "D903",
@@ -1061,6 +1067,7 @@
     "Total_Finished_Goods_End_of_period",
     ": 21000",
     "admin",
+    "Economic Surveys",
     "Proactive Reporting — local Python/FastAPI port"
    ]
   },
@@ -1110,6 +1117,7 @@
     "Quarter",
     "What changed",
     "By",
+    "Department",
     "<TIME>",
     "QES",
     "F101",
@@ -1122,6 +1130,7 @@
     "Total_Revenue",
     ": 450000 → 470000",
     "auto-refresh",
+    "Economic Surveys",
     "<TIME>",
     "QES",
     "F101",
@@ -1169,6 +1178,7 @@
     "Total_Finished_Goods_End_of_period",
     ": 21000",
     "admin",
+    "Economic Surveys",
     "Proactive Reporting — local Python/FastAPI port"
    ]
   },
@@ -1218,6 +1228,7 @@
     "Quarter",
     "What changed",
     "By",
+    "Department",
     "<TIME>",
     "QES",
     "D903",
@@ -1265,6 +1276,7 @@
     "Total_Finished_Goods_End_of_period",
     ": 21000",
     "admin",
+    "Economic Surveys",
     "Proactive Reporting — local Python/FastAPI port"
    ]
   },

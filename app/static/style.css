@@ -347,6 +347,14 @@ textarea.plain[readonly], .feedback-form input[readonly] { background: var(--sur
 .char-count { display: block; text-align: end; font-size: 12px; color: var(--muted); margin-top: 4px; }
 #feedback button:disabled, .feedback-form button:disabled { opacity: .55; cursor: not-allowed; }
 
+/* ---- Admin -> uploads and database imports, one collapsible section per department ---- */
+.dept-section { margin-top: 14px; }
+.dept-section > summary { cursor: pointer; padding: 10px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); }
+.dept-section > summary .dept-section-title { font-weight: 800; font-size: 16px; }
+.dept-section > summary .muted { margin-inline-start: 8px; }
+.dept-section[open] > summary { margin-bottom: 14px; }
+.dept-setup .pill { vertical-align: middle; }
+
 /* ---- Admin -> Disclaimers ---- */
 .disclaimer-form { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; background: var(--surface-2); margin-top: 12px; }
 .disclaimer-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
