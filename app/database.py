@@ -210,6 +210,22 @@ def get_conn(name: str):
         conn.close()
 
 
+def create_records_table(name: str) -> None:
+    """The records table of a survey's database file (see init_db), with
+    its index on the unit key, if it is not there yet."""
+    with get_conn(name) as conn:
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS records (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                frame_id TEXT NOT NULL,
+                source_file TEXT,
+                uploaded_at TEXT,
+                data TEXT NOT NULL
+            )
+        """)
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_frame_id ON records(frame_id)")
+
+
 def init_db() -> None:
     _migrate_renamed_dbs()
     _hydrate_from_durable()
@@ -359,17 +375,7 @@ def init_db() -> None:
     # an economic survey's establishment, the Sample ID of a social survey's
     # unit. The column keeps its name, so the stored data stays as it is.
     for survey_type in SURVEY_TYPES + ANNUAL_ISIC_SOURCES:
-        with get_conn(survey_type) as conn:
-            conn.execute("""
-                CREATE TABLE IF NOT EXISTS records (
-                    id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    frame_id TEXT NOT NULL,
-                    source_file TEXT,
-                    uploaded_at TEXT,
-                    data TEXT NOT NULL
-                )
-            """)
-            conn.execute("CREATE INDEX IF NOT EXISTS idx_frame_id ON records(frame_id)")
+        create_records_table(survey_type)
 
     # One row per Frame ID per database import that changed it (db_import.history_entries).
     with get_conn(HISTORY_DB) as conn:
@@ -1249,6 +1255,19 @@ def all_records(survey_type: str) -> list[dict]:
         _database_quarters_only(out)
     _records_cache[survey_type] = (stamp, out)
     return out
+
+
+def records_if_any(survey_type: str) -> list[dict]:
+    """all_records of a survey whose database file may not exist: LFS, which
+    has none until it is switched on (no upload or import creates lfs.db
+    before then). [] when there is no file or no records table — and no
+    empty file is created, as opening it with get_conn would."""
+    if not _db_path(survey_type).exists():
+        return []
+    try:
+        return all_records(survey_type)
+    except sqlite3.OperationalError:  # a file without the records table
+        return []
 
 
 def _database_quarters_only(records: list[dict]) -> None:

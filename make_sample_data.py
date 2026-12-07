@@ -79,3 +79,22 @@ for survey_type in ("QES", "FDI"):
 
 print("Sample files written to", OUT)
 print("Dummy files: QES_dummy_20x4Q.xlsx, FDI_dummy_20x4Q.xlsx (20 Frame IDs each, in the 20-10 upload layouts)")
+
+# ===========================================================================
+# Dummy LFS households in the placeholder LFS layout (app/domain/lfs/layout.py),
+# one row per person line per quarter of 2026. app/dummy_data.py (LFS_HOUSEHOLDS)
+# says what each household shows. Its Name / Phone / Emirates_ID / Address columns
+# are made up: the app never reads them. In a folder of its own, apart from the
+# QES / FDI files.
+from app.dummy_data import lfs_dummy_rows
+
+os.makedirs(f"{OUT}/lfs", exist_ok=True)
+headers, rows = lfs_dummy_rows()
+wb = Workbook()
+ws = wb.active
+ws.title = "LFS"
+ws.append(headers)
+for row in rows:
+    ws.append(row)
+wb.save(f"{OUT}/lfs/LFS_dummy_households.xlsx")
+print("LFS dummy file: lfs/LFS_dummy_households.xlsx (9 households, placeholder columns)")
