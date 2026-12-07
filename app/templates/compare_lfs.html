@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}LFS {{ t('comparison') }} - {{ t('app_title') }}{% endblock %}
+{% block content %}
+{# LFS Comparison (app.lfs_comparison): one household across the 4 quarters of a year, Q1 to Q4
+   (lfs_service.comparison_view, domain/lfs/comparison.py). A quarter without a record shows
+   "No record", never zero. A simple layout until the final page design arrives: that design
+   changes this template, _lfs_*.html and style.css only. #}
+{% from "_lfs_flags.html" import flags %}
+{% macro cell(c) %}
+{% if c.status == 'no_record' %}<span class="lfs-norecord">{{ t('lfs_no_record') }}</span>
+{% elif c.status == 'absent' %}<span class="lfs-norecord">{{ t('lfs_not_listed') }}</span>
+{% else %}{% set p = c.person %}
+<div class="{{ 'lfs-changed' if 'relationship_to_head' in c.changed }}">{{ p.relationship_label }}</div>
+<div><span class="muted small">{{ t('lfs_age') }}</span> <span class="{{ 'lfs-changed' if 'age' in c.changed }}">{{ p.age }}</span>
+  &middot; <span class="{{ 'lfs-changed' if 'sex' in c.changed }}">{{ p.sex_label }}</span></div>
+{% if p.hits %}<div>{{ flags(p.hits) }}</div>{% endif %}
+{% endif %}
+{% endmacro %}
+{% macro roster(rows, quarters) %}
+<div class="table-wrap">
+  <table class="lfs-roster">
+    <thead><tr><th>{{ t('lfs_person_line') }}</th>{% for q in quarters %}<th>{{ q.label }}</th>{% endfor %}</tr></thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td><strong>{{ r.line }}</strong>
+          {% for e in r.events %}<div><span class="lfs-event {{ e.kind }}">{{ t('lfs_' ~ e.kind) }}: {{ e.quarter }}</span></div>{% endfor %}</td>
+        {% for c in r.cells %}<td class="lfs-cell">{{ cell(c) }}</td>{% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endmacro %}
+<h2>LFS &mdash; {{ t('comparison') }}</h2>
+<div class="sub-nav">
+  <a href="/survey/lfs{% if sample_id %}?sample_id={{ sample_id|urlencode }}{% endif %}">{{ t('lfs_validation') }}</a>
+  <a class="active" href="/compare/lfs{% if sample_id %}?sample_id={{ sample_id|urlencode }}{% endif %}">{{ t('comparison') }}</a>
+</div>
+{% include "_lfs_notes.html" %}
+<p class="muted">{{ t('lfs_comparison_hint') }}</p>
+
+{% if not has_data %}
+<div class="card">
+  <p style="margin:0;"><strong>{{ t('lfs_no_data') }}</strong></p>
+  <p class="muted small" style="margin-bottom:0;">{{ t('lfs_no_data_hint') }}</p>
+</div>
+{% else %}
+<div class="card">
+  <form method="get" action="/compare/lfs" class="search-form">
+    {% set sample_value = sample_id %}
+    {% include "_lfs_search.html" %}
+    {% if result and result.years|length > 1 %}
+    <div class="lfs-filters">
+      <label>{{ t('lfs_year') }}
+        <select name="year">{% for y in result.years %}<option value="{{ y }}" {{ 'selected' if y == result.year }}>{{ y }}</option>{% endfor %}</select></label>
+    </div>
+    {% endif %}
+    <div class="inline-actions"><button type="submit" class="btn">{{ t('lfs_compare_btn') }}</button></div>
+  </form>
+</div>
+
+{% if error %}<div class="notice bad">{{ error }}</div>{% endif %}
+
+{% if result %}
+{% set sm = result.summary %}
+<div class="card">
+  <h3>{{ id_field.label(lang) }} {{ sample_id }} &middot; {{ result.year }}</h3>
+  <div class="lfs-stats">
+    <div class="lfs-stat"><span class="muted small">{{ t('lfs_summary_quarters') }}</span><strong>{{ sm.quarters_present }} / {{ sm.quarters }}</strong></div>
+    <div class="lfs-stat"><span class="muted small">{{ t('lfs_summary_joined') }}</span><strong>{{ sm.joined }}</strong></div>
+    <div class="lfs-stat"><span class="muted small">{{ t('lfs_summary_left') }}</span><strong>{{ sm.left }}</strong></div>
+    <div class="lfs-stat"><span class="muted small">{{ t('lfs_summary_changed') }}</span><strong>{{ sm.fields_changed }}</strong></div>
+    <div class="lfs-stat"><span class="muted small">{{ t('lfs_head_changed') }}</span><strong>{{ sm.head_changed }}</strong></div>
+    <div class="lfs-stat"><span class="muted small">{{ t('lfs_summary_across') }}</span><strong>{{ sm.across_hits }}</strong>
+      {% if sm.across_by_rule %}<span class="small">{% for rid, n in sm.across_by_rule.items() %}{{ rid }}: {{ n }}{% if not loop.last %} &middot; {% endif %}{% endfor %}</span>{% endif %}</div>
+  </div>
+  <p class="muted small" style="margin-bottom:0;">{{ t('lfs_open_validation') }}:
+    {% for q in result.quarters %}{% if q.present %}<a href="/survey/lfs?sample_id={{ sample_id|urlencode }}&amp;quarter={{ q.period }}">{{ q.label }}</a>{% else %}{{ q.label }} <span class="lfs-norecord">({{ t('lfs_no_record') }})</span>{% endif %}{% if not loop.last %} &middot; {% endif %}{% endfor %}</p>
+</div>
+
+<div class="card">
+  <h3>{{ t('lfs_heads') }}</h3>
+  <div class="table-wrap">
+    <table class="lfs-heads">
+      <thead><tr>{% for q in result.quarters %}<th>{{ q.label }}</th>{% endfor %}</tr></thead>
+      <tbody><tr>
+        {% for h in result.heads %}
+        <td class="lfs-cell">
+          {% if not h.present %}<span class="lfs-norecord">{{ t('lfs_no_record') }}</span>
+          {% elif not h.heads %}<span class="lfs-flag error">{{ t('lfs_no_head') }}</span>
+          {% else %}{% for p in h.heads %}<div><strong>{{ t('lfs_person_line') }} {{ p.line }}</strong> &middot; {{ p.age }} &middot; {{ p.sex_label }} &middot; {{ p.nationality_label }}</div>{% endfor %}
+          {% if h.changed %}<div><span class="lfs-changed">{{ t('lfs_head_changed') }}</span></div>{% endif %}{% endif %}
+        </td>
+        {% endfor %}
+      </tr></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <h3>{{ t('lfs_members') }}</h3>
+  {% if result.members %}{{ roster(result.members, result.quarters) }}{% else %}<p class="muted small">{{ t('lfs_none') }}</p>{% endif %}
+  <p class="muted small" style="margin-bottom:0;">{{ t('lfs_changed_note').replace('{years}', max_age_gain|string) }}</p>
+</div>
+
+<div class="card">
+  <h3>{{ t('lfs_domestic_workers') }}</h3>
+  {% if result.domestic_workers %}{{ roster(result.domestic_workers, result.quarters) }}{% else %}<p class="muted small" style="margin:0;">{{ t('lfs_none') }}</p>{% endif %}
+</div>
+
+<div class="card">
+  <h3>{{ t('lfs_summary_across') }}</h3>
+  {% if result.across_rows %}
+  <div class="table-wrap">
+    <table class="lfs-hits">
+      <thead><tr><th>{{ t('lfs_person_line') }}</th><th>{{ t('lfs_quarter') }}</th><th>{{ t('lfs_rule') }}</th><th>{{ t('lfs_description') }}</th><th>{{ t('lfs_values') }}</th></tr></thead>
+      <tbody>
+        {% for h in result.across_rows %}
+        <tr>
+          <td>{{ h.line or t('lfs_whole_household') }}</td><td>{{ h.quarter }}</td>
+          <td>{{ flags([{'id': h.rule_id, 'severity': h.severity, 'severity_label': h.severity_label, 'description': h.description}]) }}</td>
+          <td>{{ h.description }}</td>
+          <td>{% for label, value in h.involved %}<div><span class="muted">{{ label }}:</span> {{ value }}</div>{% endfor %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p class="muted" style="margin:0;">{{ t('lfs_no_hits') }}</p>{% endif %}
+</div>
+{% endif %}
+{% endif %}
+{% endblock %}

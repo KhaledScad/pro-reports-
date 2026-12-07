@@ -23,7 +23,7 @@ import tests  # the isolation must run before any app import
 from app import app as app_module
 from app import auth, excel_utils, tempstore
 from app import database as db
-from app.dummy_data import dummy_rows
+from app.dummy_data import dummy_rows, lfs_dummy_records
 from openpyxl import Workbook
 from tests.asgi_client import Client, Response
 
@@ -105,6 +105,22 @@ def user(username: str) -> dict:
 def clear_logs() -> None:
     with db.get_conn("main") as conn:
         conn.execute("DELETE FROM logs")
+
+
+def load_lfs() -> None:
+    """The dummy LFS households (app/dummy_data.py) in a temporary lfs.db.
+    LFS is not switched on, so nothing else makes that file: without this,
+    the LFS pages have no data, as on the live server."""
+    _temporary(db._db_path("LFS"))
+    db.create_records_table("LFS")
+    db.replace_records("LFS", lfs_dummy_records(), "LFS_dummy_households.xlsx")
+    clear_caches()
+
+
+def logs() -> list[dict]:
+    """Every activity-log entry, oldest first."""
+    with db.get_conn("main") as conn:
+        return [dict(r) for r in conn.execute("SELECT action, details, username FROM logs ORDER BY id")]
 
 
 # ------------------------------------------------------------- workbooks ---

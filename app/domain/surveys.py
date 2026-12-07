@@ -19,6 +19,8 @@ name, department and ID label are known, but the lists the app reads leave it
 out — no upload or import slot, no survey page, no database file — and only an
 admin sees it, on its department's page, as "setup in progress". Details not
 given yet are PENDING, never guessed; it cannot be switched on without them.
+With admin_pages, its pages are built already and open to admins only (LFS:
+on placeholder columns), empty until it has data.
 
 Pure Python: it imports nothing from the app.
 """
@@ -82,6 +84,9 @@ class Survey:
     old_codes: tuple[str, ...] = ()    # earlier codes, still in old links, logs and database file names
     annual_isic: str = ""            # the reference survey its pages cross-check the ISIC against (QES: AES)
     enabled: bool = True             # False: registered, not switched on yet (module docstring)
+    # Its two pages' names (i18n keys): /survey/<code> and /compare/<code>.
+    pages: tuple[str, str] = ("calculations", "comparison")
+    admin_pages: bool = False        # its pages open to admins before it is switched on (module docstring)
 
     def label(self, lang: str = "en") -> str:
         return self.label_ar if lang == "ar" else self.label_en
@@ -122,9 +127,11 @@ SURVEYS: tuple[Survey, ...] = (
     Survey("FIS", "FIS", "FIS", ECONOMIC, FRAME_ID, quarters=(), role=REFERENCE, establishments=True),
     # The first social survey, registered but not switched on: its quarters and
     # key columns come with the LFS details. Its Sample ID goes in the records
-    # table's frame_id column of lfs.db (database.init_db), once enabled.
+    # table's frame_id column of lfs.db (database.init_db), once enabled. Its
+    # Validation and Comparison pages are built on placeholders (domain/lfs).
     Survey("LFS", "Labour Force Survey", "مسح القوى العاملة", SOCIAL, SAMPLE_ID,
-           quarters=PENDING, key_columns=PENDING, enabled=False),
+           quarters=PENDING, key_columns=PENDING, enabled=False,
+           pages=("lfs_validation", "comparison"), admin_pages=True),
 )
 
 

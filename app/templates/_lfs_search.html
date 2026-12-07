@@ -1,0 +1,14 @@
+{# Sample ID search, shared by the LFS Validation and Comparison pages. A searchable dropdown:
+   click to open the list or type part of a Sample ID. It lists only the Sample IDs this user
+   may open (lfs_service.openable) and nothing else about a household. #}
+<div class="lfs-search">
+  <label for="sample_id">{{ id_field.label(lang) }}</label>
+  <input type="search" id="sample_id" name="sample_id" list="sample_id_options" class="combo"
+         value="{{ sample_value }}" autocomplete="off" placeholder="{{ t('lfs_sample_placeholder') }}"
+         onclick="try { this.showPicker(); } catch (e) {}">
+  <datalist id="sample_id_options">
+    {% for s in sample_options %}<option value="{{ s }}"></option>{% endfor %}
+  </datalist>
+</div>
+<p class="muted small">{{ sample_options|length }} {{ t('lfs_sample_ids_available') }}</p>
+{% if not sample_options %}<div class="notice bad small">{{ t('lfs_no_sample_ids') }}</div>{% endif %}

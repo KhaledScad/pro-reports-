@@ -68,6 +68,7 @@ class DepartmentTabs(unittest.TestCase):
         c = support.client("admin")
         for path, want in (("/surveys/economic", "/surveys/economic"), ("/survey/qes", "/surveys/economic"),
                            ("/compare/fdi", "/surveys/economic"), ("/surveys/social", "/surveys/social"),
+                           ("/survey/lfs", "/surveys/social"), ("/compare/lfs", "/surveys/social"),
                            ("/dashboard", "/dashboard"), ("/guide", "/guide")):
             self.assertEqual([href for href, _, on in tabs(c, path) if on], [want], path)
 
@@ -106,11 +107,14 @@ class DepartmentPages(unittest.TestCase):
         self.assertIn("LFS: setup in progress", text)
         self.assertIn("Labour Force Survey", text)
         self.assertNotIn("Frame ID", text)  # never for a social survey
-        self.assertNotIn("/survey/lfs", page)  # no page to open yet
-        self.assertNotIn("/compare/lfs", page)
+        # Its pages are built on placeholders and open to admins: Validation and Comparison.
+        self.assertIn('<a class="btn small" href="/survey/lfs">Validation</a>', page)
+        self.assertIn('<a class="btn small ghost" href="/compare/lfs">Comparison</a>', page)
+        self.assertIn("Its pages open for admins only", text)
         ar = flat(self.page("admin", "/surveys/social", lang="ar"))
         self.assertIn("LFS: جارٍ الإعداد", ar)
         self.assertIn("مسح القوى العاملة", ar)
+        self.assertIn("التحقق", ar)
         self.assertNotIn("الإطار", ar)
 
     def test_social_page_for_everyone_else(self):

@@ -73,6 +73,13 @@
   [
    "GET"
   ],
+  "/compare/lfs",
+  "lfs_comparison"
+ ],
+ [
+  [
+   "GET"
+  ],
   "/compare/{survey_type}",
   "compare_view"
  ],
@@ -124,6 +131,20 @@
   ],
   "/logout",
   "logout"
+ ],
+ [
+  [
+   "GET"
+  ],
+  "/survey/lfs",
+  "lfs_validation"
+ ],
+ [
+  [
+   "GET"
+  ],
+  "/survey/lfs/export.xlsx",
+  "lfs_validation_export"
  ],
  [
   [

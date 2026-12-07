@@ -187,6 +187,10 @@ class LabourForceSurvey(unittest.TestCase):
         # Not given yet: never guessed.
         self.assertIs(lfs.quarters, surveys.PENDING)
         self.assertIs(lfs.key_columns, surveys.PENDING)
+        # Its pages, built on placeholders, open to admins before it is switched on.
+        self.assertEqual((lfs.pages, lfs.admin_pages), (("lfs_validation", "comparison"), True))
+        self.assertEqual({(s.pages, s.admin_pages) for s in surveys.SURVEYS if s.code != "LFS"},
+                         {(("calculations", "comparison"), False)})
 
     def test_sample_id_label(self):
         field = surveys.id_field("LFS")
@@ -213,12 +217,15 @@ class LabourForceSurvey(unittest.TestCase):
             self.assertNotIn("LFS", listed)
         self.assertEqual([k for k in app_module.UPLOAD_KINDS if "LFS" in k], [])
 
-    def test_no_survey_page(self):
-        c = support.client("admin")
-        r = c.get("/survey/lfs")
-        self.assertNotEqual(r.status_code, 200)
-        self.assertEqual(r.location, "/dashboard")
-        self.assertNotEqual(c.get("/compare/lfs").status_code, 200)
+    def test_pages_for_admins_only(self):
+        # Built on placeholders (step 7): an admin opens them, with no data; nobody else does.
+        admin = support.client("admin")
+        for path in ("/survey/lfs", "/compare/lfs"):
+            r = admin.get(path)
+            self.assertEqual(r.status_code, 200, path)
+            self.assertIn("No LFS data yet.", r.text)
+            self.assertEqual(support.client("fatima").get(path).location, "/dashboard")
+        self.assertFalse((Path(db.LOCAL_DATA_DIR) / "lfs.db").exists())
 
     def test_no_database_file(self):
         db.init_db()

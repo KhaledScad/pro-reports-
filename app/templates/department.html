@@ -3,7 +3,14 @@
 {% block content %}
 {# A department's page (Economic Surveys / Social Surveys): its surveys this user can open, with how
    many IDs Home lists for them in each (app.department_entries). Labels come from the survey registry:
-   a social survey's units are Sample IDs, never Frame IDs. #}
+   a social survey's units are Sample IDs, never Frame IDs, and its pages' names are its own
+   (LFS: Validation, Comparison). #}
+{% macro page_links(e) %}
+<div class="inline-actions">
+  {% if e.pages.calculations %}<a class="btn small" href="/survey/{{ e.survey.code|lower }}">{{ t(e.survey.pages[0]) }}</a>{% endif %}
+  {% if e.pages.comparison %}<a class="btn small ghost" href="/compare/{{ e.survey.code|lower }}">{{ t(e.survey.pages[1]) }}</a>{% endif %}
+</div>
+{% endmacro %}
 <h2>{{ department.label(lang) }}</h2>
 <p class="muted">{{ t('dept_intro_' ~ department.code) }}</p>
 
@@ -18,12 +25,11 @@
       </div>
       {% if e.setup %}
       <p style="margin:0;"><span class="pill">{{ e.survey.code }}: {{ t('dept_setup_in_progress') }}</span></p>
-      <p class="muted small" style="margin-bottom:0;">{{ t('dept_setup_admin_note') }}</p>
+      {# A survey whose pages are built already (the registry's admin_pages: LFS, on placeholders) links them for admins. #}
+      <p class="muted small" style="margin-bottom:0;">{{ t('dept_setup_admin_pages_note') if e.survey.admin_pages else t('dept_setup_admin_note') }}</p>
+      {% if e.survey.admin_pages %}{{ page_links(e) }}{% endif %}
       {% else %}
-      <div class="inline-actions">
-        {% if e.pages.calculations %}<a class="btn small" href="/survey/{{ e.survey.code|lower }}">{{ t('calculations') }}</a>{% endif %}
-        {% if e.pages.comparison %}<a class="btn small ghost" href="/compare/{{ e.survey.code|lower }}">{{ t('comparison') }}</a>{% endif %}
-      </div>
+      {{ page_links(e) }}
       <div class="chip-label" style="margin-bottom:0;">{{ e.id_field.plural(lang) }}{% if e.period %} {{ t('dept_ids_in') }} {{ e.period|period_label(lang) }}{% endif %}: {% if e.masked %}<span class="restricted">●●●●</span>{% else %}{{ e.count }}{% endif %}</div>
       {% endif %}
     </div>

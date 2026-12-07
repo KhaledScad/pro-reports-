@@ -585,3 +585,30 @@ code { background: var(--surface-3); padding: 2px 6px; border-radius: 6px; font-
 .chart-tooltip-key { width: 14px; height: 3px; border-radius: 2px; flex-shrink: 0; }
 .chart-tooltip-name { flex: 1; color: #d1d5db; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .chart-tooltip-value { font-weight: 700; }
+
+/* LFS pages (survey_lfs.html, compare_lfs.html, _lfs_*.html): a simple layout until the final design. */
+.lfs-draft { background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warning); }
+.lfs-draft > div { margin-top: 4px; }
+.lfs-search { max-width: 420px; }
+.lfs-filters { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 10px 0 0; }
+.lfs-filters label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; min-width: 160px; max-width: 360px; }
+.lfs-household h4 { margin: 16px 0 6px; }
+.lfs-primary table { background: var(--accent-surface); border: 2px solid var(--brand); }
+.lfs-primary td { font-weight: 700; }
+tr.lfs-hit > td:first-child { border-inline-start: 3px solid var(--warning); }
+.lfs-flag { display: inline-block; padding: 1px 8px; margin: 1px 2px; border-radius: 999px; font-size: 11px; font-weight: 800; white-space: nowrap; cursor: help; }
+.lfs-flag.error { background: var(--bad-bg); color: var(--bad-text); }
+.lfs-flag.warning { background: var(--warn-bg); color: var(--warn-text); }
+.notice.lfs-warn { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warning); }
+.lfs-severity { font-weight: 800; }
+.lfs-severity.error { color: var(--danger); }
+.lfs-severity.warning { color: var(--warning); }
+.lfs-changed { background: var(--warn-bg); color: var(--warn-text); font-weight: 800; padding: 0 4px; border-radius: 4px; }
+.lfs-norecord { color: var(--muted); font-style: italic; }
+.lfs-event { display: inline-block; font-size: 11px; font-weight: 800; padding: 1px 7px; border-radius: 999px; background: var(--surface-3); }
+.lfs-event.joined { background: var(--ok-bg); color: var(--ok-text); }
+.lfs-event.left { background: var(--bad-bg); color: var(--bad-text); }
+.lfs-cell { vertical-align: top; min-width: 140px; }
+.lfs-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 10px; }
+.lfs-stat { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+.lfs-stat strong { display: block; font-size: 20px; }

@@ -1,0 +1,6 @@
+{# The notes at the top of both LFS pages: placeholder columns and draft rules; admins only until
+   LFS is switched on; what is never shown. #}
+<div class="notice small lfs-draft" role="note">
+  <strong>{{ draft_note }}</strong> &middot; {{ t('lfs_placeholder_note') }}{% if not switched_on %} {{ t('lfs_admin_only_note') }}{% endif %}
+  <div>{{ t('lfs_privacy_note') }}</div>
+</div>

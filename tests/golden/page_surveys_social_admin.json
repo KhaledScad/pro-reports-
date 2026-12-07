@@ -25,7 +25,9 @@
   "LFS",
   "Labour Force Survey",
   "LFS: setup in progress",
-  "Only admins see this: the survey is registered but not switched on yet, so it has no pages or data.",
+  "Only admins see this: the survey is not switched on yet, so it has no uploads or imports. Its pages open for admins only, built on placeholder columns and draft rules.",
+  "Validation",
+  "Comparison",
   "Proactive Reporting — local Python/FastAPI port"
  ]
 }

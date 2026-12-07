@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}LFS {{ t('lfs_validation') }} - {{ t('app_title') }}{% endblock %}
+{% block content %}
+{# LFS Validation (app.lfs_validation): the draft rules' hits (domain/lfs/rules.py) on the placeholder
+   LFS columns (domain/lfs/layout.py). A simple layout until the final page design arrives: that
+   design changes this template, _lfs_*.html and style.css only. #}
+{% from "_lfs_flags.html" import flags %}
+<h2>LFS &mdash; {{ survey.label(lang) }}</h2>
+<div class="sub-nav">
+  <a class="active" href="/survey/lfs{% if filter.sample_id %}?sample_id={{ filter.sample_id|urlencode }}{% endif %}">{{ t('lfs_validation') }}</a>
+  <a href="/compare/lfs{% if filter.sample_id %}?sample_id={{ filter.sample_id|urlencode }}{% endif %}">{{ t('comparison') }}</a>
+</div>
+{% include "_lfs_notes.html" %}
+<p class="muted">{{ t('lfs_validation_hint') }}</p>
+
+{% if not has_data %}
+<div class="card">
+  <p style="margin:0;"><strong>{{ t('lfs_no_data') }}</strong></p>
+  <p class="muted small" style="margin-bottom:0;">{{ t('lfs_no_data_hint') }}</p>
+</div>
+{% else %}
+<div class="card">
+  <form method="get" action="/survey/lfs" class="search-form">
+    {% set sample_value = filter.sample_id %}
+    {% include "_lfs_search.html" %}
+    <div class="lfs-filters">
+      <label>{{ t('lfs_filter_quarter') }}
+        <select name="quarter"><option value="">{{ t('lfs_all') }}</option>
+          {% for p in periods|reverse %}<option value="{{ p }}" {{ 'selected' if p == filter.quarter }}>{{ p|period_label(lang) }}</option>{% endfor %}
+        </select></label>
+      <label>{{ t('lfs_filter_rule') }}
+        <select name="rule"><option value="">{{ t('lfs_all') }}</option>
+          {% for r in rules %}<option value="{{ r.id }}" {{ 'selected' if r.id == filter.rule }}>{{ r.id }} &middot; {{ r.description(lang) }}</option>{% endfor %}
+        </select></label>
+      <label>{{ t('lfs_filter_severity') }}
+        <select name="severity"><option value="">{{ t('lfs_all') }}</option>
+          {% for code, labels in severities.items() %}<option value="{{ code }}" {{ 'selected' if code == filter.severity }}>{{ labels[1] if lang == 'ar' else labels[0] }}</option>{% endfor %}
+        </select></label>
+      <label>{{ t('lfs_filter_staff') }}
+        <select name="staff"><option value="">{{ t('lfs_all') }}</option>
+          {% for s in staff %}<option value="{{ s.username }}" {{ 'selected' if s.username == filter.staff }}>{{ s.name }}{% if s.name != s.username %} ({{ s.username }}){% endif %}</option>{% endfor %}
+        </select></label>
+    </div>
+    <div class="inline-actions">
+      <button type="submit" class="btn">{{ t('lfs_show') }}</button>
+      <a class="btn ghost" href="/survey/lfs">{{ t('lfs_clear') }}</a>
+      <a class="btn ghost" href="/survey/lfs/export.xlsx{% if export_query %}?{{ export_query }}{% endif %}">{{ t('lfs_download') }}</a>
+    </div>
+  </form>
+</div>
+
+{% if error %}<div class="notice bad">{{ error }}</div>{% endif %}
+
+{% if household %}{% include "_lfs_household.html" %}{% endif %}
+
+{% if not error %}
+<div class="card">
+  <h3>{{ t('lfs_summary') }}</h3>
+  <div class="table-wrap">
+    <table class="lfs-summary">
+      <thead><tr><th>{{ t('lfs_rule') }}</th><th>{{ t('lfs_group') }}</th><th>{{ t('lfs_description') }}</th><th>{{ t('lfs_severity') }}</th><th>{{ t('lfs_quarters') }}</th><th>{{ t('lfs_count') }}</th></tr></thead>
+      <tbody>
+        {% for r in summary %}
+        <tr class="{{ 'lfs-hit' if r.count }}">
+          <td><a href="/survey/lfs?rule={{ r.id }}{% if filter.quarter %}&amp;quarter={{ filter.quarter }}{% endif %}{% if filter.sample_id %}&amp;sample_id={{ filter.sample_id|urlencode }}{% endif %}">{{ r.id }}</a></td>
+          <td>{{ r.group }}</td><td>{{ r.description }}</td>
+          <td><span class="lfs-severity {{ r.severity }}">{{ r.severity_label }}</span></td>
+          <td>{{ r.quarters }}</td><td><strong>{{ r.count }}</strong></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <h3>{{ t('lfs_household_hits') if household else t('lfs_hits') }}</h3>
+  <p class="muted small">{{ (t('lfs_hits_shown') if hits_total > rows|length else t('lfs_hits_count')).replace('{shown}', rows|length|string).replace('{total}', hits_total|string) }}</p>
+  {% if rows %}
+  <div class="table-wrap">
+    <table class="lfs-hits">
+      <thead><tr><th>{{ id_field.label(lang) }}</th><th>{{ t('lfs_person_line') }}</th><th>{{ t('lfs_relationship') }}</th><th>{{ t('lfs_quarter') }}</th><th>{{ t('lfs_rule') }}</th><th>{{ t('lfs_description') }}</th><th>{{ t('lfs_values') }}</th><th>{{ t('lfs_auditor') }}</th><th>{{ t('lfs_enumerator') }}</th></tr></thead>
+      <tbody>
+        {% for h in rows %}
+        <tr>
+          <td><a href="/survey/lfs?sample_id={{ h.sample_id|urlencode }}&amp;quarter={{ h.period }}">{{ h.sample_id }}</a></td>
+          <td>{{ h.line or t('lfs_whole_household') }}</td>
+          <td>{{ h.relationship_label|dash }}</td>
+          <td>{{ h.quarter }}</td>
+          <td>{{ flags([{'id': h.rule_id, 'severity': h.severity, 'severity_label': h.severity_label, 'description': h.description}]) }}</td>
+          <td>{{ h.description }}</td>
+          <td>{% for label, value in h.involved %}<div><span class="muted">{{ label }}:</span> {{ value }}</div>{% endfor %}</td>
+          <td>{{ h.auditor|dash }}</td><td>{{ h.enumerator|dash }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="muted" style="margin:0;">{{ t('lfs_no_hits') }}</p>
+  {% endif %}
+</div>
+{% endif %}
+{% endif %}
+{% endblock %}

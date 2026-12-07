@@ -33,6 +33,8 @@ from .calc_common import (fmt, pct, period_label, get_periods, key_period, recor
                           quarter_text, to_num, clean, latest_text, annual_isic_series, normalize_header)
 from .calculations_qes import calc_qes, qes_detail_groups, FIGURES as QES_FIGURES, LICENSE_NUMBER, ACTIVITY_EN, ACTIVITY_AR
 from .calculations_fdi import calc_fdi, calc_fdi_period_movement, fdi_component_groups, FIGURES as FDI_FIGURES
+from . import lfs_service
+from .domain.lfs import rules as lfs_rules
 
 BASE_DIR = Path(__file__).resolve().parent
 db.init_db()
@@ -667,7 +669,9 @@ def department_entries(request: Request, user: dict, department: str) -> list[di
     entries = []
     for survey in surveys.for_department(department, admin=admin):
         if not survey.enabled:
-            entries.append({"survey": survey, "setup": True})
+            # Its pages open to admins already when they are built (the registry's admin_pages: LFS).
+            entries.append({"survey": survey, "setup": True,
+                            "pages": {"calculations": survey.admin_pages, "comparison": survey.admin_pages}})
             continue
         view = project_view(request, user, survey.code)
         if not view.landing():
@@ -2068,6 +2072,133 @@ def admin_database_query(request: Request, kind: str, query: str = Form(""), act
         db.add_log(user["username"], user["authorization"], f"{kind}_DB_RECORDS_REMOVED",
                    f"{removed} records; the query was cleared", client_ip(request))
     return database_redirect(message=message)
+
+
+# ------------------------------------------------------------------- LFS ---
+# Validation (/survey/lfs) and Comparison (/compare/lfs), built against the
+# placeholder LFS layout and the draft rules (domain/lfs, lfs_service). They
+# come before /survey/{survey_type} and /compare/{survey_type}, which would
+# otherwise take these paths. Every view and download is logged with an LFS_
+# action (or RECORD_ACCESS_DENIED "LFS / …"), which the log reads as the
+# Social department's LFS.
+
+def lfs_viewer(request: Request, user: dict) -> dict | None:
+    """Whose Sample IDs the LFS pages show (viewer_of: the previewed user's
+    while an admin previews one), when the pages open for them; else None."""
+    viewer, identity = viewer_of(request, user)
+    return viewer if lfs_service.pages_open(identity) else None
+
+
+def lfs_context(d: lfs_service.Data, samples: set[str], lang: str) -> dict:
+    """What both LFS pages need: the Sample ID search list (only IDs this
+    user may open), whether there is any LFS data, and the draft notes."""
+    return {"survey": lfs_service.survey(), "id_field": surveys.id_field(lfs_service.SURVEY),
+            "sample_options": sorted(samples), "has_data": bool(d.people),
+            "switched_on": lfs_service.switched_on(), "draft_note": lfs_rules.DRAFT_NOTE[1 if lang == "ar" else 0],
+            "max_age_gain": lfs_rules.MAX_AGE_GAIN}
+
+
+def lfs_sample(request: Request, user: dict, samples: set[str], sample_id: str) -> tuple[str | None, str | None]:
+    """(the Sample ID searched, if this user may open it; the error to show
+    when they may not or it does not exist — logged as for a Frame ID)."""
+    if not sample_id.strip():
+        return None, None
+    found = lfs_service.find_sample(samples, sample_id)
+    if found:
+        return found, None
+    db.add_log(user["username"], user["authorization"], "RECORD_ACCESS_DENIED",
+               f"{lfs_service.SURVEY} / {sample_id.strip()}", client_ip(request))
+    return None, i18n.t("lfs_not_found_or_access", get_lang(request))
+
+
+def lfs_validation_data(request: Request, viewer: dict, user: dict) -> dict:
+    """The Validation page's filters, household view and hits (also the
+    download's, so the two always match)."""
+    lang = get_lang(request)
+    d = lfs_service.data()
+    samples = lfs_service.openable(viewer, d)
+    staff = lfs_service.staff_choices(d, samples)
+    f = lfs_service.read_filter(request.query_params, d, staff)
+    sid, error = lfs_sample(request, user, samples, f["sample_id"])
+    house = None
+    if sid:
+        f["sample_id"] = sid
+        quarters = list(d.grouped[sid])
+        house = lfs_service.household_view(d, sid, f["quarter"] if f["quarter"] in quarters else quarters[-1], lang)
+    scope = {sid} if sid else (set() if error else samples)
+    hits = lfs_service.filtered_hits(d, scope, f)
+    return {"d": d, "samples": samples, "staff": staff, "filter": f, "error": error, "household": house, "hits": hits,
+            "summary": lfs_service.summary(lfs_service.filtered_hits(d, scope, f, by_rule=False), lang)}
+
+
+@app.get("/survey/lfs", response_class=HTMLResponse)
+def lfs_validation(request: Request):
+    user = require_login(request)
+    if not user:
+        return RedirectResponse("/login")
+    viewer = lfs_viewer(request, user)
+    if not viewer:
+        return RedirectResponse("/dashboard")
+    lang = get_lang(request)
+    v = lfs_validation_data(request, viewer, user)
+    f = v["filter"]
+    shown = lfs_service.hit_rows(v["d"], v["hits"][:lfs_service.HITS_SHOWN], lang)
+    db.add_log(user["username"], user["authorization"], "LFS_VALIDATION_VIEW",
+               f"{lfs_service.SURVEY} / {f['sample_id'] or 'all'} · {lfs_service.filter_text(f)}", client_ip(request))
+    return render(request, "survey_lfs.html", filter=f, error=v["error"], household=v["household"],
+                  rows=shown, hits_total=len(v["hits"]), summary=v["summary"], staff=v["staff"],
+                  periods=v["d"].periods, rules=lfs_rules.RULES, severities=lfs_rules.SEVERITY_LABELS,
+                  export_query="&".join(f"{k}={quote(f[k])}" for k in ("sample_id", "quarter", "rule", "severity", "staff") if f[k]),
+                  **lfs_context(v["d"], v["samples"], lang))
+
+
+@app.get("/survey/lfs/export.xlsx")
+def lfs_validation_export(request: Request):
+    """The Validation page's hits as .xlsx: the same filters and the same
+    Sample IDs as the page, every match (the page shows HITS_SHOWN)."""
+    user = require_login(request)
+    if not user:
+        return RedirectResponse("/login")
+    viewer = lfs_viewer(request, user)
+    if not viewer:
+        return RedirectResponse("/dashboard")
+    lang = get_lang(request)
+    v = lfs_validation_data(request, viewer, user)
+    f = v["filter"]
+    content = lfs_service.export_workbook(lfs_service.hit_rows(v["d"], v["hits"], lang), f, lang)
+    db.add_log(user["username"], user["authorization"], "LFS_VALIDATION_EXPORTED",
+               f"{lfs_service.SURVEY} / {f['sample_id'] or 'all'} · {lfs_service.filter_text(f)} · {len(v['hits'])} hits",
+               client_ip(request))
+    return StreamingResponse(
+        iter([content]),
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": 'attachment; filename="lfs_validation.xlsx"'},
+    )
+
+
+@app.get("/compare/lfs", response_class=HTMLResponse)
+def lfs_comparison(request: Request, sample_id: str = "", year: str = ""):
+    """A household across the 4 quarters of a year (Q1-Q4): the newest year
+    it has records in, or the one picked."""
+    user = require_login(request)
+    if not user:
+        return RedirectResponse("/login")
+    viewer = lfs_viewer(request, user)
+    if not viewer:
+        return RedirectResponse("/dashboard")
+    lang = get_lang(request)
+    d = lfs_service.data()
+    samples = lfs_service.openable(viewer, d)
+    sid, error = lfs_sample(request, user, samples, sample_id)
+    result = None
+    if sid:
+        years = sorted({int(p[3:]) for p in d.grouped[sid]}, reverse=True)
+        result = lfs_service.comparison_view(d, sid, int(year) if year.isdigit() and int(year) in years else years[0], lang)
+    db.add_log(user["username"], user["authorization"], "LFS_COMPARISON_VIEW",
+               f"{lfs_service.SURVEY} / {sid or sample_id.strip() or 'none'}" + (f" · {result['year']}" if result else ""),
+               client_ip(request))
+    return render(request, "compare_lfs.html", sample_id=sid or sample_id.strip(), error=error, result=result,
+                  **lfs_context(d, samples, lang))
 
 
 # ---------------------------------------------------------------- survey ---

@@ -1,0 +1,47 @@
+{# One LFS household in one quarter (lfs_service.household_view), shared by the LFS pages:
+   the household head first and highlighted (the primary person), the family grouped under them
+   with their relationship, domestic workers in their own section, anyone else under Others.
+   A person a rule hits carries a marker with the rule (_lfs_flags.html). Names, phone numbers,
+   Emirates IDs and addresses are never here: the page never gets them (domain/lfs/layout.py). #}
+{% from "_lfs_flags.html" import flags %}
+{% macro people_table(people, relationship=True) %}
+<div class="table-wrap">
+  <table class="lfs-people">
+    <thead><tr><th>{{ t('lfs_person_line') }}</th>{% if relationship %}<th>{{ t('lfs_relationship') }}</th>{% endif %}<th>{{ t('lfs_age') }}</th><th>{{ t('lfs_sex') }}</th><th>{{ t('lfs_nationality_group') }}</th><th>{{ t('lfs_hits') }}</th></tr></thead>
+    <tbody>
+      {% for p in people %}
+      <tr class="{{ 'lfs-hit' if p.hits }}">
+        <td>{{ p.line }}</td>{% if relationship %}<td>{{ p.relationship_label }}</td>{% endif %}<td>{{ p.age }}</td><td>{{ p.sex_label }}</td><td>{{ p.nationality_label }}</td>
+        <td>{{ flags(p.hits) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endmacro %}
+{% set s = household.sections %}
+<div class="card lfs-household">
+  <h3>{{ t('lfs_household_in') }} {{ household.period|period_label(lang) }} &middot; {{ id_field.label(lang) }} {{ household.sample_id }}
+    <span class="muted small">&middot; {{ household.members }} {{ t('lfs_household_members') }}</span></h3>
+  <p class="muted small">{{ t('lfs_other_quarters') }}:
+    {% for q in household.quarters %}{% if q == household.period %}<strong>{{ q|period_label(lang) }}</strong>{% else %}<a href="/survey/lfs?sample_id={{ household.sample_id|urlencode }}&amp;quarter={{ q }}">{{ q|period_label(lang) }}</a>{% endif %}{% if not loop.last %} &middot; {% endif %}{% endfor %}
+    &middot; <a href="/compare/lfs?sample_id={{ household.sample_id|urlencode }}">{{ t('lfs_open_comparison') }}</a></p>
+  {% for h in household.household_hits %}
+  <div class="notice small {{ 'bad' if h.severity == 'error' else 'lfs-warn' }}">{{ flags([h]) }} {{ h.description }} ({{ t('lfs_whole_household') }})</div>
+  {% endfor %}
+
+  <h4>{{ t('lfs_primary_person') }}</h4>
+  {% if s.primary %}<div class="lfs-primary">{{ people_table(s.primary, relationship=False) }}</div>
+  {% else %}<p class="muted">{{ t('lfs_no_head') }}</p>{% endif %}
+
+  <h4>{{ t('lfs_family_members') }}</h4>
+  {% if s.family %}{{ people_table(s.family) }}{% else %}<p class="muted small">{{ t('lfs_none') }}</p>{% endif %}
+
+  <h4>{{ t('lfs_domestic_workers') }}</h4>
+  {% if s.domestic_workers %}{{ people_table(s.domestic_workers, relationship=False) }}{% else %}<p class="muted small">{{ t('lfs_none') }}</p>{% endif %}
+
+  {% if s.others %}
+  <h4>{{ t('lfs_other_members') }}</h4>
+  {{ people_table(s.others) }}
+  {% endif %}
+</div>

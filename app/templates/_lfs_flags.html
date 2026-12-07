@@ -1,0 +1,3 @@
+{# A person's rule hits on the LFS pages: a marker per rule — its ID, colored by severity — with
+   the rule's description on hover. #}
+{% macro flags(hits) %}{% for h in hits %}<span class="lfs-flag {{ h.severity }}" title="{{ h.severity_label }}: {{ h.description }}">&#9888; {{ h.id }}</span>{% endfor %}{% endmacro %}
