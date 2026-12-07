@@ -306,6 +306,12 @@ Changes on branch `quarters-licence-search-access`, compared with `main` (`98571
 - **The difference from clearing the query:** clearing the query removes the database records; stopping keeps them.
 - **Where to read more:** `docs/database-connection.md` §6.
 
+## 14. Survey departments: Economic and Social (in progress, branch `feature/survey-departments-lfs`)
+
+The tool is being widened from the economic surveys (QES, FDI) to the social ones, starting with the Labour Force Survey (LFS). Economic surveys know their units by **Frame ID**, social surveys by **Sample ID**.
+
+- **Survey registry (2026-12-07).** One list of every survey, `app/domain/surveys.py`: its code, English and Arabic name, department (Economic or Social), ID field (Frame ID or Sample ID), the quarters it is collected in, its key columns (the licence number) and whether it has pages of its own (QES, FDI) or is ISIC reference data (AES, FIS). The survey lists the app used to keep in several files now come from it. Nothing a user sees has changed: every test result is identical.
+
 ## Upgrade notes
 
 1. **Restart the app** on the server after pulling these changes. Until then it runs the old Python code. Templates read from the shared folder may not match that code, so FDI pages can fail and new admin buttons won't work.
