@@ -61,6 +61,8 @@ set PR_UPDATE_GOLDEN=
 | `test_departments.py` | the Economic Surveys / Social Surveys tabs and pages, who sees which; Guides grouped by department |
 | `test_admin_departments.py` | Admin's uploads and database queries grouped by department; no upload or import for a survey not switched on; the department in the import history and import status |
 | `test_log_departments.py` | Action logs by department and survey: what each entry is about, every filter combination on both tabs, General entries, the export matching the page, old entries |
+| `test_lfs_rules.py` | LFS domain: every draft rule with rows that pass and rows that fail; the placeholder layout (only its columns are read; a private column cannot be added); the household view; the Q1–Q4 comparison (joined, left, missing quarter, head changed) |
+| `test_lfs_pages.py` | LFS pages: "No LFS data yet" without `lfs.db`; admins only while LFS is switched off; the household view, filters and summary; the comparison; names / phones / IDs / addresses never in a page or export; access per role once switched on; English and Arabic; the export matching the page; the activity log |
 | `support.py`, `asgi_client.py` | shared helpers; a small in-process HTTP client (no server, no network) |
 
 ## Smoke run (optional)
