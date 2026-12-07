@@ -94,9 +94,19 @@ With **Refresh automatically every (minutes)** above 0, every dataset that has a
 - **Admin → Action logs → System logs:** every import, filtered by survey and by result: Data came in, No changes or Failed.
 - **The survey pages:** search a Frame ID and look at the current quarter.
 
-## 6. Turning a dataset back to Excel only
+## 6. Stopping imports for a while
 
-Clear that dataset's query and press **Save**. The tool stops importing it and removes its database records ("query cleared — this dataset is updated by Excel upload only. Its 630 database records were removed."). The Excel upload then holds every quarter. Pasting the query back and pressing **Import now** brings the database records back.
+To pause importing a dataset, press **Stop importing** under its query. **Stop all imports** at the top of the queries pauses every dataset. While a dataset is stopped:
+- **Nothing new comes in:** neither **Import now** nor the automatic refresh imports it. Import now is greyed out and is refused if sent.
+- **Its query and the data it imported last stay.** The pages keep showing that data.
+- **Test query still works.** It reads the query without importing anything.
+- **Its pill reads "Stopped"** instead of "Importing".
+
+**Resume importing** (or **Resume all imports**) turns importing back on, and the next import or automatic refresh brings the latest data. Each stop and resume is in the activity log, as `QES_DB_IMPORT_STOPPED` and `QES_DB_IMPORT_RESUMED`.
+
+## 7. Turning a dataset back to Excel only
+
+To remove the database records as well, rather than pause the import, clear that dataset's query and press **Save**. The tool stops importing it and removes its database records ("query cleared — this dataset is updated by Excel upload only. Its 630 database records were removed."). The Excel upload then holds every quarter. Pasting the query back and pressing **Import now** brings the database records back.
 
 Before you clear a query, keep a copy of it somewhere safe, so you can paste it back later.
 

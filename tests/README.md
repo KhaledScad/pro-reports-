@@ -56,6 +56,7 @@ set PR_UPDATE_GOLDEN=
 | `test_uploads.py` | the two-step Admin uploads and the downloads |
 | `test_db_import.py` | the database import with a fake query (no server); the JDBC URL and query checks |
 | `test_logs_feedback.py` | log filters and the user / system logs; feedback; disclaimers |
+| `test_visibility.py` | Admin → Data visibility: rule checks and precedence, figures worked out from hidden ones, hidden values never in a page's HTML, Preview as, the audit log; Stop importing from the database |
 | `support.py`, `asgi_client.py` | shared helpers; a small in-process HTTP client (no server, no network) |
 
 ## Smoke run (optional)

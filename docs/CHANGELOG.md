@@ -262,6 +262,50 @@ Changes on branch `quarters-licence-search-access`, compared with `main` (`98571
 - **New settings:** the app reads three optional environment variables, `PR_DATA_DIR`, `PR_LOCAL_DATA_DIR` and `PR_UPLOAD_DIR`, so the tests can use temporary folders. Unset, nothing changes.
 - **`smoke_test.py` and `verify_dummy.py` are now `tests/smoke/run_smoke.py`.** It starts its own server with temporary folders instead of using the live one.
 
+## 12. Data visibility (2026-12-07)
+
+**What it does:** a new Admin card, **Data visibility**, chooses who must not see which project data. The admin's guide is `docs/data-visibility.md`.
+
+**A rule** sets each of these:
+- **Project:** QES or FDI. New projects appear in the list once they are added to the app.
+- **What to hide:**
+  - the entire project
+  - pages and reports: Home card, Calculations, Comparison, Trend charts, Survey-form details, ISIC check
+  - fields: figures and identifying details
+  - specific records, by Frame ID, licence number, region, stratum, ISIC4 or quarter
+- **From whom:** roles, specific users, or everyone. Admins are included only when the rule says so.
+- **How:** **Remove completely** or **Mask** (●●●●).
+- **Status:** on or off, optional From / Until dates (UAE days), and a reason.
+
+**How the rules are applied**
+- **On the server:** a hidden value is taken out, or replaced by a masked value, before the page is built. It never reaches the browser, the search lists, the charts or the totals.
+- **Worked-out figures follow:** for example, hiding Revenue hides Total production, Value added and Profit.
+- **When rules overlap:** a rule naming the user wins over role and everyone rules. Between equals, removing wins over masking.
+- **The note:** "Some data is restricted for your role" shows where data is hidden. It never says what.
+
+**Admin tools**
+- **Preview this rule** (before saving) and **Preview as** (with the saved rules) show the pages as a role or user would see them.
+- **The rules list:** filter by project, role or user; edit, duplicate, turn on or off, delete (with confirmation).
+- **The audit log** shows each change with the admin, the time and the rule before and after. It is visible to admins only. Changes are also in User logs (`VISIBILITY_RULE_*`).
+
+**Storage:** new tables `visibility_rules` and `visibility_rules_audit` in `main.db`, created automatically at start-up. No existing data changes.
+
+**No change for anyone until a rule is added.** In the Phase 0 tests, every survey page, calculation, access rule, upload and import gives exactly the same result as before. Only the Admin page gains the new card and buttons.
+
+**15 new tests** cover the rules, the masked and removed pages, the preview, the audit and Stop importing, with dummy data only. That makes 68 tests in all.
+
+## 13. Stop importing from the database (2026-12-07)
+
+- **The new option:** Admin → Database connection → **Stop importing** on a dataset, or **Stop all imports**.
+- **While a dataset is stopped:**
+  - neither Import now nor the auto-refresh imports it
+  - its query and the data imported last stay
+  - Test query still works
+- **Resume importing** turns it back on.
+- **Logging:** stops and resumes are logged (`QES_DB_IMPORT_STOPPED` / `…_RESUMED`).
+- **The difference from clearing the query:** clearing the query removes the database records; stopping keeps them.
+- **Where to read more:** `docs/database-connection.md` §6.
+
 ## Upgrade notes
 
 1. **Restart the app** on the server after pulling these changes. Until then it runs the old Python code. Templates read from the shared folder may not match that code, so FDI pages can fail and new admin buttons won't work.

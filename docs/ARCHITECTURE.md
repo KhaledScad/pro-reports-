@@ -63,6 +63,8 @@ The code lives in the shared folder `G:\proactive_reporting_app` and runs on one
 | `app/disclaimers.py` | Admin → Disclaimers: the roles and placements, which disclaimers a user sees on a page, the rules for saving one |
 | `app/feedback.py` | The Feedback form's questions (`QUESTIONS`, shared by the form and Admin → Feedback), limits, attachment checks (real type from the content) and storage |
 | `app/sanitize.py` | Plain text from form input: no HTML tags or control characters (the notice, feedback answers) |
+| `app/visibility.py` | Admin → Data visibility: the rules (project, page, field or records hidden from roles, users or everyone, removed or masked), their precedence, the figures worked out from a hidden one, and the masking of each value before a page is drawn |
+| `app/restricted.py` | `RESTRICTED`: the value that stands in for a hidden one (shows as ●●●●; any sum with it stays hidden) |
 
 ### Pages
 
@@ -74,7 +76,7 @@ The code lives in the shared folder `G:\proactive_reporting_app` and runs on one
 | Comparison | `/compare/qes`, `/compare/fdi` | Frame IDs the user can open |
 | Guide | `/guide` | everyone |
 | Feedback | `/feedback` (form, multipart POST); `/feedback/files/<stored name>` (an attachment) | every signed-in user; an attachment opens only for an admin or the person who sent it |
-| Admin | `/admin` and `/admin/...` | **ADMIN only**: disclaimers (`/admin/disclaimers`), feedback list (`/admin/feedback/entries` JSON, 403 for anyone else), uploads, users, controller teams, database connection, activity log, exports |
+| Admin | `/admin` and `/admin/...` | **ADMIN only**: disclaimers (`/admin/disclaimers`), feedback list (`/admin/feedback/entries` JSON, 403 for anyone else), uploads, users, controller teams, database connection (with Stop importing, `/admin/database/importing`), data visibility (`/admin/visibility`, Preview as), activity log, exports |
 
 Old FISQ links (`/survey/fisq`, `/compare/fisq`) redirect to FDI.
 
@@ -88,7 +90,7 @@ AI tools are kept out of the data: `.claude/settings.json` denies Claude Code an
 
 | File | Contents |
 |---|---|
-| `main.db` | `users` (accounts, roles, suspended flag), `logs` (activity log), `settings` (database connection, queries, import status, `feedback_page` — the Feedback page on/off; the old maintenance-notice keys `maintenance_*` are no longer used), `disclaimers` (Admin → Disclaimers: `message` — English and Arabic in one text —, `roles` — comma-separated ADMIN / SUPERVISOR / CONTROLLER / USER —, `placement` — all / home / surveys / qes / fdi —, `active`, `updated_at` (UTC), `updated_by`), `controller_members` (controller teams). A `translation_cache` table left by the removed maintenance notice is unused |
+| `main.db` | `users` (accounts, roles, suspended flag), `logs` (activity log), `settings` (database connection, queries, import status, `feedback_page` — the Feedback page on/off; the old maintenance-notice keys `maintenance_*` are no longer used), `disclaimers` (Admin → Disclaimers: `message` — English and Arabic in one text —, `roles` — comma-separated ADMIN / SUPERVISOR / CONTROLLER / USER —, `placement` — all / home / surveys / qes / fdi —, `active`, `updated_at` (UTC), `updated_by`), `controller_members` (controller teams), `visibility_rules` (Admin → Data visibility: `project_id`, `scope_type` — project / page / field / records —, `scope_target` and `target_ids` as JSON, `target_type` — role / user / everyone —, `hide_method` — remove / mask —, `include_admins`, `is_active`, `start_date` / `end_date` (UAE days), `reason`, `created_by`, `created_at`, `updated_at`), `visibility_rules_audit` (every rule change: `action`, admin, `time`, `old_value` / `new_value` as JSON). `settings` also holds `import_stopped_<dataset>` (Stop importing) and an admin's unsaved rule while they preview it. A `translation_cache` table left by the removed maintenance notice is unused |
 | `feedback.db` | `feedback`: one row per Feedback-page note — `ref` (FB-000123, unique, from the row id), `created_at` (UTC), `user_id`, `user_name`, `role` (all from the signed-in account), `area` (QES / FDI / BOTH / OTHER or empty), `improve_text`, `ux_text`, `suggestion_text`. `feedback_files`: one row per attachment — `original_name`, `stored_name` (random; the file is `uploads/feedback/<stored_name>`), `content_type`, `size` |
 | `qes.db`, `fdi.db` | One `records` table each: `frame_id`, `source_file`, `uploaded_at`, `data` (all columns of one row as JSON) |
 | `history.db` | `import_history`: one row per Frame ID per database import that changed it — `time` (UTC), `survey`, `frame_id`, `change_type` (new / updated / removed), `quarter`, `fields` (JSON `[column, old, new]` list), `username`. Its own file, because `main.db` changes every minute and is copied whole to the share each time |
@@ -227,6 +229,8 @@ Sessions are signed cookies (`SessionMiddleware`). The signing key comes from th
 | Disclaimers | Admin → Disclaimers (top card): add one, write the English and Arabic in its message box, tick the roles, pick the pages, Save; switch it off or Delete it there |
 | Read feedback | Admin → Feedback (below Disclaimers); a note's link is `/admin#feedback=FB-000123`. **Turn the page off / on** there: off, only admins see the Feedback tab |
 | Appearances (colors and side drawings) | Header → Appearance list; every color and drawing in `docs/appearances.md` |
+| Hide data from some people | Admin → **Data visibility**: add a rule (project; what — the whole project, pages, fields or records; from whom — roles, users or everyone; remove or mask; on/off and dates; reason). **Preview this rule** shows the pages as a role or user would see them, before saving. Every change is in the card's audit log and the activity log (`VISIBILITY_RULE_*`). Details: `docs/data-visibility.md` |
+| Stop importing from the database | Admin → Database connection: **Stop importing** on a dataset (or **Stop all imports**). Neither Import now nor the auto-refresh loads it until **Resume importing**; its query and the data imported last stay. Logged as `QES_DB_IMPORT_STOPPED` / `…_RESUMED` |
 | Run the tests | `.venv\Scripts\python.exe -m tests`. They use dummy data in temporary folders and never touch `data/`, `uploads/`, the share or Oracle. See `tests/README.md` |
 | Change history | `docs/CHANGELOG.md` |
 
