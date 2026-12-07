@@ -11,6 +11,8 @@ import re
 from functools import lru_cache
 from typing import Iterable
 
+from .restricted import is_restricted
+
 _ARABIC_NORMALIZE = str.maketrans({
     "إ": "ا", "أ": "ا", "آ": "ا",
     "ة": "ه",
@@ -59,6 +61,8 @@ def to_num(v) -> float:
 
 
 def fmt(n) -> str:
+    if is_restricted(n):
+        return n  # a hidden value (Admin -> Data visibility) shows as ●●●●, never as 0
     try:
         n = float(n or 0)
     except (TypeError, ValueError):
@@ -67,7 +71,7 @@ def fmt(n) -> str:
 
 
 def pct(n) -> str:
-    return f"{fmt(n)}%"
+    return n if is_restricted(n) else f"{fmt(n)}%"
 
 
 def row_keys(row: dict) -> list[str]:

@@ -66,7 +66,7 @@ def clear_caches() -> None:
     """Forget every in-memory cache of records, lists and lookups."""
     for module in (db, auth, app_module):
         for name, value in vars(module).items():
-            if name.endswith("_cache") and isinstance(value, dict):
+            if name.endswith("_cache") and isinstance(value, (dict, list)):
                 value.clear()
     db._row_frame_ids.clear()
 

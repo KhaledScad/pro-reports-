@@ -276,6 +276,41 @@ def init_db() -> None:
             )
         """)
         conn.execute("CREATE INDEX IF NOT EXISTS idx_frame_map_survey ON frame_map(survey)")
+        # Admin -> Data visibility (visibility.py): who must not see which project data.
+        # scope_target and target_ids are JSON lists (a records rule: {"by", "values"}).
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS visibility_rules (
+                rule_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                project_id TEXT NOT NULL,
+                scope_type TEXT NOT NULL,
+                scope_target TEXT NOT NULL DEFAULT '[]',
+                target_type TEXT NOT NULL,
+                target_ids TEXT NOT NULL DEFAULT '[]',
+                hide_method TEXT NOT NULL,
+                include_admins INTEGER NOT NULL DEFAULT 0,
+                is_active INTEGER NOT NULL DEFAULT 1,
+                start_date TEXT,
+                end_date TEXT,
+                reason TEXT,
+                created_by TEXT,
+                created_at TEXT,
+                updated_at TEXT,
+                updated_by TEXT
+            )
+        """)
+        # Every change to a rule, with the rule before and after (JSON).
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS visibility_rules_audit (
+                audit_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                rule_id INTEGER,
+                action TEXT NOT NULL,
+                admin_username TEXT,
+                admin_name TEXT,
+                time TEXT NOT NULL,
+                old_value TEXT,
+                new_value TEXT
+            )
+        """)
         # Each CONTROLLER's employees (see auth.team_tokens). Kept apart from
         # users so an Account-sheet upload, which replaces users, keeps them.
         conn.execute("""
@@ -900,6 +935,96 @@ def delete_disclaimer(disclaimer_id: int) -> bool:
         removed = conn.execute("DELETE FROM disclaimers WHERE id = ?", (disclaimer_id,)).rowcount
     sync_now()
     return bool(removed)
+
+
+# ------------------------------------------------------- data visibility ---
+# Admin -> Data visibility (visibility.py). Each change is written together
+# with its audit entry, in one transaction.
+
+_RULE_COLUMNS = ("project_id", "scope_type", "scope_target", "target_type", "target_ids", "hide_method",
+                 "include_admins", "is_active", "start_date", "end_date", "reason")
+_rules_cache: list = []  # [the rules] while unchanged; emptied by every write
+
+
+def _rule_from_row(row) -> dict:
+    rule = dict(row)
+    rule["scope_target"] = json.loads(rule["scope_target"] or "[]")
+    rule["target_ids"] = json.loads(rule["target_ids"] or "[]")
+    rule["include_admins"], rule["is_active"] = bool(rule["include_admins"]), bool(rule["is_active"])
+    return rule
+
+
+def list_visibility_rules() -> list[dict]:
+    """Every visibility rule, oldest first. Kept in memory until one changes:
+    the pages read them on every request."""
+    if not _rules_cache:
+        with get_conn("main") as conn:
+            rows = conn.execute("SELECT * FROM visibility_rules ORDER BY rule_id").fetchall()
+        _rules_cache[:] = [[_rule_from_row(r) for r in rows]]
+    return [dict(r) for r in _rules_cache[0]]
+
+
+def get_visibility_rule(rule_id: int) -> dict | None:
+    return next((r for r in list_visibility_rules() if r["rule_id"] == rule_id), None)
+
+
+def _audit(conn, rule_id: int | None, action: str, admin: dict, old: dict | None, new: dict | None) -> None:
+    conn.execute(
+        "INSERT INTO visibility_rules_audit (rule_id, action, admin_username, admin_name, time, old_value, new_value) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?)",
+        (rule_id, action, admin.get("username"), admin.get("name") or admin.get("username"),
+         datetime.utcnow().isoformat(timespec="seconds") + "Z",
+         json.dumps(old, ensure_ascii=False) if old else None, json.dumps(new, ensure_ascii=False) if new else None))
+
+
+def save_visibility_rule(rule: dict, admin: dict, rule_id: int | None = None, action: str = "") -> int | None:
+    """Add a rule (no id) or change one; its id, None when there is no such
+    rule. `action` names the change in the audit log (create, edit, activate,
+    deactivate, duplicate)."""
+    now = datetime.utcnow().isoformat(timespec="seconds") + "Z"
+    values = {k: rule[k] for k in _RULE_COLUMNS}
+    values.update(scope_target=json.dumps(values["scope_target"], ensure_ascii=False),
+                  target_ids=json.dumps(values["target_ids"], ensure_ascii=False),
+                  include_admins=int(bool(values["include_admins"])), is_active=int(bool(values["is_active"])))
+    old = get_visibility_rule(rule_id) if rule_id is not None else None
+    if rule_id is not None and old is None:
+        return None
+    with get_conn("main") as conn:
+        if rule_id is None:
+            cur = conn.execute(
+                f"INSERT INTO visibility_rules ({', '.join(_RULE_COLUMNS)}, created_by, created_at, updated_at, updated_by) "
+                f"VALUES ({', '.join('?' for _ in _RULE_COLUMNS)}, ?, ?, ?, ?)",
+                (*values.values(), admin["username"], now, now, admin["username"]))
+            rule_id = cur.lastrowid
+        else:
+            conn.execute(f"UPDATE visibility_rules SET {', '.join(f'{k} = ?' for k in _RULE_COLUMNS)}, "
+                         "updated_at = ?, updated_by = ? WHERE rule_id = ?",
+                         (*values.values(), now, admin["username"], rule_id))
+        new = _rule_from_row(conn.execute("SELECT * FROM visibility_rules WHERE rule_id = ?", (rule_id,)).fetchone())
+        _audit(conn, rule_id, action or ("create" if old is None else "edit"), admin, old, new)
+    _rules_cache.clear()
+    sync_now()
+    return rule_id
+
+
+def delete_visibility_rule(rule_id: int, admin: dict) -> bool:
+    old = get_visibility_rule(rule_id)
+    if old is None:
+        return False
+    with get_conn("main") as conn:
+        conn.execute("DELETE FROM visibility_rules WHERE rule_id = ?", (rule_id,))
+        _audit(conn, rule_id, "delete", admin, old, None)
+    _rules_cache.clear()
+    sync_now()
+    return True
+
+
+def visibility_audit(limit: int = 200) -> list[dict]:
+    """The newest audit entries first, old and new values as dicts."""
+    with get_conn("main") as conn:
+        rows = conn.execute("SELECT * FROM visibility_rules_audit ORDER BY audit_id DESC LIMIT ?", (limit,)).fetchall()
+    return [{**dict(r), "old_value": json.loads(r["old_value"]) if r["old_value"] else None,
+             "new_value": json.loads(r["new_value"]) if r["new_value"] else None} for r in rows]
 
 
 # ------------------------------------------------------------- feedback ---
