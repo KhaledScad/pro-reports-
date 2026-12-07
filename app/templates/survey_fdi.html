@@ -5,7 +5,7 @@
 <div class="sub-nav">
   <a class="active" href="/survey/fdi{% if frame_id %}?frame_id={{ frame_id|urlencode }}{% endif %}">{{ t('calculations') }}</a>
   {% if page_links.comparison %}<a href="/compare/fdi{% if frame_id %}?frame_id={{ frame_id|urlencode }}{% endif %}">{{ t('comparison') }}</a>{% endif %}
-  <a href="/guide?tab=fdi">{{ t('nav_guide') }}</a>
+  <a href="/guide?tab=fdi">{{ t('survey_guide_link') }}</a>
 </div>
 <p class="muted">{{ t('fdi_calc_hint') }}</p>
 

@@ -45,17 +45,22 @@ class Department:
 
 @dataclass(frozen=True)
 class IdField:
-    """The ID a survey's units are known by. `headers`: the header texts,
-    normalised (lower case, without spaces or punctuation — see
-    calc_common.normalize_header), that mark the ID column of a sheet or a
-    query."""
+    """The ID a survey's units are known by, and its plural ("Frame IDs").
+    `headers`: the header texts, normalised (lower case, without spaces or
+    punctuation — see calc_common.normalize_header), that mark the ID column
+    of a sheet or a query."""
     code: str
     label_en: str
     label_ar: str
+    plural_en: str
+    plural_ar: str
     headers: frozenset[str] = frozenset()
 
     def label(self, lang: str = "en") -> str:
         return self.label_ar if lang == "ar" else self.label_en
+
+    def plural(self, lang: str = "en") -> str:
+        return self.plural_ar if lang == "ar" else self.plural_en
 
 
 @dataclass(frozen=True)
@@ -98,12 +103,12 @@ DEPARTMENTS: dict[str, Department] = {
 }
 
 ID_FIELDS: dict[str, IdField] = {
-    FRAME_ID: IdField(FRAME_ID, "Frame ID", "رقم الإطار", frozenset({
+    FRAME_ID: IdField(FRAME_ID, "Frame ID", "رقم الإطار", "Frame IDs", "أرقام الإطار", frozenset({
         "frameid", "frame", "id", "establishmentid", "establishmentnumber",
         "رقمالاطار", "الاطار", "رقمالمنشاة", "رقمالمنشأة",
     })),
     # Its header texts come with the LFS column list.
-    SAMPLE_ID: IdField(SAMPLE_ID, "Sample ID", "رقم العينة"),
+    SAMPLE_ID: IdField(SAMPLE_ID, "Sample ID", "رقم العينة", "Sample IDs", "أرقام العينة"),
 }
 
 SURVEYS: tuple[Survey, ...] = (

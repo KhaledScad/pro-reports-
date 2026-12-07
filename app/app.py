@@ -180,9 +180,9 @@ def render(request: Request, template: str, **ctx):
                           for d in disclaimers.visible(db.list_disclaimers(), ctx["user"], request.url.path)]
     # Admin -> Feedback can close the Feedback page (and its tab) for everyone but admins.
     ctx["feedback_open"] = feedback.is_open(settings)
-    # Admin -> Data visibility: a project's tab shows only while one of its pages opens.
-    views = {t: project_view(request, ctx["user"], t) for t in db.SURVEY_TYPES} if ctx["user"] else {}
-    ctx["nav_projects"] = [{"type": t, "href": v.landing()} for t, v in views.items() if v.landing()]
+    # The department tabs: each with a survey this user has IDs in and a page
+    # that opens for them (Admin -> Data visibility); admins see every one.
+    ctx["nav_departments"] = nav_departments(request, ctx["user"]) if ctx["user"] else []
     ctx["vis_preview"] = visibility_preview(request, ctx["user"])
     ctx["survey_labels"] = SURVEY_LABELS
     ctx["lang"] = lang
@@ -629,6 +629,91 @@ def logout(request: Request):
     return response
 
 
+# ------------------------------------------------------------ departments ---
+
+def home_records(viewer: dict, survey_type: str, view: visibility.View) -> list[dict]:
+    """The records of the Frame IDs Home lists for `viewer` (and a
+    department's page counts): only the current quarter's assignments, so a
+    Frame ID someone else has taken over since an earlier quarter is no
+    longer listed as theirs; Admin -> Data visibility's record rules applied."""
+    if auth.sees_all_records(viewer):
+        # Admins and supervisors: every Frame ID the database import loaded
+        # (or, without one, the current distribution).
+        shown = auth.all_current_frames(survey_type)
+        records = [r for r in auth.visible_records(viewer, survey_type) if r["frame_id"].strip() in shown]
+    else:
+        current = auth.current_frames(survey_type)  # the current distribution only, not older Frame IDs a database import files under this quarter
+        assigned_in = auth.assignment_period(survey_type)  # the current quarter, or the file's newest when it leaves that out
+        records = [r for r in auth.visible_records(viewer, survey_type, assigned_in) if r["frame_id"].strip() in current]
+    return view.keep_records(records)
+
+
+def department_entries(request: Request, user: dict, department: str) -> list[dict]:
+    """What a department's tab and page (Economic / Social Surveys) show this
+    user: each of its surveys with a page that opens for them (Admin -> Data
+    visibility), and how many IDs Home lists for them in it — Frame IDs, or
+    Sample IDs for a social survey. A survey they have no IDs in is left
+    out, and a tab with no survey left (nav_departments). An admin sees every
+    survey, with no IDs too, and those still being set up
+    (surveys.for_department). Worked out once per request."""
+    cache = getattr(request.state, "department_entries", None)
+    if cache is None:
+        cache = request.state.department_entries = {}
+    if department in cache:
+        return cache[department]
+    viewer, identity = viewer_of(request, user)  # while an admin previews someone, what they would see
+    admin = auth.is_admin(identity)
+    entries = []
+    for survey in surveys.for_department(department, admin=admin):
+        if not survey.enabled:
+            entries.append({"survey": survey, "setup": True})
+            continue
+        view = project_view(request, user, survey.code)
+        if not view.landing():
+            continue
+        ids = {r["frame_id"] for r in home_records(viewer, survey.code, view)}
+        if not ids and not admin:
+            continue
+        entries.append({"survey": survey, "setup": False, "id_field": surveys.id_field(survey.code),
+                        "period": db.current_period(survey.code), "count": len(ids),
+                        "masked": view.page("home") is not None,  # Home's list hidden or masked: so is its count
+                        "pages": {page: view.opens(page) for page in ("calculations", "comparison")}})
+    cache[department] = entries
+    return entries
+
+
+def nav_departments(request: Request, user: dict) -> list[dict]:
+    """The menu's department tabs: each department with a survey for this
+    user (department_entries); for an admin, each with a survey registered.
+    `active`: the tab of the page open now (a survey's pages: its department)."""
+    parts = request.url.path.strip("/").lower().split("/")
+    active = None
+    if len(parts) > 1 and parts[0] == "surveys":
+        active = parts[1]
+    elif len(parts) > 1 and parts[0] in ("survey", "compare") and (department := surveys.department_of(parts[1])):
+        active = department.code
+    _, identity = viewer_of(request, user)
+    admin = auth.is_admin(identity)
+    return [{"department": department, "href": f"/surveys/{code}", "active": code == active}
+            for code, department in surveys.DEPARTMENTS.items()
+            if (surveys.for_department(code, admin=True) if admin else department_entries(request, user, code))]
+
+
+@app.get("/surveys/{department}", response_class=HTMLResponse)
+def department_page(request: Request, department: str):
+    """Economic Surveys / Social Surveys: the department's surveys this user
+    can open, with their IDs' count (department_entries)."""
+    user = require_login(request)
+    if not user:
+        return RedirectResponse("/login")
+    department = department.lower()
+    if department not in surveys.DEPARTMENTS:
+        return RedirectResponse("/dashboard")
+    db.add_log(user["username"], user["authorization"], "DEPARTMENT_VIEW", department, client_ip(request))
+    return render(request, "department.html", department=surveys.DEPARTMENTS[department],
+                  entries=department_entries(request, user, department))
+
+
 @app.get("/dashboard", response_class=HTMLResponse)
 def dashboard(request: Request):
     user = require_login(request)
@@ -647,15 +732,7 @@ def dashboard(request: Request):
             continue
         period = db.current_period(t)
         assigned_in = auth.assignment_period(t)  # the current quarter, or the file's newest when it leaves that out
-        if auth.sees_all_records(viewer):
-            # Admins and supervisors: every Frame ID the database import loaded
-            # (or, without one, the current distribution).
-            shown = auth.all_current_frames(t)
-            records = [r for r in auth.visible_records(viewer, t) if r["frame_id"].strip() in shown]
-        else:
-            current = auth.current_frames(t)  # the current distribution only, not older Frame IDs a database import files under this quarter
-            records = [r for r in auth.visible_records(viewer, t, assigned_in) if r["frame_id"].strip() in current]
-        records = view.keep_records(records)
+        records = home_records(viewer, t, view)
         masked = view.page("home") == visibility.MASK
         access.append({
             "type": t,
@@ -682,7 +759,7 @@ def guide(request: Request, tab: str = "qes"):
         return RedirectResponse("/login")
     db.add_log(user["username"], user["authorization"], "GUIDE_VIEW", tab, client_ip(request))
     tab = RENAMED_TYPES.get(tab.upper(), tab).lower()
-    return render(request, "guide.html", guide_tab="fdi" if tab == "fdi" else "qes")
+    return render(request, "guide.html", guide_tab="fdi" if tab == "fdi" else "qes", departments=surveys.DEPARTMENTS)
 
 
 # -------------------------------------------------------------- feedback ---

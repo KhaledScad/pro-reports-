@@ -1,0 +1,31 @@
+{
+ "status": 200,
+ "text": [
+  "Social Surveys - Proactive Reporting",
+  "Proactive Reporting",
+  "QES / FDI calculation & comparison tool",
+  "Home",
+  "Economic Surveys",
+  "Social Surveys",
+  "Guides",
+  "Feedback",
+  "Admin",
+  "العربية",
+  "System",
+  "Light",
+  "Night",
+  "Space",
+  "Abu Dhabi",
+  "Liwa Oasis",
+  "Al Ain",
+  "Admin Person · ADMIN",
+  "Logout",
+  "Social Surveys",
+  "The social surveys you can open. Their units are known by Sample ID.",
+  "LFS",
+  "Labour Force Survey",
+  "LFS: setup in progress",
+  "Only admins see this: the survey is registered but not switched on yet, so it has no pages or data.",
+  "Proactive Reporting — local Python/FastAPI port"
+ ]
+}

@@ -9,7 +9,7 @@ Every rule works **on the server**: hidden data is taken out before a page is bu
 | Step | Choice | What it means |
 |---|---|---|
 | 1. Project | QES, FDI, … | The list comes from the projects the app has. A new project, such as the Labour Force Survey, appears once it is added. |
-| 2. What to hide | **Entire project** | The project's tab, Home card and pages |
+| 2. What to hide | **Entire project** | The project's Home card, its card on its department's page (Economic / Social Surveys) and its pages; the department's tab too, when no other survey is left in it |
 | | **Pages and reports** | Home card (the Frame ID list), Calculations page, Comparison page, Trend charts, Survey-form details, ISIC classification check |
 | | **Fields** | One or more figures or details of the project, for example Revenue, Value added, Current assets, the establishment name, the licence number, or the auditor and enumerator names |
 | | **Specific records** | The records whose Frame ID, licence number, region, stratum, ISIC4 code or quarter (survey wave) is one of the values entered |

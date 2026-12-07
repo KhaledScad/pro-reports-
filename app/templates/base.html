@@ -55,9 +55,9 @@
     {% if user %}
     <nav>
       <a href="/dashboard" class="{{ 'active' if request.url.path == '/dashboard' }}">{{ t('nav_home') }}</a>
-      {# A project's tab, unless Admin -> Data visibility hides all its pages from this user. #}
-      {% for p in nav_projects or [] %}
-      <a href="{{ p.href }}" class="{{ 'active' if '/' ~ p.type|lower in request.url.path }}">{{ p.type }}</a>
+      {# A department's tab (Economic / Social Surveys), while it has a survey for this user (app.nav_departments). #}
+      {% for d in nav_departments or [] %}
+      <a href="{{ d.href }}" class="{{ 'active' if d.active }}">{{ d.department.label(lang) }}</a>
       {% endfor %}
       <a href="/guide" class="{{ 'active' if request.url.path == '/guide' }}">{{ t('nav_guide') }}</a>
       {% if feedback_open or is_admin %}<a href="/feedback" class="{{ 'active' if request.url.path == '/feedback' }}">{{ t('nav_feedback') }}</a>{% endif %}

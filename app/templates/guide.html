@@ -23,6 +23,7 @@
 <div class="card" id="guide-start">
   <h3>{{ t('guide_start_title') }}</h3>
   <p>{{ t('guide_start_home') }}</p>
+  <p>{{ t('guide_start_departments') }}</p>
   <p>{{ t('guide_start_access') }}</p>
   <p>{{ t('guide_start_pages') }}</p>
 </div>
@@ -96,11 +97,15 @@
 
 <div class="card" id="guide-surveys">
   <h3>{{ t('guide_surveys_title') }}</h3>
+  {# Grouped by department (the survey registry): QES and FDI under Economic; the social surveys' guides are to come. #}
+  <h4 style="margin:10px 0 8px;">{{ departments.economic.label(lang) }}</h4>
   <div class="guide-tabs" role="tablist">
     <button type="button" class="guide-tab-btn {{ 'active' if guide_tab != 'fdi' }}" data-guide-tab="qes" aria-selected="{{ 'true' if guide_tab != 'fdi' else 'false' }}">{{ t('guide_tab_qes') }}</button>
     <button type="button" class="guide-tab-btn {{ 'active' if guide_tab == 'fdi' }}" data-guide-tab="fdi" aria-selected="{{ 'true' if guide_tab == 'fdi' else 'false' }}">{{ t('guide_tab_fdi') }}</button>
   </div>
   <p class="guide-current-label" style="margin-bottom:0;">{{ t('guide_now_viewing') }}: <strong id="guide-current-name">{{ t('guide_tab_fdi') if guide_tab == 'fdi' else t('guide_tab_qes') }}</strong></p>
+  <h4 style="margin:18px 0 6px;">{{ departments.social.label(lang) }}</h4>
+  <p class="muted" style="margin:0;">{{ t('guide_lfs_coming_soon') }}</p>
 </div>
 
 <div class="guide-panel" id="guide-panel-qes" {{ 'hidden' if guide_tab == 'fdi' }}>

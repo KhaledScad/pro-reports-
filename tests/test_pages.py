@@ -13,6 +13,12 @@ PAGES = [
     ("dashboard_fatima", "fatima", "/dashboard"),
     ("dashboard_ctrl", "ctrl", "/dashboard"),
     ("dashboard_nobody", "nobody", "/dashboard"),
+    ("surveys_economic_admin", "admin", "/surveys/economic"),
+    ("surveys_economic_fatima", "fatima", "/surveys/economic"),
+    ("surveys_economic_nobody", "nobody", "/surveys/economic"),
+    ("surveys_social_admin", "admin", "/surveys/social"),
+    ("surveys_social_fatima", "fatima", "/surveys/social"),
+    ("surveys_unknown", "admin", "/surveys/xyz"),
     ("guide_qes", "fatima", "/guide"),
     ("guide_fdi", "fatima", "/guide?tab=fdi"),
     ("guide_old_name", "fatima", "/guide?tab=fisq"),
@@ -51,6 +57,8 @@ ARABIC_PAGES = [
     ("ar_compare_qes_F106", "/compare/qes?frame_id=F106"),
     ("ar_compare_fdi_F104", "/compare/fdi?frame_id=F104"),
     ("ar_guide", "/guide"),
+    ("ar_surveys_economic", "/surveys/economic"),
+    ("ar_surveys_social", "/surveys/social"),
 ]
 
 

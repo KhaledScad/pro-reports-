@@ -50,6 +50,8 @@ class Lookups(unittest.TestCase):
         frame, sample = surveys.ID_FIELDS[surveys.FRAME_ID], surveys.ID_FIELDS[surveys.SAMPLE_ID]
         self.assertEqual((frame.label("en"), frame.label("ar")), ("Frame ID", "رقم الإطار"))
         self.assertEqual((sample.label("en"), sample.label("ar")), ("Sample ID", "رقم العينة"))
+        self.assertEqual((frame.plural("en"), frame.plural("ar")), ("Frame IDs", "أرقام الإطار"))
+        self.assertEqual((sample.plural("en"), sample.plural("ar")), ("Sample IDs", "أرقام العينة"))
         for code in ("QES", "FDI", "AES", "FIS", "FISQ"):
             self.assertIs(surveys.id_field(code), frame)
         self.assertIs(surveys.id_field("XYZ"), frame)  # as everywhere before the registry

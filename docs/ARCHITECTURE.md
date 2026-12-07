@@ -75,7 +75,8 @@ The code lives in the shared folder `G:\proactive_reporting_app` and runs on one
 | Home | `/dashboard` | signed-in users: their current-quarter Frame IDs (supervisors and admins: every Frame ID of the database import) |
 | Calculation | `/survey/qes`, `/survey/fdi` | Frame IDs the user can open |
 | Comparison | `/compare/qes`, `/compare/fdi` | Frame IDs the user can open |
-| Guide | `/guide` | everyone |
+| Economic Surveys, Social Surveys | `/surveys/economic`, `/surveys/social` | signed-in users: the department's surveys they have IDs in (Data visibility allowing), with the count; the menu's tab shows only with one. Admins: every survey, and those still being set up (LFS) |
+| Guides | `/guide` | everyone |
 | Feedback | `/feedback` (form, multipart POST); `/feedback/files/<stored name>` (an attachment) | every signed-in user; an attachment opens only for an admin or the person who sent it |
 | Admin | `/admin` and `/admin/...` | **ADMIN only**: disclaimers (`/admin/disclaimers`), feedback list (`/admin/feedback/entries` JSON, 403 for anyone else), uploads, users, controller teams, database connection (with Stop importing, `/admin/database/importing`), data visibility (`/admin/visibility`, Preview as), activity log, exports |
 

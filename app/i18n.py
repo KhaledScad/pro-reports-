@@ -6,6 +6,17 @@ TRANSLATIONS: dict[str, tuple[str, str]] = {
     "app_subtitle": ("QES / FDI calculation & comparison tool", "أداة احتساب ومقارنة مسحي QES و FDI"),
     "nav_home": ("Home", "الرئيسية"),
     "nav_admin": ("Admin", "الإدارة"),
+    # a department's page (/surveys/economic, /surveys/social); its name is the survey registry's
+    "dept_intro_economic": ("The economic surveys you can open. Their establishments are known by Frame ID.",
+                            "المسوح الاقتصادية التي يمكنك فتحها. تُعرف منشآتها برقم الإطار."),
+    "dept_intro_social": ("The social surveys you can open. Their units are known by Sample ID.",
+                          "المسوح الاجتماعية التي يمكنك فتحها. تُعرف وحداتها برقم العينة."),
+    "dept_ids_in": ("in", "في"),
+    "dept_none": ("You have no surveys in this department. An admin manages access.",
+                  "لا توجد لديك مسوح في هذا القسم. يدير المسؤول صلاحيات الوصول."),
+    "dept_setup_in_progress": ("setup in progress", "جارٍ الإعداد"),
+    "dept_setup_admin_note": ("Only admins see this: the survey is registered but not switched on yet, so it has no pages or data.",
+                              "يظهر هذا للمسؤولين فقط: المسح مسجّل ولم يُفعَّل بعد، لذا لا توجد له صفحات أو بيانات."),
     "logout": ("Logout", "تسجيل الخروج"),
     "language": ("العربية", "English"),
     "appearance": ("Appearance", "المظهر"),
@@ -556,7 +567,9 @@ TRANSLATIONS: dict[str, tuple[str, str]] = {
     "location": ("Location", "الموقع"),
 
     # ------------------------------------------------------------ user guide ---
-    "nav_guide": ("Guide", "الدليل"),
+    "nav_guide": ("Guides", "الأدلة"),
+    "survey_guide_link": ("Guide", "الدليل"),  # a survey page's link to its own survey's guide
+    "guide_lfs_coming_soon": ("LFS guide coming soon", "دليل LFS قريباً"),
     "guide_title": ("User guide", "دليل المستخدم"),
     "guide_intro": ("The Proactive Reporting tool helps users audit survey data faster and more accurately by automating the calculations and the comparison between current and previous data. The tool reduces manual work and human error, and speeds up decision-making by auditors and supervisors.",
                     "تهدف أداة التقارير الاستباقية إلى مساعدة المستخدمين في تدقيق بيانات المسوح بطريقة أسرع وأكثر دقة، من خلال أتمتة عمليات الحساب والمقارنة بين البيانات الحالية والسابقة. تساعد الأداة في تقليل العمل اليدوي، تقليل الأخطاء البشرية، وتسريع عملية اتخاذ القرار من قبل المدققين والمشرفين."),
@@ -581,8 +594,10 @@ TRANSLATIONS: dict[str, tuple[str, str]] = {
 
     # 1. getting started
     "guide_start_title": ("1. Getting started", "1. البدء"),
-    "guide_start_home": ("After you log in you land on the Home page. It has one box per survey (QES and FDI) with a Calculations button, a Comparison button, and the Frame IDs assigned to you in the current quarter (admins and supervisors see all of that quarter's Frame IDs). The menu at the top (Home, QES, FDI, Guide) takes you to any page, the language button next to your name switches between English and Arabic, and the Appearance list switches the page colors: System, Light, Night, Space, Abu Dhabi, Liwa Oasis or Al Ain (your choice is remembered in this browser; the drawings of Space, Abu Dhabi, Liwa and Al Ain sit in the side margins of wide screens, never behind your data).",
-                         "بعد تسجيل الدخول تظهر الصفحة الرئيسية. فيها مربع لكل مسح (QES وFDI) يحتوي على زر الاحتساب وزر المقارنة وأرقام الإطار المخصصة لك في الربع الحالي (ويرى المسؤولون والمشرفون كل أرقام الإطار في ذلك الربع). تنقلك القائمة في الأعلى (الرئيسية، QES، FDI، الدليل) إلى أي صفحة، ويبدّل زر اللغة بجانب اسمك بين العربية والإنجليزية، وتبدّل قائمة المظهر ألوان الصفحة: حسب الجهاز، فاتح، ليلي، الفضاء، أبوظبي، واحة ليوا أو العين (ويُحفظ اختيارك في هذا المتصفح؛ وتظهر رسومات الفضاء وأبوظبي وليوا والعين في الهوامش الجانبية للشاشات العريضة، ولا تكون خلف بياناتك أبداً)."),
+    "guide_start_home": ("After you log in you land on the Home page. It has one box per survey (QES and FDI) with a Calculations button, a Comparison button, and the Frame IDs assigned to you in the current quarter (admins and supervisors see all of that quarter's Frame IDs). The menu at the top (Home, Economic Surveys, Social Surveys, Guides, Feedback) takes you to any page, the language button next to your name switches between English and Arabic, and the Appearance list switches the page colors: System, Light, Night, Space, Abu Dhabi, Liwa Oasis or Al Ain (your choice is remembered in this browser; the drawings of Space, Abu Dhabi, Liwa and Al Ain sit in the side margins of wide screens, never behind your data).",
+                         "بعد تسجيل الدخول تظهر الصفحة الرئيسية. فيها مربع لكل مسح (QES وFDI) يحتوي على زر الاحتساب وزر المقارنة وأرقام الإطار المخصصة لك في الربع الحالي (ويرى المسؤولون والمشرفون كل أرقام الإطار في ذلك الربع). تنقلك القائمة في الأعلى (الرئيسية، الاستبيانات الاقتصادية، الاستبيانات الاجتماعية، الأدلة، الملاحظات) إلى أي صفحة، ويبدّل زر اللغة بجانب اسمك بين العربية والإنجليزية، وتبدّل قائمة المظهر ألوان الصفحة: حسب الجهاز، فاتح، ليلي، الفضاء، أبوظبي، واحة ليوا أو العين (ويُحفظ اختيارك في هذا المتصفح؛ وتظهر رسومات الفضاء وأبوظبي وليوا والعين في الهوامش الجانبية للشاشات العريضة، ولا تكون خلف بياناتك أبداً)."),
+    "guide_start_departments": ("Economic Surveys lists the economic surveys (QES and FDI), whose establishments are known by Frame ID; Social Surveys lists the social surveys, whose units are known by Sample ID (the Labour Force Survey is being set up). Each survey shows how many IDs you have in the current quarter, with its Calculations and Comparison buttons. A survey you have no IDs in is not listed, and a tab with no survey for you is hidden. Admins see every survey.",
+                                "تعرض صفحة الاستبيانات الاقتصادية المسوح الاقتصادية (QES وFDI)، وتُعرف منشآتها برقم الإطار؛ وتعرض صفحة الاستبيانات الاجتماعية المسوح الاجتماعية، وتُعرف وحداتها برقم العينة (يجري إعداد مسح القوى العاملة). يظهر لكل مسح عدد الأرقام المخصصة لك في الربع الحالي مع زري الاحتساب والمقارنة. لا يُعرض المسح الذي ليس لك فيه أي رقم، ويُخفى التبويب الذي لا يحتوي على مسح لك. ويرى المسؤولون كل المسوح."),
     "guide_start_access": ("You can search and open only the Frame IDs assigned to you in the current quarter — as auditor or supervisor — with their full history, and the new Frame ID a database import gives the same establishment. When an admin has uploaded the project's auditor list for a survey, that list decides instead: each auditor opens exactly the Frame IDs listed for them. With nothing assigned, no Frame IDs or data are shown. Admins and supervisors open every Frame ID. The Home page lists the Frame IDs you can open. Each page you open is recorded in the activity log.",
                            "يمكنك البحث عن أرقام الإطار المخصصة لك في الربع الحالي فقط وفتحها — كمدقق أو مشرف — مع سجلها الكامل، ورقم الإطار الجديد الذي يأتي به استيراد قاعدة البيانات للمنشأة نفسها. وإذا رفع المسؤول قائمة مدققي المشروع لمسحٍ ما، فهي التي تقرر بدلاً من ذلك: يفتح كل مدقق أرقام الإطار المدرجة له فقط. وإن لم يُخصص لك شيء، فلا تظهر أي أرقام إطار أو بيانات. ويفتح المسؤولون والمشرفون كل أرقام الإطار. تعرض الصفحة الرئيسية أرقام الإطار التي يمكنك فتحها. تُسجَّل كل صفحة تفتحها في سجل النشاط."),
     "guide_start_pages": ("Each survey has two pages. Calculations works out the formulas for one quarter or for several, and shows every figure it used. Comparison puts the selected quarters side by side, runs the checks, and draws the trend charts.",
@@ -780,8 +795,8 @@ TRANSLATIONS: dict[str, tuple[str, str]] = {
     "vis_scope_page": ("Pages and reports", "صفحات وتقارير"),
     "vis_scope_field": ("Fields", "حقول"),
     "vis_scope_records": ("Specific records", "سجلات محددة"),
-    "vis_scope_project_hint": ("Remove: the project's tab, Home card and pages are gone. Mask: the pages open, with every value shown as ●●●●.",
-                               "الإزالة: يختفي تبويب المشروع وبطاقته في الرئيسية وصفحاته. الإخفاء بالرموز: تفتح الصفحات وتظهر كل القيم بالشكل ●●●●."),
+    "vis_scope_project_hint": ("Remove: the project's Home card, its card on its department's page and its pages are gone (and the department's tab, when no other survey is left in it). Mask: the pages open, with every value shown as ●●●●.",
+                               "الإزالة: تختفي بطاقة المشروع في الرئيسية وفي صفحة قسمه وصفحاتُه (ويختفي تبويب القسم إذا لم يبقَ فيه مسح آخر). الإخفاء بالرموز: تفتح الصفحات وتظهر كل القيم بالشكل ●●●●."),
     "vis_page_home": ("Home page card (Frame ID list)", "بطاقة الصفحة الرئيسية (قائمة أرقام الإطار)"),
     "vis_page_calculations": ("Calculations page", "صفحة الاحتساب"),
     "vis_page_comparison": ("Comparison page", "صفحة المقارنة"),

@@ -134,6 +134,13 @@
  ],
  [
   [
+   "GET"
+  ],
+  "/surveys/{department}",
+  "department_page"
+ ],
+ [
+  [
    "POST"
   ],
   "/admin/assignments/{survey_type}/clear",
