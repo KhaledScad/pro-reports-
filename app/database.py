@@ -48,7 +48,9 @@ LOCAL_DATA_DIR = Path(os.environ.get("PR_LOCAL_DATA_DIR")
                       or Path(os.environ.get("LOCALAPPDATA") or tempfile.gettempdir()) / "ProactiveReporting" / "data")
 LOCAL_DATA_DIR.mkdir(parents=True, exist_ok=True)
 
-# The surveys with pages of their own (QES, FDI), from the survey registry.
+# The surveys with pages of their own (QES, FDI), from the survey registry:
+# the enabled ones only, so a survey not switched on yet (LFS) gets no
+# database file, upload or import slot or page.
 SURVEY_TYPES = surveys.codes(role=surveys.SURVEY)
 
 # Minimal annual reference data (Frame ID + {YYYY}_ISIC4 columns only) used
@@ -1232,8 +1234,10 @@ def all_records(survey_type: str) -> list[dict]:
     if survey_type in SURVEY_TYPES:
         _normalize_stored_columns(survey_type, out)
         _quarter_uploads_first(out)
-        _apply_frame_map(survey_type, out)
-    _align_database_names(out)
+        if surveys.uses_frame_map(survey_type):  # establishments only: never a social survey
+            _apply_frame_map(survey_type, out)
+    if surveys.aligns_column_names(survey_type):  # likewise
+        _align_database_names(out)
     if survey_type in SURVEY_TYPES:
         _database_quarters_only(out)
     _records_cache[survey_type] = (stamp, out)

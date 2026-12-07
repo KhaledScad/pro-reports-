@@ -311,6 +311,7 @@ Changes on branch `quarters-licence-search-access`, compared with `main` (`98571
 The tool is being widened from the economic surveys (QES, FDI) to the social ones, starting with the Labour Force Survey (LFS). Economic surveys know their units by **Frame ID**, social surveys by **Sample ID**.
 
 - **Survey registry (2026-12-07).** One list of every survey, `app/domain/surveys.py`: its code, English and Arabic name, department (Economic or Social), ID field (Frame ID or Sample ID), the quarters it is collected in, its key columns (the licence number) and whether it has pages of its own (QES, FDI) or is ISIC reference data (AES, FIS). The survey lists the app used to keep in several files now come from it. Nothing a user sees has changed: every test result is identical.
+- **LFS registered, not switched on yet (2026-12-07).** The Labour Force Survey (مسح القوى العاملة) is in the registry as the first Social survey, known by **Sample ID** (رقم العينة), stored in `lfs.db` once it is switched on. Until then (`enabled=False`) it has no upload or import slot, no survey page and no database file; only admins will see it, on the Social Surveys page, as "setup in progress". Its quarters and key columns are marked *pending* until the LFS details arrive, and the registry refuses to switch on a survey with a pending detail. The Frame ID map, the column-name alignment of database imports and the annual ISIC cross-check now follow the registry and apply to establishment surveys only, so never to LFS. QES and FDI are unchanged.
 
 ## Upgrade notes
 

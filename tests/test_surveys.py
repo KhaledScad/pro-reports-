@@ -1,13 +1,16 @@
 """The survey registry (app/domain/surveys.py): its lookups and its rules,
-and that every list the app now reads from it is what it was before the
-registry existed — QES, FDI, AES and FIS behave exactly as before."""
+that every list the app now reads from it is what it was before the
+registry existed — QES, FDI, AES and FIS behave exactly as before — and that
+LFS is registered as a social survey but not switched on."""
 import ast
+import contextlib
+import dataclasses
 import hashlib
 import unittest
 from pathlib import Path
 from unittest import mock
 
-from tests import support  # noqa: F401 — the isolation, then the app
+from tests import support  # the isolation, then the app
 from app import app as app_module
 from app import calculations_qes, db_import, excel_utils
 from app import database as db
@@ -22,8 +25,10 @@ class Lookups(unittest.TestCase):
         self.assertEqual(surveys.codes(role=surveys.SURVEY), ["QES", "FDI"])
         self.assertEqual(surveys.codes(role=surveys.REFERENCE), ["AES", "FIS"])
         self.assertEqual(surveys.codes(department=surveys.ECONOMIC), ["QES", "FDI", "AES", "FIS"])
-        self.assertEqual(surveys.codes(department=surveys.SOCIAL), [])
+        self.assertEqual(surveys.codes(department=surveys.SOCIAL), [])  # LFS is not switched on
         self.assertEqual(surveys.codes(surveys.ECONOMIC, surveys.SURVEY), ["QES", "FDI"])
+        self.assertEqual(surveys.codes(include_disabled=True), ["QES", "FDI", "AES", "FIS", "LFS"])
+        self.assertEqual(surveys.codes(surveys.SOCIAL, include_disabled=True), ["LFS"])
 
     def test_get_and_resolve(self):
         self.assertIs(surveys.get(" qes "), surveys.get("QES"))
@@ -59,7 +64,8 @@ class Lookups(unittest.TestCase):
     def test_survey_flags(self):
         qes, fdi, aes = surveys.get("QES"), surveys.get("FDI"), surveys.get("AES")
         self.assertTrue(qes.calculations and fdi.calculations and not aes.calculations)
-        self.assertTrue(all(s.establishments for s in surveys.SURVEYS))  # all economic today
+        self.assertTrue(all(s.establishments for s in surveys.surveys(surveys.ECONOMIC, include_disabled=True)))
+        self.assertFalse(any(s.establishments for s in surveys.surveys(surveys.SOCIAL, include_disabled=True)))
         self.assertEqual(qes.key_columns, surveys.LICENCE_COLUMNS)
         self.assertEqual(aes.key_columns, ())
         self.assertEqual((qes.label("en"), fdi.label("ar")), ("Quarter Economic Survey", "مسح الاستثمار الأجنبي المباشر"))
@@ -75,19 +81,29 @@ class Rules(unittest.TestCase):
 
     def test_bad_entries(self):
         S = surveys.Survey
-        self.refused(S("LFS", "L", "L", surveys.SOCIAL, surveys.SAMPLE_ID, establishments=True))  # social: no establishments
+        self.refused(S("XYZ", "X", "X", surveys.SOCIAL, surveys.SAMPLE_ID, establishments=True))  # social: no establishments
         self.refused(S("XYZ", "X", "X", "cultural", surveys.FRAME_ID))  # unknown department
         self.refused(S("XYZ", "X", "X", surveys.SOCIAL, "national_id"))  # unknown ID field
         self.refused(S("XYZ", "X", "X", surveys.SOCIAL, surveys.SAMPLE_ID, role="page"))  # unknown role
         self.refused(S("QES", "X", "X", surveys.ECONOMIC, surveys.FRAME_ID))  # a code used twice
         self.refused(S("XYZ", "X", "X", surveys.ECONOMIC, surveys.FRAME_ID, old_codes=("FISQ",)))  # an old code used twice
-        self.refused(S("lfs", "L", "L", surveys.SOCIAL, surveys.SAMPLE_ID))  # not upper case
+        self.refused(S("xyz", "X", "X", surveys.SOCIAL, surveys.SAMPLE_ID))  # not upper case
         self.refused(S("XYZ", "X", "X", surveys.SOCIAL, surveys.SAMPLE_ID, quarters=(1, 5)))  # no quarter 5
+        # Switched on with a detail still pending.
+        self.refused(S("XYZ", "X", "X", surveys.SOCIAL, surveys.SAMPLE_ID, quarters=surveys.PENDING))
+        self.refused(S("XYZ", "X", "X", surveys.SOCIAL, surveys.SAMPLE_ID, key_columns=surveys.PENDING))
+        # The ISIC cross-check: establishments only, against a reference survey.
+        self.refused(S("XYZ", "X", "X", surveys.SOCIAL, surveys.SAMPLE_ID, annual_isic="AES"))
+        self.refused(S("XYZ", "X", "X", surveys.ECONOMIC, surveys.FRAME_ID, establishments=True, annual_isic="QES"))
+        self.refused(S("XYZ", "X", "X", surveys.ECONOMIC, surveys.FRAME_ID, establishments=True, annual_isic="NONE"))
 
-    def test_good_entry_passes(self):
-        lfs = surveys.Survey("LFS", "Labour Force Survey", "مسح القوى العاملة", surveys.SOCIAL, surveys.SAMPLE_ID)
-        with mock.patch.object(surveys, "SURVEYS", surveys.SURVEYS + (lfs,)):
-            surveys._check()
+    def test_good_entries_pass(self):
+        S = surveys.Survey
+        for entry in (S("XYZ", "X", "X", surveys.SOCIAL, surveys.SAMPLE_ID),
+                      S("XYZ", "X", "X", surveys.SOCIAL, surveys.SAMPLE_ID,  # registered, details to come
+                        quarters=surveys.PENDING, key_columns=surveys.PENDING, enabled=False)):
+            with mock.patch.object(surveys, "SURVEYS", surveys.SURVEYS + (entry,)):
+                surveys._check()
 
     def test_imports_nothing_from_the_app(self):
         tree = ast.parse(Path(surveys.__file__).read_text(encoding="utf-8"))
@@ -137,3 +153,108 @@ class SameAsBefore(unittest.TestCase):
 
 
 FRAME_HEADERS_SHA256 = "151968153a31bdd11ad388cda42a682ade3636d514820354b748c5b8b4501797"  # of the set in excel_utils.py before the registry
+
+
+@contextlib.contextmanager
+def lfs_switched_on():
+    """The registry as if LFS were switched on. Its quarters and key columns
+    here are made up for this test alone — the real ones are still pending."""
+    lfs = dataclasses.replace(surveys.get("LFS"), enabled=True, quarters=(1,), key_columns=("TEST_ONLY",))
+    with mock.patch.object(surveys, "SURVEYS", tuple(lfs if s.code == "LFS" else s for s in surveys.SURVEYS)), \
+            mock.patch.dict(surveys._BY_CODE, {"LFS": lfs}):
+        surveys._check()
+        yield lfs
+
+
+class LabourForceSurvey(unittest.TestCase):
+    """LFS: the first social survey, registered but not switched on yet."""
+
+    @classmethod
+    def setUpClass(cls):
+        support.reset_data(surveys=False)
+
+    def test_registered_as_a_social_survey(self):
+        lfs = surveys.get("lfs")
+        self.assertEqual((lfs.label("en"), lfs.label("ar")), ("Labour Force Survey", "مسح القوى العاملة"))
+        self.assertEqual(lfs.role, surveys.SURVEY)
+        self.assertEqual(surveys.department_of("LFS").code, surveys.SOCIAL)
+        self.assertEqual(surveys.department_of("LFS").label("en"), "Social Surveys")
+        self.assertEqual(lfs.db_file, "lfs.db")
+        self.assertEqual(db._local_path("LFS").name, lfs.db_file)  # the file name rule of qes.db
+        self.assertFalse(lfs.establishments or lfs.calculations or lfs.old_codes or lfs.annual_isic)
+        # Not given yet: never guessed.
+        self.assertIs(lfs.quarters, surveys.PENDING)
+        self.assertIs(lfs.key_columns, surveys.PENDING)
+
+    def test_sample_id_label(self):
+        field = surveys.id_field("LFS")
+        self.assertEqual(field.code, surveys.SAMPLE_ID)
+        self.assertEqual((field.label("en"), field.label("ar")), ("Sample ID", "رقم العينة"))
+        self.assertNotIn("Frame", field.label("en"))
+        self.assertNotEqual(field.label("ar"), surveys.ID_FIELDS[surveys.FRAME_ID].label("ar"))
+
+    def test_hidden_from_non_admins(self):
+        lfs = surveys.get("LFS")
+        self.assertFalse(lfs.enabled)
+        self.assertEqual(surveys.for_department(surveys.SOCIAL), ())
+        self.assertEqual(surveys.for_department(surveys.SOCIAL, admin=False), ())
+        self.assertEqual(surveys.for_department(surveys.SOCIAL, admin=True), (lfs,))
+        economic = (surveys.get("QES"), surveys.get("FDI"))  # no reference surveys on a department's page
+        self.assertEqual(surveys.for_department(surveys.ECONOMIC), economic)
+        self.assertEqual(surveys.for_department(surveys.ECONOMIC, admin=True), economic)
+        with lfs_switched_on() as on:
+            self.assertEqual(surveys.for_department(surveys.SOCIAL), (on,))
+
+    def test_no_upload_or_import_slot(self):
+        for listed in (db.SURVEY_TYPES, db.ANNUAL_ISIC_SOURCES, db.ALL_DB_NAMES, db_import.DATASETS,
+                       app_module.SURVEY_LABELS, app_module.CALCULATED_TYPES, app_module.FRAME_MAP_TYPES):
+            self.assertNotIn("LFS", listed)
+        self.assertEqual([k for k in app_module.UPLOAD_KINDS if "LFS" in k], [])
+
+    def test_no_survey_page(self):
+        c = support.client("admin")
+        r = c.get("/survey/lfs")
+        self.assertNotEqual(r.status_code, 200)
+        self.assertEqual(r.location, "/dashboard")
+        self.assertNotEqual(c.get("/compare/lfs").status_code, 200)
+
+    def test_no_database_file(self):
+        db.init_db()
+        for folder in (db.LOCAL_DATA_DIR, db.DURABLE_DATA_DIR):
+            self.assertFalse((Path(folder) / "lfs.db").exists(), folder)
+        self.assertTrue((Path(db.LOCAL_DATA_DIR) / "qes.db").exists())  # the check looks in the right folder
+
+    def test_no_frame_map_name_alignment_or_annual_isic(self):
+        # Establishment data only: QES and FDI as before …
+        for code, source in (("QES", "AES"), ("FDI", "FIS")):
+            self.assertTrue(surveys.uses_frame_map(code), code)
+            self.assertTrue(surveys.aligns_column_names(code), code)
+            self.assertEqual(surveys.annual_isic_source(code), source)
+        self.assertTrue(surveys.aligns_column_names("AES"))  # read through the same path as before
+        # … never LFS: not now, and not once it is switched on.
+        for state in (contextlib.nullcontext(), lfs_switched_on()):
+            with state:
+                self.assertFalse(surveys.uses_frame_map("LFS"))
+                self.assertFalse(surveys.aligns_column_names("LFS"))
+                self.assertIsNone(surveys.annual_isic_source("LFS"))
+
+    def test_records_skip_frame_map_and_name_alignment(self):
+        # Reading records (database.all_records), with LFS switched on: its
+        # records go through neither step; QES's go through both, as before.
+        # Nothing is read or written: the database connection is a stand-in.
+        with lfs_switched_on(), \
+                mock.patch.object(db, "SURVEY_TYPES", db.SURVEY_TYPES + ["LFS"]), \
+                mock.patch.object(db, "get_conn", mock.MagicMock()), \
+                mock.patch.object(db, "_file_stamp", lambda path: ("test",)), \
+                mock.patch.object(db, "_normalize_stored_columns"), \
+                mock.patch.object(db, "_quarter_uploads_first"), \
+                mock.patch.object(db, "_database_quarters_only"), \
+                mock.patch.object(db, "_apply_frame_map") as frame_map, \
+                mock.patch.object(db, "_align_database_names") as align, \
+                mock.patch.dict(db._records_cache, clear=True):
+            db.all_records("LFS")
+            frame_map.assert_not_called()
+            align.assert_not_called()
+            db.all_records("QES")
+            frame_map.assert_called_once()
+            align.assert_called_once()

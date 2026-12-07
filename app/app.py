@@ -1227,7 +1227,7 @@ def download_variable_reference(request: Request, survey_type: str):
 
 
 # The Frame ID map (old -> new) is for establishments only (survey registry).
-FRAME_MAP_TYPES = [s.code for s in surveys.surveys(role=surveys.SURVEY) if s.establishments]
+FRAME_MAP_TYPES = [t for t in db.SURVEY_TYPES if surveys.uses_frame_map(t)]
 UPLOAD_KINDS = {*db.SURVEY_TYPES, *db.ANNUAL_ISIC_SOURCES, "ACCOUNTS", *(f"ASSIGN_{t}" for t in db.SURVEY_TYPES),
                 *(f"MAP_{t}" for t in FRAME_MAP_TYPES)}
 
@@ -1403,7 +1403,7 @@ def upload_confirm(request: Request, kind: str, token: str = Form(...), sheet: s
                            else excel_utils.rows_for_survey(content, sheet))
             if not rows:
                 raise ValueError("No records were imported. Make sure the sheet has a Frame ID / FRAME_ID column.")
-            if kind in db.SURVEY_TYPES and (renamed := sum(1 for r in rows if db.row_new_frame_id(r["frame_id"], r["data"]))):
+            if surveys.uses_frame_map(kind) and (renamed := sum(1 for r in rows if db.row_new_frame_id(r["frame_id"], r["data"]))):
                 notes.append(f"{renamed} rows also give a new Frame ID (e.g. Q2_2026_FRAME_ID): they show under it, "
                              f"and their old Frame ID still finds them")
             if quarter:
@@ -2179,9 +2179,11 @@ def compare_view(request: Request, survey_type: str, frame_id: str = "", license
         detail_rows = [{"period": c["period"], "groups": fdi_component_groups(row, c["period"], lang)} for c in calcs]
 
     # Annual ISIC cross-check against the same Frame IDs' annual filing,
-    # last 3 years — QES compares against AES, FDI compares against FIS.
-    aes_isic_rows = annual_isic_rows("AES", frame_ids) if (survey_type == "QES" and frame_id) else None
-    fis_isic_rows = annual_isic_rows("FIS", frame_ids) if (survey_type == "FDI" and frame_id) else None
+    # last 3 years — QES compares against AES, FDI compares against FIS
+    # (the survey registry's annual_isic; none for a social survey).
+    isic_source = surveys.annual_isic_source(survey_type) if frame_id else None
+    aes_isic_rows = annual_isic_rows("AES", frame_ids) if isic_source == "AES" else None
+    fis_isic_rows = annual_isic_rows("FIS", frame_ids) if isic_source == "FIS" else None
 
     chart = None
     if calcs:
