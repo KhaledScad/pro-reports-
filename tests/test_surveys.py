@@ -1,11 +1,13 @@
 """The survey registry (app/domain/surveys.py): its lookups and its rules,
 that every list the app now reads from it is what it was before the
 registry existed — QES, FDI, AES and FIS behave exactly as before — and that
-LFS is registered as a social survey but not switched on."""
+LFS is registered as a social survey but not switched on, and that its
+records will read correctly once it is (F11)."""
 import ast
 import contextlib
 import dataclasses
 import hashlib
+import json
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -15,6 +17,8 @@ from app import app as app_module
 from app import calculations_qes, db_import, excel_utils
 from app import database as db
 from app.domain import surveys
+from app.domain.lfs import household
+from app.dummy_data import lfs_dummy_records
 
 ALL = (1, 2, 3, 4)
 
@@ -249,21 +253,60 @@ class LabourForceSurvey(unittest.TestCase):
 
     def test_records_skip_frame_map_and_name_alignment(self):
         # Reading records (database.all_records), with LFS switched on: its
-        # records go through neither step; QES's go through both, as before.
-        # Nothing is read or written: the database connection is a stand-in.
+        # records go through none of the establishment steps — the Frame ID
+        # map, the name alignment and the three that place quarters by column
+        # name (F11) —; QES's go through all five, as before. Nothing is read
+        # or written: the database connection is a stand-in.
         with lfs_switched_on(), \
                 mock.patch.object(db, "SURVEY_TYPES", db.SURVEY_TYPES + ["LFS"]), \
                 mock.patch.object(db, "get_conn", mock.MagicMock()), \
                 mock.patch.object(db, "_file_stamp", lambda path: ("test",)), \
-                mock.patch.object(db, "_normalize_stored_columns"), \
-                mock.patch.object(db, "_quarter_uploads_first"), \
-                mock.patch.object(db, "_database_quarters_only"), \
+                mock.patch.object(db, "_normalize_stored_columns") as normalize, \
+                mock.patch.object(db, "_quarter_uploads_first") as quarter_uploads, \
+                mock.patch.object(db, "_database_quarters_only") as database_quarters, \
                 mock.patch.object(db, "_apply_frame_map") as frame_map, \
                 mock.patch.object(db, "_align_database_names") as align, \
                 mock.patch.dict(db._records_cache, clear=True):
+            steps = (normalize, quarter_uploads, database_quarters, frame_map, align)
             db.all_records("LFS")
-            frame_map.assert_not_called()
-            align.assert_not_called()
+            for step in steps:
+                step.assert_not_called()
             db.all_records("QES")
-            frame_map.assert_called_once()
-            align.assert_called_once()
+            for step in steps:
+                step.assert_called_once()
+
+    def test_quarters_in_column_names(self):
+        # Establishment data keeps each quarter in Q#_YYYY_ column names; LFS
+        # person rows carry it as a value (Quarter, Year), on or off.
+        for code in ("QES", "FDI"):
+            self.assertTrue(surveys.quarters_in_column_names(code), code)
+        for state in (contextlib.nullcontext(), lfs_switched_on()):
+            with state:
+                self.assertFalse(surveys.quarters_in_column_names("LFS"))
+        self.assertFalse(surveys.quarters_in_column_names("NOPE"))
+
+    def test_records_keep_a_database_import(self):
+        # F11: once LFS is switched on, reading its records keeps every row,
+        # the database import's as well as the Excel upload's, unchanged. Its
+        # rows give the quarter as a value, so a database row with no Q#_YYYY_
+        # column is not "a row with no quarter". Dummy households only, in the
+        # temporary lfs.db.
+        records = lfs_dummy_records()
+        half = len(records) // 2
+        excel, database = records[:half], records[half:]
+
+        def kept(rows):
+            return sorted((r["frame_id"], json.dumps(r["data"], sort_keys=True, ensure_ascii=False)) for r in rows)
+
+        try:
+            with lfs_switched_on(), mock.patch.object(db, "SURVEY_TYPES", db.SURVEY_TYPES + ["LFS"]):
+                db.create_records_table("LFS")
+                db.replace_records("LFS", excel, "LFS_dummy_households.xlsx")
+                db.replace_records("LFS", database, db.DATABASE_SOURCE + "LFS view")
+                support.clear_caches()
+                read = db.all_records("LFS")
+                self.assertEqual(sum(1 for r in read if db.from_database(r)), len(database))
+                self.assertEqual(kept(read), kept(records))
+                self.assertEqual(len(household.people(read)), len(records))  # the LFS pages read them all
+        finally:
+            support.reset_data(surveys=False)  # no lfs.db left behind for the other tests

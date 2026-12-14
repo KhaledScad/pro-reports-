@@ -248,6 +248,16 @@ def aligns_column_names(code: str | None) -> bool:
     return bool(survey and survey.establishments)
 
 
+def quarters_in_column_names(code: str | None) -> bool:
+    """Its records keep each quarter in Q#_YYYY_ column names
+    (Q3_2026_Total_Revenue), so reading them places, replaces and keeps
+    quarters by those names (database.all_records): establishment data only.
+    A social survey's person rows give the quarter as a value (LFS: its
+    Quarter and Year columns), and none of that applies to them."""
+    survey = get(code)
+    return bool(survey and survey.establishments)
+
+
 def annual_isic_source(code: str | None) -> str | None:
     """The reference survey whose annual ISIC filing its comparison page
     cross-checks (QES: AES, FDI: FIS); None for any other survey."""

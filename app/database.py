@@ -1231,7 +1231,10 @@ def all_records(survey_type: str) -> list[dict]:
     merge a Frame ID's records in order (app.merged_row). For the quarter(s)
     the database holds, the Excel upload's figures are dropped altogether
     (_database_quarters_only). Records filed under an old Frame ID come under
-    the new one (_apply_frame_map)."""
+    the new one (_apply_frame_map). All of this is for establishment data,
+    which keeps each quarter in Q#_YYYY_ column names: a social survey's
+    person rows (LFS) give the quarter as a value, and are read as stored —
+    the database import's rows too (surveys.quarters_in_column_names)."""
     stamp = _file_stamp(_db_path(survey_type))
     cached = _records_cache.get(survey_type)
     if cached and cached[0] == stamp:
@@ -1244,14 +1247,16 @@ def all_records(survey_type: str) -> list[dict]:
         d["data"] = json.loads(d["data"])
         out.append(d)
     out.sort(key=lambda r: (from_database(r), quarter_of_upload(r) is not None))
-    if survey_type in SURVEY_TYPES:
+    # Quarters placed by column name: establishment data only, never a social survey's person rows.
+    by_column = survey_type in SURVEY_TYPES and surveys.quarters_in_column_names(survey_type)
+    if by_column:
         _normalize_stored_columns(survey_type, out)
         _quarter_uploads_first(out)
         if surveys.uses_frame_map(survey_type):  # establishments only: never a social survey
             _apply_frame_map(survey_type, out)
     if surveys.aligns_column_names(survey_type):  # likewise
         _align_database_names(out)
-    if survey_type in SURVEY_TYPES:
+    if by_column:
         _database_quarters_only(out)
     _records_cache[survey_type] = (stamp, out)
     return out
