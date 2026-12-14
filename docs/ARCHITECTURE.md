@@ -39,7 +39,7 @@ flowchart LR
 |---|---|---|
 | Web server | Python **FastAPI** served by **uvicorn** (`python run.py`, port 8000) | `run.py`, `app/app.py` |
 | Pages | Server-rendered **Jinja2** templates, English / Arabic | `app/templates/`, `app/i18n.py` |
-| Charts | Plain SVG drawn in the browser, no external library | `app/static/charts.js`, `barchart.js` |
+| Charts | Plain SVG drawn in the browser, no external library | `app/static/charts.js` |
 | Storage | **SQLite** files | `data/*.db` |
 | Excel reading | **openpyxl** | `app/excel_utils.py` |
 | Database drivers | **python-oracledb** (Oracle), **pyodbc** (SQL Server). Only loaded when a connection is used | `app/db_import.py` |
