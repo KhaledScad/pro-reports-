@@ -27,7 +27,6 @@ from . import feedback
 from . import visibility
 from .domain import log_scope, surveys
 from .restricted import RESTRICTED, is_restricted
-from .sanitize import plain_text
 from .logs_export import build_logs_workbook, build_users_workbook, build_assignments_workbook, build_import_history_workbook
 from .calc_common import (fmt, pct, period_label, get_periods, key_period, record_meta, assignment_meta, text_val,
                           quarter_text, to_num, clean, latest_text, annual_isic_series, normalize_header)
@@ -2249,7 +2248,7 @@ def survey_search(request: Request, survey_type: str, frame_id: str = "", licens
     if not user:
         return RedirectResponse("/login")
     survey_type = survey_type.upper()
-    if survey_type not in db.SURVEY_TYPES:
+    if survey_type not in CALCULATED_TYPES:  # every survey with pages of its own today (QES, FDI); LFS has its own routes
         return RedirectResponse("/dashboard")
     lang = get_lang(request)
     viewer, _ = viewer_of(request, user)
@@ -2268,7 +2267,6 @@ def survey_search(request: Request, survey_type: str, frame_id: str = "", licens
     row = None
     periods = []
     meta = None
-    raw_fields = None
     period_sources = {}
 
     if frame_id:
@@ -2284,22 +2282,19 @@ def survey_search(request: Request, survey_type: str, frame_id: str = "", licens
             if len(frame_ids) > 1:
                 period_sources = sources
             periods = get_periods(row)
-            if survey_type in CALCULATED_TYPES:
-                if mode == "compare":
-                    # Default: current quarter + previous 3 (last 4 available periods).
-                    selected = chronological(quarters, periods) or periods[-LAST_N_PERIODS:]
-                else:
-                    selected = [quarter] if quarter in periods else (periods[-1:] if periods else [])
-                calc_fn = calc_qes if survey_type == "QES" else calc_fdi
-                extra = {"lang": lang} if survey_type == "QES" else {}
-                result = calc_fn(row, selected, mode, **extra) if periods else None
-                if not periods:
-                    error = "No quarter/year period was detected in the uploaded columns for this record."
-                else:
-                    meta = record_meta(row, lang)
-                    add_record_details(meta, row, visible, frame_options, frame_ids, sources, lang)
+            if mode == "compare":
+                # Default: current quarter + previous 3 (last 4 available periods).
+                selected = chronological(quarters, periods) or periods[-LAST_N_PERIODS:]
             else:
-                raw_fields = {k: v for k, v in row.items() if not str(k).startswith("__")}
+                selected = [quarter] if quarter in periods else (periods[-1:] if periods else [])
+            calc_fn = calc_qes if survey_type == "QES" else calc_fdi
+            extra = {"lang": lang} if survey_type == "QES" else {}
+            result = calc_fn(row, selected, mode, **extra) if periods else None
+            if not periods:
+                error = "No quarter/year period was detected in the uploaded columns for this record."
+            else:
+                meta = record_meta(row, lang)
+                add_record_details(meta, row, visible, frame_options, frame_ids, sources, lang)
             db.add_log(user["username"], user["authorization"], "SURVEY_FRAME_VIEW", f"{survey_type} / {' + '.join(frame_ids)}", client_ip(request))
 
     # Beginning-of-quarter vs end-of-quarter asset equation, per calculated
@@ -2320,12 +2315,12 @@ def survey_search(request: Request, survey_type: str, frame_id: str = "", licens
     result, meta = view.mask_result(result, hidden), view.mask_meta(meta, hidden)
     movement_map = {p: view.mask_calc(mv, hidden) for p, mv in movement_map.items()}
     detail_map = {p: view.mask_groups(groups, hidden, p) for p, groups in detail_map.items()}
-    template = f"survey_{survey_type.lower()}.html" if survey_type in CALCULATED_TYPES else "survey_generic.html"
+    template = f"survey_{survey_type.lower()}.html"
     return render(request, template, survey_type=survey_type, frame_id=frame_id, mode=mode,
                   license=license.strip(), period_sources=period_sources,
                   quarter=quarter, quarters=quarters, frame_options=search_options, periods=periods,
                   search_options=search_choices(survey_type, search_options),
-                  result=result, error=error, meta=meta, raw_fields=raw_fields, movement_map=movement_map,
+                  result=result, error=error, meta=meta, movement_map=movement_map,
                   detail_map=detail_map, **visibility_context(view, hidden))
 
 
