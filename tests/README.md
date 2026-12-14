@@ -57,7 +57,7 @@ set PR_UPDATE_GOLDEN=
 | `test_db_import.py` | the database import with a fake query (no server); the JDBC URL and query checks |
 | `test_logs_feedback.py` | log filters and the user / system logs; feedback; disclaimers |
 | `test_visibility.py` | Admin → Data visibility: rule checks and precedence, figures worked out from hidden ones, hidden values never in a page's HTML, Preview as, the audit log; Stop importing from the database |
-| `test_surveys.py` | the survey registry: its lookups and rules, the same survey lists as before it, LFS registered but not switched on |
+| `test_surveys.py` | the survey registry: its lookups and rules, the same survey lists as before it, LFS registered but not switched on; once it is switched on, reading its records keeps a database import (F11) |
 | `test_departments.py` | the Economic Surveys / Social Surveys tabs and pages, who sees which; Guides grouped by department |
 | `test_admin_departments.py` | Admin's uploads and database queries grouped by department; no upload or import for a survey not switched on; the department in the import history and import status |
 | `test_log_departments.py` | Action logs by department and survey: what each entry is about, every filter combination on both tabs, General entries, the export matching the page, old entries |
