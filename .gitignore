@@ -11,3 +11,5 @@ uploads/
 server*.log
 run_*.log
 *.local.md
+# The code review (2026-12-14) describes security weaknesses: kept out of the repository.
+CODE_REVIEW_REPORT.md
