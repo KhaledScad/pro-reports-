@@ -3,7 +3,7 @@
 **Date:** 2026-12-01
 **Scope:** all tracked source code (`app/`, root scripts, templates, static files, docs), on branch `quarters-licence-search-access`.
 **Method:** static reading of the code only. No data files, uploads, SQLite databases or the Oracle database were opened.
-**Status:** plan approved on 2026-12-01. **Phase 0 is done.** The progress, the decisions and the working rules are in [section 6](#6-progress-decisions-and-working-rules).
+**Status:** plan approved on 2026-12-01. **Phases 0 and 2 are done.** The progress, the decisions and the working rules are in [section 6](#6-progress-decisions-and-working-rules). Since 2026-12-14 the order and the added phases (F11, 5A, 6a, 6b) are in `EXTENSION_PLAN.md` §8, which tracks the progress.
 
 ---
 
@@ -490,8 +490,9 @@ Delete the items in the L1 table, one commit per item. The only exception is `no
 | Phase | Status | Commits |
 |---|---|---|
 | 0: safety net | **Done 2026-12-01** | `6c0ed16`, `381486d`, `17b81ac`, `93539b7`, `7d18216` |
-| 1: security fixes | Waiting for the owner | — |
-| 2 – 10 | Not started | — |
+| 1: security fixes | **Postponed** by the owner (2026-12-14); stays in the plan | — |
+| 2: remove dead code | **Done 2026-12-14** (CALCULATED_TYPES kept: it now guards the Calculations page as it guards the Comparison page) | see `EXTENSION_PLAN.md` §8 |
+| 3 – 10 | Not started: order and progress in `EXTENSION_PLAN.md` §8 | — |
 
 **Phase 0: what was done**
 - **Folder settings:** the app reads three optional environment variables, `PR_DATA_DIR`, `PR_LOCAL_DATA_DIR` and `PR_UPLOAD_DIR`. When they are unset, the folders are exactly as before. This is the only app change.

@@ -440,5 +440,5 @@ When you approve, I will work **one phase at a time** and stop after each one wi
 | Phase | Status | Commits |
 |---|---|---|
 | F11 | **Done 2026-12-14**: 189 tests OK, golden files identical | `7d6bac8` (fix + tests), `0d41f39` (docs) |
-| 2 | In progress | — |
+| 2 | **Done 2026-12-14**: 189 tests OK, golden files identical, smoke run on its own server; `CALCULATED_TYPES` kept as the Calculations page's guard | see the branch log ("Phase 2: …") |
 | 3 – 10, 5A, 6a, 6b | Not started | — |
