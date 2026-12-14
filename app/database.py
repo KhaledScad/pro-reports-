@@ -1446,27 +1446,6 @@ def current_period(survey_type: str) -> str | None:
     return _period_cache[survey_type][1]
 
 
-def records_by_frame(survey_type: str, frame_id: str) -> list[dict]:
-    target = frame_id.strip().lower()
-    out = []
-    for r in all_records(survey_type):
-        if r["frame_id"].strip().lower() == target:
-            out.append(r)
-    if not out:
-        for r in all_records(survey_type):
-            if target in r["frame_id"].strip().lower():
-                out.append(r)
-    return out
-
-
-def distinct_frame_ids(survey_type: str, limit: int = 200) -> list[str]:
-    with get_conn(survey_type) as conn:
-        rows = conn.execute(
-            "SELECT DISTINCT frame_id FROM records ORDER BY frame_id LIMIT ?", (limit,)
-        ).fetchall()
-    return [r["frame_id"] for r in rows]
-
-
 def stored_records(survey_type: str, database: bool | None = None) -> list[dict]:
     """{frame_id, data} of `survey_type`'s rows exactly as stored — before
     quarter placement — of one part with `database` (see _part)."""

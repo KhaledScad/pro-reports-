@@ -8,8 +8,8 @@ whose assignment columns (auditor, enumerator or supervisor username / name)
 name them in the current quarter — or, when the uploaded file leaves that
 quarter out, in the file's newest (assignment_period) — and nothing when
 none do (visible_records); a CONTROLLER, the Frame IDs of the employees the admin
-placed under them (team_tokens). role_mode (from the Job text, ported from
-the original tool's JS) no longer limits which of those columns count.
+placed under them (team_tokens). The Job text does not limit which of those
+columns count (the original tool's role_mode did; removed 2026-12-14).
 A quarter that leaves someone's username blank but fills in their full name
 still counts: other quarters, in either survey, show which username goes
 with that name (learned_names).
@@ -140,21 +140,6 @@ def assigned_values(row: dict, period: str | None = None) -> set[str]:
     in `period` if given, as matchable tokens."""
     keys = _matching_keys(tuple(row_keys(row)), tuple(ROLE_ASSIGN_COLS + GENERIC_ASSIGN_COLS), period)
     return {v for k in keys if (v := norm_user(row[k]))}
-
-
-def role_mode(user: dict | None) -> str:
-    if not user:
-        return "anonymous"
-    if is_admin(user):
-        return "admin"
-    job = clean(user.get("job", "")).lower()
-    if str(user.get("authorization", "")).upper() == "SUPERVISOR" or re.search(r"supervisor|مشرف", job):
-        return "supervisor"
-    if re.search(r"auditor|مدقق", job):
-        return "auditor"
-    if re.search(r"key account|kay account|enumerator|enumerater|emnunater|باحث|عداد", job):
-        return "enumerator"
-    return "direct"
 
 
 def user_tokens(user: dict) -> list[str]:

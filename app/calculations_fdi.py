@@ -312,10 +312,6 @@ def fdi_component_groups(row: dict, period: str, lang: str = "en") -> list[dict]
     return groups
 
 
-def available_periods(row: dict) -> list[str]:
-    return get_periods(row)
-
-
 def calc_fdi(row: dict, periods: list[str], mode: str = "single") -> dict:
     periods = [p for p in periods if p in get_periods(row)] or get_periods(row)
     calcs = [calc_fdi_period(row, p) for p in periods]

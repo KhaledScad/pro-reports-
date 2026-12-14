@@ -44,7 +44,7 @@ Total production is 0, or whose Average compensation is under 1,000 a month.
 from __future__ import annotations
 
 import re
-from .calc_common import text_val, num_val, get_periods, period_label, fmt, find_key
+from .calc_common import text_val, num_val, get_periods, find_key
 from .domain import surveys
 
 # The Excel file's names first, then the database view's (AES17.VW_QESIB_*:
@@ -305,10 +305,6 @@ def qes_detail_groups(row: dict, period: str, lang: str = "en") -> list[dict]:
         if rows:
             groups.append({"title": title_ar if lang == "ar" else title_en, "rows": rows})
     return groups
-
-
-def available_periods(row: dict) -> list[str]:
-    return get_periods(row)
 
 
 def calc_qes(row: dict, periods: list[str], mode: str = "single", lang: str = "en") -> dict:
