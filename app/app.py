@@ -667,7 +667,7 @@ def department_entries(request: Request, user: dict, department: str) -> list[di
     entries = []
     for survey in surveys.for_department(department, admin=admin):
         if not survey.enabled:
-            entries.append({"survey": survey, "setup": True})
+            entries.append({"survey": survey, "setup": True, "id_field": surveys.id_field(survey.code)})
             continue
         view = project_view(request, user, survey.code)
         if not view.landing():
@@ -676,7 +676,7 @@ def department_entries(request: Request, user: dict, department: str) -> list[di
         if not ids and not admin:
             continue
         entries.append({"survey": survey, "setup": False, "id_field": surveys.id_field(survey.code),
-                        "period": db.current_period(survey.code), "count": len(ids),
+                        "period": db.current_period(survey.code), "count": len(ids), "ids": sorted(ids),
                         "masked": view.page("home") is not None,  # Home's list hidden or masked: so is its count
                         "pages": {page: view.opens(page) for page in ("calculations", "comparison")}})
     cache[department] = entries
@@ -715,42 +715,71 @@ def department_page(request: Request, department: str):
                   entries=department_entries(request, user, department))
 
 
+HOME_IDS_INLINE = 12  # a survey's IDs on Home shown at once up to this many; a longer list shows its count, a search and "Show all"
+
+
+def latest_update(survey_type: str) -> dict | None:
+    """When `survey_type`'s data last came in: the newer of its latest Excel
+    upload (the whole file or one quarter) and its latest database import —
+    the newest database records, or a later successful run that found
+    nothing new, while it has database records. {"time": UTC ISO, "via":
+    "upload" | "import"}, or None before either."""
+    upload = db.latest_load_time(survey_type, database=False)
+    imported = db.latest_load_time(survey_type, database=True)
+    status = db_import.status(survey_type) if imported else None
+    if status and status.get("ok") and status.get("time", "") > imported:
+        imported = status["time"]
+    if not upload and not imported:
+        return None
+    return {"time": imported, "via": "import"} if imported > upload else {"time": upload, "via": "upload"}
+
+
 @app.get("/dashboard", response_class=HTMLResponse)
 def dashboard(request: Request):
+    """Home: the signed-in user's access, per department (department_entries,
+    so the same surveys as the menu's tabs): each survey with the IDs they
+    can open — Frame IDs, or Sample IDs for a social survey —, when its data
+    last came in, and why a department's tab is hidden when it has none."""
     user = require_login(request)
     if not user:
         return RedirectResponse("/login")
     # Only the current quarter's assignments: a Frame ID someone else has
     # taken over since an earlier quarter is no longer listed as yours.
     viewer, _ = viewer_of(request, user)  # while an admin previews someone, their Home page
-    access = []
     team = auth.team_members(viewer) if auth.is_controller(viewer) else None
-    restricted = False
-    for t in db.SURVEY_TYPES:
-        view = project_view(request, user, t)  # Admin -> Data visibility
-        restricted = restricted or view.restricted
-        if not view.opens("home") or not view.landing():
+    restricted = any(project_view(request, user, t).restricted for t in db.SURVEY_TYPES)  # Admin -> Data visibility
+    departments, access = [], []
+    for code, department in surveys.DEPARTMENTS.items():
+        registered = surveys.for_department(code, admin=True)
+        if not registered:
             continue
-        period = db.current_period(t)
-        assigned_in = auth.assignment_period(t)  # the current quarter, or the file's newest when it leaves that out
-        records = home_records(viewer, t, view)
-        masked = view.page("home") == visibility.MASK
-        access.append({
-            "type": t,
-            "label": SURVEY_LABELS[t],
-            "period": period,
-            "frame_ids": [] if masked else sorted({r["frame_id"] for r in records}),
-            "masked": masked,
-            "pages": {page: view.opens(page) for page in ("calculations", "comparison")},
-        })
-        if team:  # a CONTROLLER's Home page: each employee's Frame IDs this quarter (and from the auditor list)
-            assigned = [(r["frame_id"], auth.assigned_values(r["data"], assigned_in)) for r in records]
-            for member in team:
-                listed = auth.listed_frames(t, member["tokens"]) or set()
-                member.setdefault("counts", {})[t] = RESTRICTED if masked else len(
-                    {fid for fid, people in assigned if member["tokens"] & people or fid.strip() in listed})
+        listed = department_entries(request, user, code)
+        shown = []
+        for entry in listed:
+            if entry["setup"]:  # admins only: a survey not switched on yet
+                shown.append(entry)
+                continue
+            t = entry["survey"].code
+            view = project_view(request, user, t)
+            if not view.opens("home"):
+                continue
+            masked = view.page("home") == visibility.MASK
+            a = {**entry, "type": t, "frame_ids": [] if masked else entry["ids"], "masked": masked,
+                 "updated": latest_update(t)}
+            shown.append(a)
+            access.append(a)
+            if team:  # a CONTROLLER's Home page: each employee's Frame IDs this quarter (and from the auditor list)
+                assigned_in = auth.assignment_period(t)  # the current quarter, or the file's newest when it leaves that out
+                assigned = [(r["frame_id"], auth.assigned_values(r["data"], assigned_in)) for r in home_records(viewer, t, view)]
+                for member in team:
+                    on_list = auth.listed_frames(t, member["tokens"]) or set()
+                    member.setdefault("counts", {})[t] = RESTRICTED if masked else len(
+                        {fid for fid, people in assigned if member["tokens"] & people or fid.strip() in on_list})
+        departments.append({"department": department, "entries": shown, "tab_hidden": not listed,
+                            "id_field": surveys.ID_FIELDS[registered[0].id_field]})  # what its units are known by
     db.add_log(user["username"], user["authorization"], "DASHBOARD_VIEW", "", client_ip(request))
-    return render(request, "dashboard.html", access=access, team=team, restricted_note=restricted, home_user=viewer)
+    return render(request, "dashboard.html", home_departments=departments, access=access, team=team,
+                  restricted_note=restricted, home_user=viewer, home_ids_inline=HOME_IDS_INLINE)
 
 
 @app.get("/guide", response_class=HTMLResponse)

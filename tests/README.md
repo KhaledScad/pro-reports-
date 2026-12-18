@@ -61,6 +61,7 @@ set PR_UPDATE_GOLDEN=
 | `test_departments.py` | the Economic Surveys / Social Surveys tabs and pages, who sees which; Guides grouped by department |
 | `test_admin_departments.py` | Admin's uploads and database queries grouped by department; no upload or import for a survey not switched on; the department in the import history and import status |
 | `test_log_departments.py` | Action logs by department and survey: what each entry is about, every filter combination on both tabs, General entries, the export matching the page, old entries |
+| `test_home_panel.py` | Home's access panel by department: per role, one department only, none, Sample ID labels, long lists, and the newer of the latest upload and import |
 | `support.py`, `asgi_client.py` | shared helpers; a small in-process HTTP client (no server, no network) |
 
 ## Smoke run (optional)

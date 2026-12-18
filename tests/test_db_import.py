@@ -42,6 +42,11 @@ class FakeDatabase:
 class DatabaseImport(support.GoldenTestCase):
     def setUp(self):
         support.reset_data()
+        # The dummy Excel upload dated well before any import here, so Home's "Data last updated"
+        # (app.latest_update) always names the import, not whichever came in the same second.
+        with db.get_conn("QES") as conn:
+            conn.execute("UPDATE records SET uploaded_at = '2026-11-01T08:00:00Z'")
+        support.clear_caches()
         db.save_settings({"db_url": FAKE_URL, "db_user": "tester", "db_password": FAKE_PASSWORD,
                           "db_quarter": "Q3_2026", "query_QES": "SELECT * FROM FAKE_QES_VIEW"})
         self.fake = FakeDatabase()
