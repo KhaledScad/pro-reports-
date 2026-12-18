@@ -3,7 +3,7 @@
 **Date:** 2026-12-01
 **Scope:** all tracked source code (`app/`, root scripts, templates, static files, docs), on branch `quarters-licence-search-access`.
 **Method:** static reading of the code only. No data files, uploads, SQLite databases or the Oracle database were opened.
-**Status:** plan approved on 2026-12-01. **Phases 0 and 2 are done.** The progress, the decisions and the working rules are in [section 6](#6-progress-decisions-and-working-rules). Since 2026-12-14 the order and the added phases (F11, 5A, 6a, 6b) are in `EXTENSION_PLAN.md` §8, which tracks the progress.
+**Status:** plan approved on 2026-12-01. **Phases 0 and 2 are done**, and the later review finding F11; all three are on the live branch since 2026-12-18. The progress, the decisions and the working rules are in [section 6](#6-progress-decisions-and-working-rules). Since 2026-12-14 the order and the added phases (F11, 5A, 6a, 6b) are in `EXTENSION_PLAN.md` §8, which tracks the progress.
 
 ---
 

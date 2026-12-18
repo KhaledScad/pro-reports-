@@ -434,11 +434,12 @@ When you approve, I will work **one phase at a time** and stop after each one wi
 **Where the work happens:**
 - branch `refactor/extension-plan`, in the worktree `G:\proactive_reporting_app-refactor`;
 - it started from `ba33fec`, the live code;
-- the live folder changes only when the owner chooses to deploy. **First deployment: after Phase 4** (owner, 2026-12-14);
+- **2026-12-18 (owner):** F11 and Phase 2 brought into the live branch now, with step 6 of the departments work. Step 6 was committed (`92330ff`) and merged into the LFS pages (`bd9e10f`); this branch was rebased onto that merge and the live branch fast-forwarded to it. The owner restarts the server. From Phase 3 on, the live folder again changes only when the owner chooses to deploy;
 - this plan is committed on the branch. `CODE_REVIEW_REPORT.md` stays out of the repository (`.gitignore`), because it describes security weaknesses.
 
 | Phase | Status | Commits |
 |---|---|---|
-| F11 | **Done 2026-12-14**: 189 tests OK, golden files identical | `7d6bac8` (fix + tests), `0d41f39` (docs) |
-| 2 | **Done 2026-12-14**: 189 tests OK, golden files identical, smoke run on its own server; `CALCULATED_TYPES` kept as the Calculations page's guard | see the branch log ("Phase 2: …") |
+| F11 | **Done 2026-12-14**: 189 tests OK, golden files identical | `699e97c` (fix + tests), `a47a5ba` (docs); rebased 2026-12-18 (were `7d6bac8`, `0d41f39`) |
+| 2 | **Done 2026-12-14**: 189 tests OK, golden files identical, smoke run on its own server; `CALCULATED_TYPES` kept as the Calculations page's guard | `2d3567c`, `bf75980`, `8892e26`, docs `e8d3296`; rebased 2026-12-18 (were `56ba625`, `e397a27`, `e1a4e55`, `1b26365`) |
+| Integration | **Done 2026-12-18**: step 6 + F11 + Phase 2 on the live branch. Backups: tags `backup/live-before-departments` (`f77544f`), `backup/live-before-final` (`ba33fec`); bundle `G:\backups\proactive_2026-12-18.bundle` | `92330ff`, `bd9e10f` |
 | 3 – 10, 5A, 6a, 6b | Not started | — |

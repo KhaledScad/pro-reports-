@@ -1,6 +1,6 @@
 # Proactive Reporting — Change log
 
-Changes on branch `quarters-licence-search-access`, compared with `main` (`9857180`, "Expand activity logging and add admin log export"). Last updated 2026-12-14.
+Changes on branch `quarters-licence-search-access`, compared with `main` (`9857180`, "Expand activity logging and add admin log export"). Last updated 2026-12-18.
 
 **Before you deploy:** restart the app on the server and read [Upgrade notes](#upgrade-notes). The server loads the Python code and the page templates only when it starts.
 
@@ -306,7 +306,7 @@ Changes on branch `quarters-licence-search-access`, compared with `main` (`98571
 - **The difference from clearing the query:** clearing the query removes the database records; stopping keeps them.
 - **Where to read more:** `docs/database-connection.md` §6.
 
-## 14. Survey departments: Economic and Social (2026-12-07 / 08; the Home panel per department and the real LFS details still to come)
+## 14. Survey departments: Economic and Social (2026-12-07 / 08; the real LFS details still to come)
 
 The tool is being widened from the economic surveys (QES, FDI) to the social ones, starting with the Labour Force Survey (LFS). Economic surveys know their units by **Frame ID**, social surveys by **Sample ID**.
 
@@ -334,6 +334,7 @@ The approved refactor (`ARCHITECTURE_REVIEW.md`, `EXTENSION_PLAN.md`), one phase
 5. **QES query: add the revenue, cost, inventory and comment columns** when the QES database import comes back (it is paused; see [QES database import paused](#qes-database-import-paused-from-2026-10-28), which has the whole query). In Admin → Database connection, add `T_3_TOTAL, T_4_COST_OF_SALES, T_5_TOTAL_BEGINNING, T_5_TOTAL_END, COMMENT_T_3, COMMENT_T_4, COMMENT_T_5` to the QES query, then Save and Import now. Without them, Q3 2026 has no Total revenue, Operations cost or inventory (Total production and Profit use them) and no comments, because Q3 comes from the database only. Test query lists any of them still missing.
 
 6. **Survey departments and LFS pages (2026-12-08):** no database change and nothing to upload. After the restart the menu shows **Economic Surveys** and **Social Surveys** in place of the QES / FDI tabs; Admin's uploads and imports are grouped by department; Action logs have Department and Survey filters. LFS stays switched off: no LFS upload or import, and its **Validation** and **Comparison** pages open for admins only (Social Surveys → LFS), showing "No LFS data yet" — they are built on placeholder columns and draft rules until the real LFS columns arrive.
+7. **Integration of 2026-12-18:** no database change and nothing to upload. After the restart, Home's access panel is grouped by department (step 6, section 14); unused code is gone (section 15); and LFS database imports will be kept once LFS is switched on (F11; nothing changes while it is off). The code that ran before is tagged `backup/live-before-final` (`ba33fec`), and a bundle of every branch and tag is in `G:\backups\proactive_2026-12-18.bundle`.
 
 ## QES database import paused (from 2026-10-28)
 
