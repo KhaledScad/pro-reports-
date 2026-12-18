@@ -206,6 +206,16 @@ p.muted, .muted { color: var(--muted); }
 .accent-card { background: var(--accent-surface); border-color: var(--brand-light); }
 
 .access-project { border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+/* Home: the access panel by department; a long ID list's search and "Show all" */
+.home-dept { margin-top: 16px; }
+.home-dept-title { margin: 0 0 10px; font-size: 16px; font-weight: 800; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+.home-updated { margin: 8px 0 0; }
+.id-finder .id-search { max-width: 280px; }
+.id-finder .id-search-none { margin: 6px 0 0; }
+.id-all { margin-top: 8px; }
+.id-all > summary { cursor: pointer; font-weight: 700; font-size: 13px; }
+.id-all .chip-list { margin-top: 8px; }
+.chip[hidden] { display: none; }
 .access-project-head { display: flex; flex-direction: column; gap: 2px; margin-bottom: 10px; }
 .chip-label { font-size: 12px; color: var(--muted); font-weight: 700; margin: 12px 0 6px; }
 .chip-list { display: flex; flex-wrap: wrap; gap: 6px; max-height: 140px; overflow: auto; }

@@ -12,35 +12,85 @@
     {% if person.job %} &middot; {{ t('job') }}: {{ person.job }}{% endif %}
   </p>
 
-  <div class="grid grid-2" style="margin-top:14px;">
-    {% for a in access %}
-    <div class="access-project">
-      <div class="access-project-head">
-        <strong>{{ t('project') }}: {{ a.type }}</strong>
-        <span class="muted small">{{ a.label }}</span>
+  {# By department (app.dashboard): each survey with the IDs this person can open — Frame IDs, or Sample IDs
+     for a social survey — and when its data last came in; a department with none says why its tab is hidden. #}
+  {% set whose = '_team' if person.authorization == 'CONTROLLER' else ('_all' if person.authorization in ('ADMIN', 'SUPERVISOR') else '') %}
+  {% for d in home_departments %}
+  <div class="home-dept" data-department="{{ d.department.code }}">
+    <h4 class="home-dept-title">{{ d.department.label(lang) }}</h4>
+    {% if d.tab_hidden %}
+    <p class="muted small" style="margin:0;">{{ t('home_dept_hidden').replace('{ids}', d.id_field.plural(lang)).replace('{department}', d.department.label(lang)) }}</p>
+    {% else %}
+    <div class="grid grid-2">
+      {% for a in d.entries %}
+      <div class="access-project">
+        <div class="access-project-head">
+          <strong>{{ t('project') }}: {{ a.survey.code }}</strong>
+          <span class="muted small">{{ a.survey.label(lang) }}</span>
+        </div>
+        {% if a.setup %}
+        <p style="margin:0;"><span class="pill">{{ a.survey.code }}: {{ t('dept_setup_in_progress') }}</span></p>
+        <p class="muted small" style="margin-bottom:0;">{{ t('home_setup_ids').replace('{ids}', a.id_field.plural(lang)) }}</p>
+        {% else %}
+        <div class="inline-actions">
+          {% if a.pages.calculations %}<a class="btn small" href="/survey/{{ a.type|lower }}">{{ t('calculations') }}</a>{% endif %}
+          {% if a.pages.comparison %}<a class="btn small ghost" href="/compare/{{ a.type|lower }}">{{ t('comparison') }}</a>{% endif %}
+        </div>
+        <p class="muted small home-updated">{% if a.updated %}{{ t('home_updated') }}: {{ a.updated.time|uae_time }} &middot; {{ t('home_updated_' ~ a.updated.via) }}{% else %}{{ t('home_updated_never') }}{% endif %}</p>
+        {% set ids = a.id_field.code ~ 's' %}
+        <div class="chip-label">
+          {% if a.period %}{{ t('assigned_' ~ ids ~ whose ~ '_in') }} {{ a.period|period_label(lang) }}{% else %}{{ t('assigned_' ~ ids ~ whose) }}{% endif %}
+          ({% if a.masked %}<span class="restricted">●●●●</span>{% else %}{{ a.frame_ids|length }}{% endif %})
+        </div>
+        {% if a.masked %}
+        <p class="muted small">{{ t('vis_list_restricted') }}</p>
+        {% elif a.frame_ids|length > home_ids_inline %}
+        {# A long list: its count above, then a search, and every ID under "Show all". #}
+        <div class="id-finder">
+          <input type="search" class="id-search" autocomplete="off" placeholder="{{ t('home_ids_search').replace('{ids}', a.id_field.plural(lang)) }}"
+                 aria-label="{{ t('home_ids_search').replace('{ids}', a.id_field.plural(lang)) }}" />
+          <p class="muted small id-search-none" hidden>{{ t('home_ids_no_match') }}</p>
+          <details class="id-all">
+            <summary>{{ t('home_ids_show_all').replace('{n}', a.frame_ids|length|string) }}</summary>
+            <div class="chip-list">
+              {% for f in a.frame_ids %}<span class="chip">{{ f }}</span>{% endfor %}
+            </div>
+          </details>
+        </div>
+        {% elif a.frame_ids %}
+        <div class="chip-list">
+          {% for f in a.frame_ids %}<span class="chip">{{ f }}</span>{% endfor %}
+        </div>
+        {% else %}
+        <p class="muted small">{{ t('no_' ~ ids ~ whose) }}</p>
+        {% endif %}
+        {% endif %}
       </div>
-      <div class="inline-actions">
-        {% if a.pages.calculations %}<a class="btn small" href="/survey/{{ a.type|lower }}">{{ t('calculations') }}</a>{% endif %}
-        {% if a.pages.comparison %}<a class="btn small ghost" href="/compare/{{ a.type|lower }}">{{ t('comparison') }}</a>{% endif %}
-      </div>
-      {% set team = '_team' if person.authorization == 'CONTROLLER' else ('_all' if person.authorization in ('ADMIN', 'SUPERVISOR') else '') %}
-      <div class="chip-label">
-        {% if a.period %}{{ t('assigned_frame_ids' ~ team ~ '_in') }} {{ a.period|period_label(lang) }}{% else %}{{ t('assigned_frame_ids' ~ team) }}{% endif %}
-        ({% if a.masked %}<span class="restricted">●●●●</span>{% else %}{{ a.frame_ids|length }}{% endif %})
-      </div>
-      {% if a.masked %}
-      <p class="muted small">{{ t('vis_list_restricted') }}</p>
-      {% elif a.frame_ids %}
-      <div class="chip-list">
-        {% for f in a.frame_ids %}<span class="chip">{{ f }}</span>{% endfor %}
-      </div>
-      {% else %}
-      <p class="muted small">{{ t('no_frame_ids' ~ team) }}</p>
-      {% endif %}
+      {% endfor %}
     </div>
-    {% endfor %}
+    {% endif %}
   </div>
+  {% endfor %}
 </div>
+<script>
+(function () {
+  // Home: typing in a long ID list's search box shows only the IDs that contain it, and opens the list.
+  document.querySelectorAll(".id-finder").forEach(function (finder) {
+    var box = finder.querySelector(".id-search"), all = finder.querySelector(".id-all");
+    var none = finder.querySelector(".id-search-none"), chips = finder.querySelectorAll(".chip");
+    box.addEventListener("input", function () {
+      var text = box.value.trim().toLowerCase(), found = 0;
+      chips.forEach(function (chip) {
+        var match = !text || chip.textContent.toLowerCase().indexOf(text) !== -1;
+        chip.hidden = !match;
+        if (match) found += 1;
+      });
+      if (text) all.open = true;
+      none.hidden = !text || found > 0;
+    });
+  });
+})();
+</script>
 
 {% if team is not none %}
 <div class="card" id="team">
@@ -50,7 +100,7 @@
   <div class="table-wrap">
     <table>
       <thead><tr><th>{{ t('name') }}</th><th>{{ t('username') }}</th><th>{{ t('job') }}</th>
-        {% for a in access %}<th>{{ a.type }} {{ t('frame_ids') }}{% if a.period %}<div class="muted small">{{ a.period|period_label(lang) }}</div>{% endif %}</th>{% endfor %}</tr></thead>
+        {% for a in access %}<th>{{ a.type }} {{ a.id_field.plural(lang) }}{% if a.period %}<div class="muted small">{{ a.period|period_label(lang) }}</div>{% endif %}</th>{% endfor %}</tr></thead>
       <tbody>
         {% for m in team %}
         <tr><td>{{ m.name or '-' }}</td><td>{{ m.username }}</td><td>{{ m.job or '-' }}</td>

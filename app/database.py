@@ -1487,6 +1487,16 @@ def last_load(survey_type: str, database: bool | None = None) -> tuple[str, str]
     return (row["source_file"] or "", row["uploaded_at"] or "") if row else ("", "")
 
 
+def latest_load_time(survey_type: str, database: bool) -> str:
+    """When the newest records of one part of `survey_type` came in (UTC ISO):
+    of its database import, or of its Excel upload (the whole file or one
+    quarter on its own); "" if that part is empty."""
+    where, params = _part(database)
+    with get_conn(survey_type) as conn:
+        row = conn.execute(f"SELECT MAX(uploaded_at) AS t FROM records WHERE {where}", params).fetchone()
+    return (row["t"] or "") if row else ""
+
+
 def annual_isic_by_frame(source: str, frame_id: str) -> dict:
     """Merged {YYYY}_ISIC4 wide-column data for one Frame ID from an annual
     ISIC source (AES/FIS) — empty dict if nothing was uploaded for it."""

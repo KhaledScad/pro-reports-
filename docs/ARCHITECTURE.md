@@ -75,7 +75,7 @@ The code lives in the shared folder `G:\proactive_reporting_app` and runs on one
 | Page | Route | Who |
 |---|---|---|
 | Sign in / out | `/login`, `/logout` | everyone |
-| Home | `/dashboard` | signed-in users: their current-quarter Frame IDs (supervisors and admins: every Frame ID of the database import) |
+| Home | `/dashboard` | signed-in users: their access panel, by department, with the same surveys as the menu's tabs (`app.department_entries`): each survey's current-quarter IDs they can open — Frame IDs, or Sample IDs for a social survey (supervisors and admins: every ID of the database import) —, its count first and, past `HOME_IDS_INLINE`, a search and "Show all"; when its data last came in (`app.latest_update`: the newer of the latest Excel upload and the latest database import, UAE time); and, for a department with none, why its tab is hidden |
 | Calculation | `/survey/qes`, `/survey/fdi` | Frame IDs the user can open |
 | Comparison | `/compare/qes`, `/compare/fdi` | Frame IDs the user can open |
 | Economic Surveys, Social Surveys | `/surveys/economic`, `/surveys/social` | signed-in users: the department's surveys they have IDs in (Data visibility allowing), with the count; the menu's tab shows only with one. Admins: every survey, and those still being set up (LFS) |
