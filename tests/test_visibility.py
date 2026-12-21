@@ -1,6 +1,7 @@
 """Admin -> Data visibility: the rules, their precedence, and — on the real
 pages, with the dummy data — that hidden data never reaches the browser.
 Also Admin -> Database connection -> Stop importing."""
+import re
 from unittest import mock
 
 from tests import support
@@ -236,7 +237,12 @@ class AdminCard(support.GoldenTestCase):
         steps["audit"] = [[a["action"], a["rule_id"], a["admin_username"], bool(a["old_value"]), bool(a["new_value"])]
                           for a in db.visibility_audit()]
         steps["logs"] = [e["action"] for e in db.all_logs() if e["action"].startswith("VISIBILITY")]
-        card = support.page(self.admin, "/admin?section=visibility&vis_role=USER")["text"]
+        html = self.admin.get("/admin?section=visibility&vis_role=USER").text
+        tabs = re.search(r'(?s)<div class="admin-tabs".*?</div>', html)[0]
+        self.assertEqual(support.visible_text(tabs), ["Info", "Data", "Users", "Logs"])
+        # The whole page but that row of tabs, whose "Users" is not one of the card's.
+        card = support.visible_text(html.replace(tabs, "", 1))
+        self.assertEqual(len(card), len(support.visible_text(html)) - 4)  # nothing else is left out
         steps["card lines"] = [line for line in card if "Revenue" in line or "Removed" in line or "Users" == line]
         self.assertGolden("visibility_admin_steps", steps)
 

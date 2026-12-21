@@ -2,11 +2,35 @@
 {% block title %}{{ t('admin_panel') }} - {{ t('app_title') }}{% endblock %}
 {% block content %}
 <h2>{{ t('admin_panel') }}</h2>
+
+{# What the action just finished reports. #}
+{% macro action_notice() %}
+{% if message %}<div class="notice ok" data-notice>{{ message }}</div>{% endif %}
+{% if error %}<div class="notice bad" data-notice>{{ error }}</div>{% endif %}
+{% endmacro %}
+{# The tabs: Info, Data, Users, Logs; inside Data, the database connection and the departments,
+   then a department's surveys (survey registry). Each one is a link to its own address
+   (/admin?tab=data&survey=qes), which admin_tabs.py reads. Every card is on the page: those of
+   the tabs not open are hidden, and the script at the end opens a tab without loading the page
+   again. data-tab / data-surveys: the tab, and inside Data the surveys, a link, a row of links or
+   a panel belongs to ("" is the database connection). #}
+{% macro at(tab, surveys) %}data-tab="{{ tab }}"{% if surveys is not none %} data-surveys="{{ surveys|join(' ') }}"{% endif %}{% endmacro %}
+{% macro tab_link(label, tab, surveys=none, hint='') %}
+<a href="{{ tab_url(tab, surveys[0] if surveys else '') }}{{ tab_filters.get(tab, '') }}" {{ at(tab, surveys) }} {{ 'aria-current="page"'|safe if tab == open_tab and (surveys is none or open_survey in surveys) }}>{{ label }}{% if hint %} <span class="tab-hint">{{ hint }}</span>{% endif %}</a>
+{% endmacro %}
+{% macro panel(tab, surveys=none) %}{{ at(tab, surveys) }} {{ 'hidden' if tab != open_tab or (surveys is not none and open_survey not in surveys) }}{% endmacro %}
+<div class="admin-tabs" role="navigation" aria-label="{{ t('admin_panel') }}">
+{{ tab_link(t('admin_tab_info'), 'info') }}
+{{ tab_link(t('admin_tab_data'), 'data') }}
+{{ tab_link(t('users'), 'users') }}
+{{ tab_link(t('admin_tab_logs'), 'logs') }}
+</div>
 {% if section not in ('users', 'database', 'controllers', 'assignments', 'framemap', 'disclaimers', 'visibility') %}
-{% if message %}<div class="notice ok">{{ message }}</div>{% endif %}
-{% if error %}<div class="notice bad">{{ error }}</div>{% endif %}
+{{ action_notice() }}
 {% endif %}
 
+{# ---------------------------------------------------------------- Info #}
+<div class="admin-panel" {{ panel('info') }}>
 {# Admin -> Disclaimers: messages at the top of pages, each for the roles and pages picked
    (disclaimers.py). One message box holds the English and the Arabic; every line shows in
    its own direction. #}
@@ -60,8 +84,7 @@
   <h3 style="margin:0;">{{ t('disclaimers_title') }} <span class="muted small">({{ disclaimer_list|length }})</span></h3>
   <p class="muted small" style="margin:6px 0 0;">{{ t('disclaimers_intro') }}</p>
   {% if section == 'disclaimers' %}
-  {% if message %}<div class="notice ok">{{ message }}</div>{% endif %}
-  {% if error %}<div class="notice bad">{{ error }}</div>{% endif %}
+  {{ action_notice() }}
   {% endif %}
   {% for d in disclaimer_list %}{{ disclaimer_form(d) }}{% else %}<p class="muted small" style="margin:12px 0 0;">{{ t('disclaimer_none') }}</p>{% endfor %}
   {{ disclaimer_form(none) }}
@@ -102,7 +125,9 @@
 </script>
 
 {% include "_feedback_admin.html" %}
+</div>
 
+{# ---------------------------------------------------------------- Data #}
 {# Admin -> a survey registered but not switched on yet (app.admin_departments): no upload or import slot. #}
 {% macro setup_slot(s, note_key, cls) %}
 <div class="{{ cls }} dept-setup">
@@ -111,29 +136,9 @@
   <p class="muted small" style="margin:6px 0 0;">{{ t(note_key) }}</p>
 </div>
 {% endmacro %}
-{# One collapsible section per department (survey registry); open or closed as this browser last left
-   it (the script after the database card), open without browser storage. #}
-{% macro dept_summary(g) %}
-<summary><span class="dept-section-title">{{ g.department.label(lang) }}</span>
-  <span class="muted small">{{ (g.surveys + g.references + g.setup|map(attribute='code')|list)|join(' · ') }}</span></summary>
-{% endmacro %}
-<div class="grid grid-2">
-  <div class="card upload-card">
-    <h3>{{ t('account_db') }}</h3>
-    <p class="muted">{{ t('account_db_text') }}</p>
-    <form method="post" action="/admin/upload/accounts/preview" enctype="multipart/form-data">
-      <input type="file" name="file" accept=".xlsx,.xls" required />
-      <button type="submit" class="btn" style="margin-top:10px;">{{ t('next_choose_sheet') }}</button>
-    </form>
-  </div>
-</div>
-
-{% for g in admin_departments %}
-<details class="dept-section" id="uploads-{{ g.department.code }}" data-remember="uploads-{{ g.department.code }}" open>
-{{ dept_summary(g) }}
-{% if g.surveys %}
-<div class="grid grid-2">
-  {% for tp in g.surveys %}
+{# One survey: its Excel upload, its database import and, for establishments, its Frame ID map (old -> new).
+   data-anchor: the names older links gave these cards when a department shared them. #}
+{% macro upload_card(tp) %}
   <div class="card upload-card">
     <h3>{{ tp }} <span class="muted small">({{ counts[tp] }} {{ t('records_loaded') }}{% if database_counts[tp] %} &middot; {{ database_counts[tp] }} {{ t('records_from_database') }}{% endif %})</span></h3>
     <p class="muted">{{ survey_labels[tp] }}</p>
@@ -159,16 +164,11 @@
     {% endfor %}
     {% endif %}
     <a class="btn ghost small" style="margin-top:8px;" href="/admin/variables/{{ tp|lower }}.xlsx">{{ t('download_variable_reference') }}</a>
+    <p class="muted small">{{ t('survey_data_text') }}</p>
+    <p class="muted small">{{ t('variable_reference_hint') }}</p>
   </div>
-  {% endfor %}
-</div>
-<p class="muted small">{{ t('survey_data_text') }}</p>
-<p class="muted small">{{ t('variable_reference_hint') }}</p>
-{% endif %}
-
-{% if g.references %}
-<div class="grid grid-2" style="margin-top:12px;">
-  {% for tp in g.references %}
+{% endmacro %}
+{% macro reference_card(tp) %}
   <div class="card upload-card">
     <h3>{{ tp }} <span class="muted small">({{ annual_isic_counts[tp] }} {{ t('records_loaded') }}{% if database_counts[tp] %} &middot; {{ database_counts[tp] }} {{ t('records_from_database') }}{% endif %})</span></h3>
     <p class="muted">{{ t('annual_isic_' + tp|lower + '_upload_text') }}</p>
@@ -176,116 +176,87 @@
       <input type="file" name="file" accept=".xlsx,.xls" required />
       <button type="submit" class="btn" style="margin-top:10px;">{{ t('next_choose_sheet') }}</button>
     </form>
+    <p class="muted small">{{ t('annual_isic_upload_hint') }}</p>
   </div>
-  {% endfor %}
-</div>
-<p class="muted small">{{ t('annual_isic_upload_hint') }}</p>
-{% endif %}
-
-{# The Frame ID map (old -> new): establishment surveys only, so never in Social. #}
-{% if g.frame_maps %}
-<div class="card" id="framemap" style="margin-top:12px;">
-  <h3>{{ t('map_title') }}</h3>
-  <p class="muted">{{ t('map_intro') }}</p>
-  {% if section == 'framemap' %}
-  {% if message %}<div class="notice ok">{{ message }}</div>{% endif %}
-  {% if error %}<div class="notice bad">{{ error }}</div>{% endif %}
-  {% endif %}
-  <div class="grid grid-2">
-    {% for tp in g.frame_maps %}
-    {% set m = frame_maps[tp] %}
-    <div style="border:1px solid var(--border); border-radius:12px; padding:12px 14px; background:var(--surface-2);">
-      <h4 style="margin:0 0 6px;">{{ tp }}</h4>
-      {% if m %}
-      <p class="small" style="margin:0;"><strong class="positive">{{ t('assign_active') }}</strong>:
-        {{ m.pairs }} {{ t('map_pairs') }} &middot; {{ m.found }} {{ t('map_found') }}</p>
-      <p class="muted small" style="margin:2px 0 0;">{{ m.meta.file }}{% if m.meta.time %} &middot; {{ m.meta.time|uae_time }}{% endif %}{% if m.meta.by %} &middot; {{ m.meta.by }}{% endif %}</p>
-      {% if m.not_in_data %}<p class="muted small" style="margin:6px 0 0;">{{ t('map_not_in_data') }} ({{ m.not_in_data|length }}): {{ m.not_in_data[:10]|join(', ') }}{% if m.not_in_data|length > 10 %} &hellip;{% endif %}</p>{% endif %}
-      {% if m.meta.conflicts %}<p class="small negative" style="margin:6px 0 0;">{{ t('map_conflicts') }} ({{ m.meta.conflicts|length }}): {{ m.meta.conflicts[:10]|join(', ') }}{% if m.meta.conflicts|length > 10 %} &hellip;{% endif %}</p>{% endif %}
-      {% if m.both %}<p class="muted small" style="margin:6px 0 0;">{{ t('map_both') }} ({{ m.both|length }}): {{ m.both[:10]|join(', ') }}{% if m.both|length > 10 %} &hellip;{% endif %}</p>{% endif %}
-      <form method="post" action="/admin/frame-map/{{ tp|lower }}/clear" style="margin:8px 0 0;"
-            onsubmit='return confirm({{ t("map_remove_confirm").replace("{kind}", tp)|tojson }});'>
-        <button type="submit" class="btn ghost small">{{ t('assign_remove') }}</button>
-      </form>
-      {% else %}
-      <p class="muted small" style="margin:0;">{{ t('map_none') }}</p>
-      {% endif %}
-      <form method="post" action="/admin/upload/map_{{ tp|lower }}/preview" enctype="multipart/form-data" style="margin-top:10px;">
-        <input type="file" name="file" accept=".xlsx,.xls" required />
-        <button type="submit" class="btn small" style="margin-top:8px;">{{ t('map_upload') }}</button>
-      </form>
+{% endmacro %}
+{% macro import_card(tp, department) %}
+{% set d = database.by_kind[tp] %}
+  <div class="card" id="database-{{ tp|lower }}">
+    <div class="card-head">
+      <h3>{{ tp }} &mdash; {{ t('admin_db_import') }}</h3>
+      <a class="btn ghost small" href="/admin/import-history?survey={{ tp }}">{{ t('import_history_open') }}</a>
     </div>
-    {% endfor %}
+    {% if section == 'database' and open_survey == tp|lower %}{{ action_notice() }}{% endif %}
+    <form method="post" action="/admin/database/{{ d.kind|lower }}" class="field" style="padding:12px 14px;">
+      <label for="query_{{ d.kind }}" style="margin-top:0;">{{ d.kind }} &mdash; {{ t('db_query_label') }}
+        <span class="pill {{ '' if d.stopped else 'pill-active' }}">{{ t('db_import_state_stopped') if d.stopped else t('db_import_state_on') }}</span></label>
+      <textarea id="query_{{ d.kind }}" name="query" rows="4" spellcheck="false"
+                placeholder="SELECT * FROM {{ d.kind }}_SURVEY_VIEW">{{ d.query }}</textarea>
+      <span class="sub" style="margin-top:6px;">{{ t('db_loaded_now') }}: {% for source, at in d.loaded %}{% if not loop.first %} + {% endif %}{{ source or '-' }}{% if at %} &middot; {{ at|uae_time }}{% endif %}{% else %}-{% endfor %}</span>
+      {% if d.status %}<span class="sub {{ 'positive' if d.status.ok else 'negative' }}">{{ department.label(lang) }} &middot; {{ d.kind }} &mdash; {{ t('db_last_import') }} {{ d.status.time|uae_time }}: {{ d.status.message }}</span>{% endif %}
+      <div class="inline-actions" style="margin-top:8px;">
+        <button type="submit" class="btn ghost small" name="action" value="save">{{ t('db_save_query') }}</button>
+        <button type="submit" class="btn ghost small" name="action" value="preview">{{ t('db_preview') }}</button>
+        <button type="submit" class="btn small" name="action" value="import" {{ 'disabled' if d.stopped }}
+                onclick='return confirm({{ t("db_import_confirm").replace("{kind}", d.kind)|tojson }});'>{{ t('db_import') }}</button>
+        <button type="submit" class="btn ghost small {{ '' if d.stopped else 'danger' }}" formaction="/admin/database/{{ d.kind|lower }}/importing"
+                name="on" value="{{ '1' if d.stopped else '0' }}"
+                {% if not d.stopped %}onclick='return confirm({{ t("db_stop_confirm").replace("{kind}", d.kind)|tojson }});'{% endif %}>{{ t('db_resume') if d.stopped else t('db_stop') }}</button>
+      </div>
+    </form>
+    <p class="muted small">{{ t('admin_query_help') }}</p>
+    <p class="muted small">{{ t('db_stop_hint') }}</p>
   </div>
+{% endmacro %}
+{% macro frame_map_card(tp) %}
+{% set m = frame_maps[tp] %}
+  <div class="card" id="framemap-{{ tp|lower }}" data-anchor="framemap">
+    <h3>{{ tp }} &mdash; {{ t('map_title') }}</h3>
+    <p class="muted">{{ t('map_intro') }}</p>
+    {% if section == 'framemap' and open_survey == tp|lower %}{{ action_notice() }}{% endif %}
+    {% if m %}
+    <p class="small" style="margin:0;"><strong class="positive">{{ t('assign_active') }}</strong>:
+      {{ m.pairs }} {{ t('map_pairs') }} &middot; {{ m.found }} {{ t('map_found') }}</p>
+    <p class="muted small" style="margin:2px 0 0;">{{ m.meta.file }}{% if m.meta.time %} &middot; {{ m.meta.time|uae_time }}{% endif %}{% if m.meta.by %} &middot; {{ m.meta.by }}{% endif %}</p>
+    {% if m.not_in_data %}<p class="muted small" style="margin:6px 0 0;">{{ t('map_not_in_data') }} ({{ m.not_in_data|length }}): {{ m.not_in_data[:10]|join(', ') }}{% if m.not_in_data|length > 10 %} &hellip;{% endif %}</p>{% endif %}
+    {% if m.meta.conflicts %}<p class="small negative" style="margin:6px 0 0;">{{ t('map_conflicts') }} ({{ m.meta.conflicts|length }}): {{ m.meta.conflicts[:10]|join(', ') }}{% if m.meta.conflicts|length > 10 %} &hellip;{% endif %}</p>{% endif %}
+    {% if m.both %}<p class="muted small" style="margin:6px 0 0;">{{ t('map_both') }} ({{ m.both|length }}): {{ m.both[:10]|join(', ') }}{% if m.both|length > 10 %} &hellip;{% endif %}</p>{% endif %}
+    <form method="post" action="/admin/frame-map/{{ tp|lower }}/clear" style="margin:8px 0 0;"
+          onsubmit='return confirm({{ t("map_remove_confirm").replace("{kind}", tp)|tojson }});'>
+      <button type="submit" class="btn ghost small">{{ t('assign_remove') }}</button>
+    </form>
+    {% else %}
+    <p class="muted small" style="margin:0;">{{ t('map_none') }}</p>
+    {% endif %}
+    <form method="post" action="/admin/upload/map_{{ tp|lower }}/preview" enctype="multipart/form-data" style="margin-top:10px;">
+      <input type="file" name="file" accept=".xlsx,.xls" required />
+      <button type="submit" class="btn small" style="margin-top:8px;">{{ t('map_upload') }}</button>
+    </form>
+  </div>
+{% endmacro %}
+<div class="admin-panel" {{ panel('data') }}>
+<div class="admin-subtabs" role="navigation" aria-label="{{ t('admin_tab_data') }}">
+{{ tab_link(t('admin_tab_connection'), 'data', ['']) }}
+{% for g in admin_departments %}
+{{ tab_link(g.department.label(lang), 'data', g.tabs) }}
+{% endfor %}
 </div>
-{% endif %}
-
-{% if g.setup %}
-<div class="grid grid-2">
-  {% for s in g.setup %}{{ setup_slot(s, 'admin_setup_no_upload', 'card upload-card') }}{% endfor %}
+{% for g in admin_departments %}
+<div class="admin-subtabs admin-surveys" role="navigation" aria-label="{{ g.department.label(lang) }}" {{ panel('data', g.tabs) }}>
+{% for code in g.tabs %}
+{{ tab_link(code|upper, 'data', [code], t('admin_tab_reference') if code|upper in g.references else '') }}
+{% endfor %}
 </div>
-{% endif %}
-</details>
 {% endfor %}
 
-<div class="card" id="assignments" style="margin-top:20px;">
-  <h3>{{ t('assign_title') }}</h3>
-  <p class="muted">{{ t('assign_intro') }}</p>
-  {% if section == 'assignments' %}
-  {% if message %}<div class="notice ok">{{ message }}</div>{% endif %}
-  {% if error %}<div class="notice bad">{{ error }}</div>{% endif %}
-  {% endif %}
-  <div class="grid grid-2">
-    {% for tp in survey_types %}
-    {% set s = assignment_lists[tp] %}
-    <div style="border:1px solid var(--border); border-radius:12px; padding:12px 14px; background:var(--surface-2);">
-      <h4 style="margin:0 0 6px;">{{ tp }}</h4>
-      {% if s %}
-      <p class="small" style="margin:0;"><strong class="positive">{{ t('assign_active') }}</strong>:
-        {{ s.auditors|length }} {{ t('assign_auditors') }} &middot; {{ s.frames }} {{ t('frame_ids') }}</p>
-      <p class="muted small" style="margin:2px 0 0;">{{ s.meta.file }}{% if s.meta.time %} &middot; {{ s.meta.time|uae_time }}{% endif %}{% if s.meta.by %} &middot; {{ s.meta.by }}{% endif %}</p>
-      {% if s.not_in_data %}<p class="small negative" style="margin:6px 0 0;">{{ t('assign_not_in_data') }} ({{ s.not_in_data|length }}): {{ s.not_in_data[:10]|join(', ') }}{% if s.not_in_data|length > 10 %} &hellip;{% endif %}</p>{% endif %}
-      {% if s.unassigned %}<p class="small negative" style="margin:6px 0 0;">{{ t('assign_unassigned') }}: {{ s.unassigned }}</p>{% endif %}
-      {% if s.no_account %}<p class="small negative" style="margin:6px 0 0;">{{ t('assign_no_account') }}: {{ s.no_account|map(attribute='username')|join(', ') }}</p>{% endif %}
-      {% if s.shared %}<p class="muted small" style="margin:6px 0 0;">{{ t('assign_shared') }} ({{ s.shared|length }}): {{ s.shared[:10]|join(', ') }}{% if s.shared|length > 10 %} &hellip;{% endif %}</p>{% endif %}
-      <details style="margin-top:8px;">
-        <summary style="cursor:pointer;" class="small">{{ t('assign_show_list') }}</summary>
-        <div class="table-wrap" style="max-height:260px; margin-top:6px;">
-          <table>
-            <thead><tr><th>{{ t('name') }}</th><th>{{ t('username') }}</th><th>{{ t('frame_ids') }}</th></tr></thead>
-            <tbody>{% for a in s.auditors %}<tr><td>{{ a.name or '-' }}</td><td>{{ a.username }}</td><td>{{ a.frames|length }}</td></tr>{% endfor %}</tbody>
-          </table>
-        </div>
-      </details>
-      <div class="inline-actions" style="margin-top:8px;">
-        <a class="btn ghost small" href="/admin/assignments/{{ tp|lower }}.xlsx">{{ t('assign_download') }}</a>
-        <form method="post" action="/admin/assignments/{{ tp|lower }}/clear" style="margin:0;"
-              onsubmit='return confirm({{ t("assign_remove_confirm").replace("{kind}", tp)|tojson }});'>
-          <button type="submit" class="btn ghost small">{{ t('assign_remove') }}</button>
-        </form>
-      </div>
-      {% else %}
-      <p class="muted small" style="margin:0;">{{ t('assign_none') }}</p>
-      {% endif %}
-      <form method="post" action="/admin/upload/assign_{{ tp|lower }}/preview" enctype="multipart/form-data" style="margin-top:10px;">
-        <input type="file" name="file" accept=".xlsx,.xls" required />
-        <button type="submit" class="btn small" style="margin-top:8px;">{{ t('assign_upload') }}</button>
-      </form>
-    </div>
-    {% endfor %}
-  </div>
-</div>
-
-<div class="card" id="database" style="margin-top:20px;">
-  <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
-    <h3 style="margin:0;">{{ t('db_title') }}</h3>
+<div {{ panel('data', ['']) }}>
+<div class="card" id="database">
+  <div class="card-head">
+    <h3>{{ t('db_title') }}</h3>
     <a class="btn ghost small" href="/admin/import-history">{{ t('import_history_open') }}</a>
   </div>
   <p class="muted">{{ t('db_intro') }}</p>
-  {% if section == 'database' %}
-  {% if message %}<div class="notice ok">{{ message }}</div>{% endif %}
-  {% if error %}<div class="notice bad">{{ error }}</div>{% endif %}
-  {% endif %}
+  {% if section == 'database' and not open_survey %}{{ action_notice() }}{% endif %}
   <form method="post" action="/admin/database" autocomplete="off">
     <div class="grid grid-2" style="gap:0 16px;">
       <div><label for="db_url">{{ t('db_url') }}</label>
@@ -312,7 +283,7 @@
     </div>
   </form>
 
-  <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin:22px 0 6px;">
+  <div class="card-head" style="margin-top:22px;">
     <h4 style="margin:0;">{{ t('db_queries_title') }}</h4>
     {# Stop importing: nothing is imported from the database (by hand or auto-refresh); the queries and the data stay. #}
     <form method="post" action="/admin/database/importing" style="margin:0;"
@@ -321,65 +292,45 @@
       <button type="submit" class="btn small {{ '' if database.all_stopped else 'ghost danger' }}">{{ t('db_resume_all') if database.all_stopped else t('db_stop_all') }}</button>
     </form>
   </div>
+  <p class="muted small">{{ t('admin_queries_hint') }}</p>
   <p class="muted small">{{ t('db_query_hint') }}</p>
   <p class="muted small">{{ t('db_stop_hint') }}</p>
-  {% for g in database.departments %}
-  <details class="dept-section" id="database-{{ g.department.code }}" data-remember="database-{{ g.department.code }}" open>
-  {{ dept_summary(g) }}
-  <div class="grid grid-2">
-    {% for d in g.datasets %}
-    <form method="post" action="/admin/database/{{ d.kind|lower }}" class="field" style="padding:12px 14px;">
-      <label for="query_{{ d.kind }}" style="margin-top:0;">{{ d.kind }} &mdash; {{ t('db_query_label') }}
-        <span class="pill {{ '' if d.stopped else 'pill-active' }}">{{ t('db_import_state_stopped') if d.stopped else t('db_import_state_on') }}</span></label>
-      <textarea id="query_{{ d.kind }}" name="query" rows="4" spellcheck="false"
-                placeholder="SELECT * FROM {{ d.kind }}_SURVEY_VIEW">{{ d.query }}</textarea>
-      <span class="sub" style="margin-top:6px;">{{ t('db_loaded_now') }}: {% for source, at in d.loaded %}{% if not loop.first %} + {% endif %}{{ source or '-' }}{% if at %} &middot; {{ at|uae_time }}{% endif %}{% else %}-{% endfor %}</span>
-      {% if d.status %}<span class="sub {{ 'positive' if d.status.ok else 'negative' }}">{{ g.department.label(lang) }} &middot; {{ d.kind }} &mdash; {{ t('db_last_import') }} {{ d.status.time|uae_time }}: {{ d.status.message }}</span>{% endif %}
-      <div class="inline-actions" style="margin-top:8px;">
-        <button type="submit" class="btn ghost small" name="action" value="save">{{ t('db_save_query') }}</button>
-        <button type="submit" class="btn ghost small" name="action" value="preview">{{ t('db_preview') }}</button>
-        <button type="submit" class="btn small" name="action" value="import" {{ 'disabled' if d.stopped }}
-                onclick='return confirm({{ t("db_import_confirm").replace("{kind}", d.kind)|tojson }});'>{{ t('db_import') }}</button>
-        <button type="submit" class="btn ghost small {{ '' if d.stopped else 'danger' }}" formaction="/admin/database/{{ d.kind|lower }}/importing"
-                name="on" value="{{ '1' if d.stopped else '0' }}"
-                {% if not d.stopped %}onclick='return confirm({{ t("db_stop_confirm").replace("{kind}", d.kind)|tojson }});'{% endif %}>{{ t('db_resume') if d.stopped else t('db_stop') }}</button>
-      </div>
-    </form>
-    {% endfor %}
-    {% for s in g.setup %}{{ setup_slot(s, 'admin_setup_no_import', 'field') }}{% endfor %}
-  </div>
-  </details>
-  {% endfor %}
 </div>
-<script>
-(function () {
-  // Admin -> each department's section (uploads, database imports) opens as this browser last
-  // left it. Without browser storage (blocked, private window) every section stays open, and so
-  // does the one the address points into (#framemap after a Frame ID map upload, with its message).
-  var PREFIX = "admin-dept:";
-  var target = window.location.hash ? document.getElementById(window.location.hash.slice(1)) : null;
-  document.querySelectorAll("details.dept-section[data-remember]").forEach(function (section) {
-    var key = PREFIX + section.getAttribute("data-remember");
-    var pointedAt = target && section.contains(target);
-    try { if (!pointedAt && window.localStorage.getItem(key) === "closed") section.open = false; } catch (e) { /* stays open */ }
-    section.addEventListener("toggle", function () {
-      try { window.localStorage.setItem(key, section.open ? "open" : "closed"); } catch (e) { /* not remembered */ }
-    });
-  });
-})();
-</script>
+</div>
 
-<div class="card" id="users" style="margin-top:20px;">
+{% for g in admin_departments %}
+{% for code in g.tabs %}
+{% set tp = code|upper %}
+<div {{ panel('data', [code]) }}>
+{% if tp in g.surveys or tp in g.references %}
+<div class="grid grid-2 survey-cards" {% if loop.first %}data-anchor="uploads-{{ g.department.code }} database-{{ g.department.code }}"{% endif %}>
+{{ upload_card(tp) if tp in g.surveys else reference_card(tp) }}
+{{ import_card(tp, g.department) }}
+</div>
+{% if tp in g.frame_maps %}{{ frame_map_card(tp) }}{% endif %}
+{% endif %}
+{% for s in g.setup if s.code == tp %}
+{% if section in ('database', 'framemap') and open_survey == code %}{{ action_notice() }}{% endif %}
+<div class="grid grid-2" data-anchor="uploads-{{ g.department.code }} database-{{ g.department.code }}">
+{{ setup_slot(s, 'admin_setup_no_upload', 'card upload-card') }}
+{{ setup_slot(s, 'admin_setup_no_import', 'card upload-card') }}
+</div>
+{% endfor %}
+</div>
+{% endfor %}
+{% endfor %}
+</div>
+
+{# ---------------------------------------------------------------- Users #}
+<div class="admin-panel" {{ panel('users') }}>
+<div class="card" id="users">
   <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
     <h3 style="margin:0;">{{ t('users') }} (<span id="user-visible-count">{{ users|length }}</span> / {{ users|length }} {{ t('shown') }})</h3>
     <a class="btn ghost small" href="/admin/users/export.xlsx">{{ t('download_users') }}</a>
   </div>
   <p class="muted">{{ t('user_form_text') }}</p>
   <p class="muted small">{{ t('user_status_text') }}</p>
-  {% if section == 'users' %}
-  {% if message %}<div class="notice ok">{{ message }}</div>{% endif %}
-  {% if error %}<div class="notice bad">{{ error }}</div>{% endif %}
-  {% endif %}
+  {% if section == 'users' %}{{ action_notice() }}{% endif %}
   <form id="user-form-new" class="user-form-anchor" method="post" action="/admin/users" autocomplete="off"></form>
   {% for u in users %}
   <form id="user-form-{{ loop.index }}" class="user-form-anchor" method="post" action="/admin/users" autocomplete="off">
@@ -513,115 +464,9 @@
     var saved = localStorage.getItem("userTableHeight");
     if (saved) wrap.style.height = saved;
     new ResizeObserver(function () {
-      localStorage.setItem("userTableHeight", wrap.offsetHeight + "px");
+      if (wrap.offsetHeight) localStorage.setItem("userTableHeight", wrap.offsetHeight + "px");  // 0: its tab is not open
     }).observe(wrap);
   }
-})();
-</script>
-
-<div class="card" id="controllers" style="margin-top:20px;">
-  <h3>{{ t('controller_teams') }}</h3>
-  <p class="muted">{{ t('controller_teams_text') }}</p>
-  {% if section == 'controllers' %}
-  {% if message %}<div class="notice ok">{{ message }}</div>{% endif %}
-  {% if error %}<div class="notice bad">{{ error }}</div>{% endif %}
-  {% endif %}
-  {% for c in controllers %}
-  <details class="controller-team" style="margin-top:10px; border:1px solid var(--border); border-radius:12px; padding:10px 12px; background:var(--surface-2);" {{ 'open' if controllers|length == 1 }}>
-    <summary style="cursor:pointer;"><strong>{{ c.name or c.username }}</strong> <span class="muted small">({{ c.username }})</span>
-      &middot; {{ c.team|length }} {{ t('controller_employees') }}{% if c.team_names %}<span class="muted small" style="display:block; margin-top:4px;">{{ c.team_names|join(', ') }}</span>{% endif %}</summary>
-    <form method="post" action="/admin/controllers/{{ c.username|urlencode }}" style="margin-top:10px;">
-      <label for="team-search-{{ loop.index }}" style="margin-top:0;">{{ t('team_search_label') }}</label>
-      <div style="display:flex; gap:8px; max-width:560px;">
-        <input type="search" id="team-search-{{ loop.index }}" class="team-search combo" list="team-users-{{ loop.index }}" autocomplete="off"
-               placeholder="{{ t('team_search_placeholder') }}" onclick="try { this.showPicker(); } catch (e) {}" />
-        <button type="button" class="btn ghost small team-add" style="flex-shrink:0;">{{ t('team_add') }}</button>
-      </div>
-      <datalist id="team-users-{{ loop.index }}">
-        {% for u in c.candidates %}<option value="{{ u.username }}">{{ u.name or u.username }}{% if u.job %} &middot; {{ u.job }}{% endif %}</option>{% endfor %}
-      </datalist>
-      <p class="muted small team-note" style="margin:6px 0 0;" aria-live="polite"></p>
-      <div class="muted small" style="margin-top:10px; font-weight:700;">{{ t('team_selected') }} (<span class="team-count">0</span>)</div>
-      <div class="team-chips chip-list" style="margin-top:6px;"></div>
-      <div class="team-list" style="max-height:280px; overflow:auto; margin-top:10px; display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:2px 16px;">
-        {% for u in c.candidates %}
-        <label class="radio-row" style="margin:0; font-weight:400;" data-name="{{ u.name or u.username }}"><input type="checkbox" name="members" value="{{ u.username }}" {{ 'checked' if u.username|lower in c.team }}>
-          <span style="font-weight:600;">{{ u.username }}</span> <span class="muted small">{{ u.name }}{% if u.job %} &middot; {{ u.job }}{% endif %}</span></label>
-        {% endfor %}
-      </div>
-      <button type="submit" class="btn small" style="margin-top:10px;">{{ t('save_team') }}</button>
-    </form>
-  </details>
-  {% else %}
-  <p class="muted small">{{ t('controller_none') }}</p>
-  {% endfor %}
-</div>
-{% set team_msgs = {"added": t('team_added'), "already": t('team_already'), "removed": t('team_removed'),
-                     "not_found": t('team_not_found'), "many": t('team_many'), "remove": t('team_remove')} %}
-<script>
-(function () {
-  // Controller teams: type a username (or name) to add someone; the ticked
-  // people show as chips above the list, and a chip's x takes them out again.
-  var MSG = {{ team_msgs|tojson }};
-  function fill(text, values) { return text.replace(/\{(\w+)\}/g, function (_, k) { return values[k] || ""; }); }
-  document.querySelectorAll(".controller-team").forEach(function (box) {
-    var search = box.querySelector(".team-search");
-    var list = box.querySelector(".team-list");
-    var labels = Array.prototype.slice.call(list.querySelectorAll("label"));
-    var chips = box.querySelector(".team-chips");
-    var count = box.querySelector(".team-count");
-    var note = box.querySelector(".team-note");
-    function who(label) { return label.getAttribute("data-name") + " (" + label.querySelector("input").value + ")"; }
-    function filter() {
-      var term = search.value.trim().toLowerCase();
-      labels.forEach(function (label) { label.hidden = !!term && label.textContent.toLowerCase().indexOf(term) === -1; });
-    }
-    function drawChips() {
-      chips.innerHTML = "";
-      var ticked = labels.filter(function (label) { return label.querySelector("input").checked; });
-      count.textContent = String(ticked.length);
-      ticked.forEach(function (label) {
-        var chip = document.createElement("button");
-        chip.type = "button";
-        chip.className = "chip";
-        chip.style.cursor = "pointer";
-        chip.title = MSG.remove;
-        chip.textContent = who(label) + " ×";
-        chip.addEventListener("click", function () {
-          label.querySelector("input").checked = false;
-          note.textContent = fill(MSG.removed, { name: who(label) });
-          drawChips();
-        });
-        chips.appendChild(chip);
-      });
-    }
-    function add() {
-      var q = search.value.trim();
-      if (!q) return;
-      var exact = labels.filter(function (label) { return label.querySelector("input").value.toLowerCase() === q.toLowerCase(); });
-      var shown = labels.filter(function (label) { return !label.hidden; });
-      var label = exact[0] || (shown.length === 1 ? shown[0] : null);
-      if (!label) { note.textContent = fill(shown.length ? MSG.many : MSG.not_found, { q: q }); return; }
-      var checkbox = label.querySelector("input");
-      note.textContent = fill(checkbox.checked ? MSG.already : MSG.added, { name: who(label) });
-      checkbox.checked = true;
-      list.insertBefore(label, list.firstChild);
-      search.value = "";
-      filter();
-      drawChips();
-    }
-    search.addEventListener("input", function (e) {
-      filter();
-      // Picking a suggestion from the list adds that person straight away.
-      if (!e.inputType || e.inputType === "insertReplacementText") add();
-    });
-    search.addEventListener("keydown", function (e) {
-      if (e.key === "Enter") { e.preventDefault(); add(); }  // Enter adds; it does not submit the form
-    });
-    box.querySelector(".team-add").addEventListener("click", add);
-    labels.forEach(function (label) { label.querySelector("input").addEventListener("change", drawChips); });
-    drawChips();
-  });
 })();
 </script>
 
@@ -633,13 +478,10 @@
   <optgroup label="{{ t('vis_target_role') }}">{% for r in vis_roles %}<option value="role:{{ r }}">{{ t('disclaimer_role_' ~ r|lower) }}</option>{% endfor %}</optgroup>
   <optgroup label="{{ t('vis_target_user') }}">{% for u in users %}<option value="user:{{ u.username }}">{{ u.name or u.username }} · {{ u.username }} · {{ u.authorization }}</option>{% endfor %}</optgroup>
 {% endmacro %}
-<div class="card" id="visibility" style="margin-top:20px;">
+<div class="card" id="visibility">
   <h3 style="margin:0;">{{ t('vis_title') }} <span class="muted small">({{ vis_total }})</span></h3>
   <p class="muted small" style="margin:6px 0 0;">{{ t('vis_intro') }}</p>
-  {% if section == 'visibility' %}
-  {% if message %}<div class="notice ok">{{ message }}</div>{% endif %}
-  {% if error %}<div class="notice bad">{{ error }}</div>{% endif %}
-  {% endif %}
+  {% if section == 'visibility' %}{{ action_notice() }}{% endif %}
 
   <details class="vis-builder" {{ 'open' if vr or not vis_total }}>
     <summary>{{ t('vis_edit_title').replace('{id}', vr.rule_id|string) if vr else t('vis_add_title') }}</summary>
@@ -887,15 +729,177 @@
 })();
 </script>
 
-<div class="card" id="logs" style="margin-top:20px;">
+<div class="card" id="controllers">
+  <h3>{{ t('controller_teams') }}</h3>
+  <p class="muted">{{ t('controller_teams_text') }}</p>
+  {% if section == 'controllers' %}{{ action_notice() }}{% endif %}
+  {% for c in controllers %}
+  <details class="controller-team" style="margin-top:10px; border:1px solid var(--border); border-radius:12px; padding:10px 12px; background:var(--surface-2);" {{ 'open' if controllers|length == 1 }}>
+    <summary style="cursor:pointer;"><strong>{{ c.name or c.username }}</strong> <span class="muted small">({{ c.username }})</span>
+      &middot; {{ c.team|length }} {{ t('controller_employees') }}{% if c.team_names %}<span class="muted small" style="display:block; margin-top:4px;">{{ c.team_names|join(', ') }}</span>{% endif %}</summary>
+    <form method="post" action="/admin/controllers/{{ c.username|urlencode }}" style="margin-top:10px;">
+      <label for="team-search-{{ loop.index }}" style="margin-top:0;">{{ t('team_search_label') }}</label>
+      <div style="display:flex; gap:8px; max-width:560px;">
+        <input type="search" id="team-search-{{ loop.index }}" class="team-search combo" list="team-users-{{ loop.index }}" autocomplete="off"
+               placeholder="{{ t('team_search_placeholder') }}" onclick="try { this.showPicker(); } catch (e) {}" />
+        <button type="button" class="btn ghost small team-add" style="flex-shrink:0;">{{ t('team_add') }}</button>
+      </div>
+      <datalist id="team-users-{{ loop.index }}">
+        {% for u in c.candidates %}<option value="{{ u.username }}">{{ u.name or u.username }}{% if u.job %} &middot; {{ u.job }}{% endif %}</option>{% endfor %}
+      </datalist>
+      <p class="muted small team-note" style="margin:6px 0 0;" aria-live="polite"></p>
+      <div class="muted small" style="margin-top:10px; font-weight:700;">{{ t('team_selected') }} (<span class="team-count">0</span>)</div>
+      <div class="team-chips chip-list" style="margin-top:6px;"></div>
+      <div class="team-list" style="max-height:280px; overflow:auto; margin-top:10px; display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:2px 16px;">
+        {% for u in c.candidates %}
+        <label class="radio-row" style="margin:0; font-weight:400;" data-name="{{ u.name or u.username }}"><input type="checkbox" name="members" value="{{ u.username }}" {{ 'checked' if u.username|lower in c.team }}>
+          <span style="font-weight:600;">{{ u.username }}</span> <span class="muted small">{{ u.name }}{% if u.job %} &middot; {{ u.job }}{% endif %}</span></label>
+        {% endfor %}
+      </div>
+      <button type="submit" class="btn small" style="margin-top:10px;">{{ t('save_team') }}</button>
+    </form>
+  </details>
+  {% else %}
+  <p class="muted small">{{ t('controller_none') }}</p>
+  {% endfor %}
+</div>
+{% set team_msgs = {"added": t('team_added'), "already": t('team_already'), "removed": t('team_removed'),
+                     "not_found": t('team_not_found'), "many": t('team_many'), "remove": t('team_remove')} %}
+<script>
+(function () {
+  // Controller teams: type a username (or name) to add someone; the ticked
+  // people show as chips above the list, and a chip's x takes them out again.
+  var MSG = {{ team_msgs|tojson }};
+  function fill(text, values) { return text.replace(/\{(\w+)\}/g, function (_, k) { return values[k] || ""; }); }
+  document.querySelectorAll(".controller-team").forEach(function (box) {
+    var search = box.querySelector(".team-search");
+    var list = box.querySelector(".team-list");
+    var labels = Array.prototype.slice.call(list.querySelectorAll("label"));
+    var chips = box.querySelector(".team-chips");
+    var count = box.querySelector(".team-count");
+    var note = box.querySelector(".team-note");
+    function who(label) { return label.getAttribute("data-name") + " (" + label.querySelector("input").value + ")"; }
+    function filter() {
+      var term = search.value.trim().toLowerCase();
+      labels.forEach(function (label) { label.hidden = !!term && label.textContent.toLowerCase().indexOf(term) === -1; });
+    }
+    function drawChips() {
+      chips.innerHTML = "";
+      var ticked = labels.filter(function (label) { return label.querySelector("input").checked; });
+      count.textContent = String(ticked.length);
+      ticked.forEach(function (label) {
+        var chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "chip";
+        chip.style.cursor = "pointer";
+        chip.title = MSG.remove;
+        chip.textContent = who(label) + " ×";
+        chip.addEventListener("click", function () {
+          label.querySelector("input").checked = false;
+          note.textContent = fill(MSG.removed, { name: who(label) });
+          drawChips();
+        });
+        chips.appendChild(chip);
+      });
+    }
+    function add() {
+      var q = search.value.trim();
+      if (!q) return;
+      var exact = labels.filter(function (label) { return label.querySelector("input").value.toLowerCase() === q.toLowerCase(); });
+      var shown = labels.filter(function (label) { return !label.hidden; });
+      var label = exact[0] || (shown.length === 1 ? shown[0] : null);
+      if (!label) { note.textContent = fill(shown.length ? MSG.many : MSG.not_found, { q: q }); return; }
+      var checkbox = label.querySelector("input");
+      note.textContent = fill(checkbox.checked ? MSG.already : MSG.added, { name: who(label) });
+      checkbox.checked = true;
+      list.insertBefore(label, list.firstChild);
+      search.value = "";
+      filter();
+      drawChips();
+    }
+    search.addEventListener("input", function (e) {
+      filter();
+      // Picking a suggestion from the list adds that person straight away.
+      if (!e.inputType || e.inputType === "insertReplacementText") add();
+    });
+    search.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); add(); }  // Enter adds; it does not submit the form
+    });
+    box.querySelector(".team-add").addEventListener("click", add);
+    labels.forEach(function (label) { label.querySelector("input").addEventListener("change", drawChips); });
+    drawChips();
+  });
+})();
+</script>
+
+<div class="card" id="assignments">
+  <h3>{{ t('assign_title') }}</h3>
+  <p class="muted">{{ t('assign_intro') }}</p>
+  {% if section == 'assignments' %}{{ action_notice() }}{% endif %}
+  <div class="grid grid-2">
+    {% for tp in survey_types %}
+    {% set s = assignment_lists[tp] %}
+    <div style="border:1px solid var(--border); border-radius:12px; padding:12px 14px; background:var(--surface-2);">
+      <h4 style="margin:0 0 6px;">{{ tp }}</h4>
+      {% if s %}
+      <p class="small" style="margin:0;"><strong class="positive">{{ t('assign_active') }}</strong>:
+        {{ s.auditors|length }} {{ t('assign_auditors') }} &middot; {{ s.frames }} {{ t('frame_ids') }}</p>
+      <p class="muted small" style="margin:2px 0 0;">{{ s.meta.file }}{% if s.meta.time %} &middot; {{ s.meta.time|uae_time }}{% endif %}{% if s.meta.by %} &middot; {{ s.meta.by }}{% endif %}</p>
+      {% if s.not_in_data %}<p class="small negative" style="margin:6px 0 0;">{{ t('assign_not_in_data') }} ({{ s.not_in_data|length }}): {{ s.not_in_data[:10]|join(', ') }}{% if s.not_in_data|length > 10 %} &hellip;{% endif %}</p>{% endif %}
+      {% if s.unassigned %}<p class="small negative" style="margin:6px 0 0;">{{ t('assign_unassigned') }}: {{ s.unassigned }}</p>{% endif %}
+      {% if s.no_account %}<p class="small negative" style="margin:6px 0 0;">{{ t('assign_no_account') }}: {{ s.no_account|map(attribute='username')|join(', ') }}</p>{% endif %}
+      {% if s.shared %}<p class="muted small" style="margin:6px 0 0;">{{ t('assign_shared') }} ({{ s.shared|length }}): {{ s.shared[:10]|join(', ') }}{% if s.shared|length > 10 %} &hellip;{% endif %}</p>{% endif %}
+      <details style="margin-top:8px;">
+        <summary style="cursor:pointer;" class="small">{{ t('assign_show_list') }}</summary>
+        <div class="table-wrap" style="max-height:260px; margin-top:6px;">
+          <table>
+            <thead><tr><th>{{ t('name') }}</th><th>{{ t('username') }}</th><th>{{ t('frame_ids') }}</th></tr></thead>
+            <tbody>{% for a in s.auditors %}<tr><td>{{ a.name or '-' }}</td><td>{{ a.username }}</td><td>{{ a.frames|length }}</td></tr>{% endfor %}</tbody>
+          </table>
+        </div>
+      </details>
+      <div class="inline-actions" style="margin-top:8px;">
+        <a class="btn ghost small" href="/admin/assignments/{{ tp|lower }}.xlsx">{{ t('assign_download') }}</a>
+        <form method="post" action="/admin/assignments/{{ tp|lower }}/clear" style="margin:0;"
+              onsubmit='return confirm({{ t("assign_remove_confirm").replace("{kind}", tp)|tojson }});'>
+          <button type="submit" class="btn ghost small">{{ t('assign_remove') }}</button>
+        </form>
+      </div>
+      {% else %}
+      <p class="muted small" style="margin:0;">{{ t('assign_none') }}</p>
+      {% endif %}
+      <form method="post" action="/admin/upload/assign_{{ tp|lower }}/preview" enctype="multipart/form-data" style="margin-top:10px;">
+        <input type="file" name="file" accept=".xlsx,.xls" required />
+        <button type="submit" class="btn small" style="margin-top:8px;">{{ t('assign_upload') }}</button>
+      </form>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card upload-card" id="accounts">
+    <h3>{{ t('account_db') }}</h3>
+    <p class="muted">{{ t('account_db_text') }}</p>
+    <form method="post" action="/admin/upload/accounts/preview" enctype="multipart/form-data">
+      <input type="file" name="file" accept=".xlsx,.xls" required />
+      <button type="submit" class="btn" style="margin-top:10px;">{{ t('next_choose_sheet') }}</button>
+    </form>
+  </div>
+</div>
+</div>
+
+{# ---------------------------------------------------------------- Logs (last on the page) #}
+<div class="admin-panel" {{ panel('logs') }}>
+<div class="card" id="logs">
   <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
     <h3 style="margin:0;">{{ t('action_logs') }}</h3>
     {% set system_logs = log_filter.tab == 'system' %}
     <a class="btn ghost small" href="/admin/logs/export.xlsx{{ '?' ~ log_filter.query if log_filter.query }}">{{ t('download_logs_filtered') if log_filter.active else (t('download_logs_system') if system_logs else t('download_logs')) }}</a>
   </div>
   <div class="sub-nav" style="margin-top:10px;">
-    <a class="{{ '' if system_logs else 'active' }}" href="/admin#logs">{{ t('logs_tab_user') }}</a>
-    <a class="{{ 'active' if system_logs }}" href="/admin?log_tab=system#logs">{{ t('logs_tab_system') }}</a>
+    <a class="{{ '' if system_logs else 'active' }}" href="{{ tab_url('logs') }}">{{ t('logs_tab_user') }}</a>
+    <a class="{{ 'active' if system_logs }}" href="{{ tab_url('logs') }}&log_tab=system">{{ t('logs_tab_system') }}</a>
   </div>
   {% if system_logs %}
   <p class="muted small">{{ t('logs_system_hint') }} <a href="/admin/import-history{{ '?survey=' ~ log_filter.survey if log_filter.survey }}">{{ t('import_history_open') }}</a></p>
@@ -939,7 +943,7 @@
     <div><label for="log_to">{{ t('logs_filter_to') }}</label>
       <input type="datetime-local" id="log_to" name="log_to" value="{{ log_filter.to }}" /></div>
     <button type="submit" class="btn">{{ t('filter') }}</button>
-    {% if log_filter.active %}<a class="btn ghost" href="/admin{{ '?log_tab=system' if system_logs }}#logs">{{ t('logs_filter_clear') }}</a>{% endif %}
+    {% if log_filter.active %}<a class="btn ghost" href="{{ tab_url('logs') }}{{ '&log_tab=system' if system_logs }}">{{ t('logs_filter_clear') }}</a>{% endif %}
   </form>
   <p class="muted small">{{ t('logs_scope_hint') }}</p>
   <script>
@@ -987,4 +991,85 @@
   </div>
   {% endif %}
 </div>
+</div>
+<script>
+(function () {
+  // The tabs (the note at the top of this page). Every card is on the page already, so a tab
+  // opens without loading it again and what was typed stays; the address keeps the open tab,
+  // so refresh, Back and a copied link open the same one. Without this script the tabs are plain links.
+  var place = { tab: {{ open_tab|tojson }}, survey: {{ open_survey|tojson }} };  // as the server opened it (admin_tabs.py)
+  var parts = document.querySelectorAll("[data-tab]");
+  var language = document.querySelector('.session-box a[href^="/lang/"]');
+
+  function surveysOf(el) { var list = el.getAttribute("data-surveys"); return list === null ? null : list.split(" "); }
+  function isAt(el, at) {
+    var list = surveysOf(el);
+    return el.getAttribute("data-tab") === at.tab && (!list || list.indexOf(at.survey) >= 0);
+  }
+  function placeOf(el) {  // the tab a link opens, or a card is on
+    var part = el.closest("[data-tab]"), list = part && surveysOf(part);
+    return part && { tab: part.getAttribute("data-tab"), survey: list ? list[0] : "" };
+  }
+  function address(at, rest) {
+    return "/admin?tab=" + at.tab + (at.survey ? "&survey=" + at.survey : "") + (rest ? "&" + rest : "") + window.location.hash;
+  }
+  function open(at) {
+    var link = null;
+    place = at;
+    parts.forEach(function (el) {
+      var here = isAt(el, at);
+      if (el.tagName !== "A") { el.hidden = !here; return; }
+      if (here) { el.setAttribute("aria-current", "page"); link = el; } else el.removeAttribute("aria-current");
+    });
+    // Changing the language comes back to this tab (its own link: the last one that is on).
+    if (language && link) language.href = language.pathname + "?next=" + encodeURIComponent(link.getAttribute("href"));
+  }
+  function card(name) {  // by its id, or by an older link's name for it (#framemap, now one card per survey)
+    name = name.replace(/[^\w-]/g, "");
+    var el = document.getElementById(name);
+    if (el || !name) return el;
+    var named = Array.prototype.slice.call(document.querySelectorAll('[data-anchor~="' + name + '"]'));
+    return named.filter(function (c) { return !c.closest("[hidden]"); })[0] || named[0] || null;
+  }
+  function anchor() { return window.location.hash.slice(1).split("=")[0]; }  // #feedback=FB-000123 is in #feedback
+
+  // An address without its tab (an older link, a finished action): its #anchor opens the card's tab,
+  // the address gets the tab, and the card, or what the action reports, comes into view.
+  var asked = new URLSearchParams(window.location.search);
+  var name = anchor() || asked.get("section") || "", target = card(name), at = target && placeOf(target);
+  var moved = !!at && !asked.has("tab") && at.tab !== place.tab;
+  if (moved) place = at;
+  asked.delete("tab");
+  asked.delete("survey");
+  window.history.replaceState(null, "", address(place, asked.toString()));
+  open(place);
+  var notice = Array.prototype.slice.call(document.querySelectorAll(".card [data-notice]"))
+    .filter(function (n) { return !n.closest("[hidden]"); })[0];
+  var show = notice ? notice.closest(".card") : target;
+  if (show && !show.closest("[hidden]") && (notice || moved || target.id !== anchor())) show.scrollIntoView();
+
+  document.addEventListener("click", function (e) {
+    var link = e.target.closest ? e.target.closest("a[data-tab]") : null;
+    if (!link || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    if (link.href !== window.location.href) window.history.pushState(null, "", link.href);
+    document.querySelectorAll("[data-notice]").forEach(function (n) { n.hidden = true; });  // about the action before
+    open(placeOf(link));
+  });
+  window.addEventListener("popstate", function () {
+    var q = new URLSearchParams(window.location.search);
+    if (q.get("tab")) open({ tab: q.get("tab"), survey: q.get("survey") || "" });
+  });
+  window.addEventListener("hashchange", function (e) {
+    if (e.oldURL.split("#")[0] !== e.newURL.split("#")[0]) return;  // Back or Forward between two tabs
+    var target = card(anchor()), at = target && placeOf(target);
+    if (!at) return;
+    if (at.tab !== place.tab) {
+      window.history.replaceState(null, "", address(at, ""));
+      open(at);
+    }
+    target.scrollIntoView();
+  });
+})();
+</script>
 {% endblock %}

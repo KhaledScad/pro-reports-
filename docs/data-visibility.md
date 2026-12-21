@@ -1,6 +1,6 @@
 # Data visibility: who sees which project data
 
-**Admin → Data visibility** lets an admin hide project data from some people.
+**Admin → Users → Data visibility** lets an admin hide project data from some people.
 
 Every rule works **on the server**: hidden data is taken out before a page is built. It never reaches the person's browser. That includes the page, the search lists, the charts, the totals and anything they could download.
 

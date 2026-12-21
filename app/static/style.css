@@ -217,6 +217,7 @@ p.muted, .muted { color: var(--muted); }
 .id-all .chip-list { margin-top: 8px; }
 .chip[hidden] { display: none; }
 .access-project-head { display: flex; flex-direction: column; gap: 2px; margin-bottom: 10px; }
+button.chip { color: var(--ink); }  /* Controller teams: a name that a click takes out of the team */
 .chip-label { font-size: 12px; color: var(--muted); font-weight: 700; margin: 12px 0 6px; }
 .chip-list { display: flex; flex-wrap: wrap; gap: 6px; max-height: 140px; overflow: auto; }
 .chip { background: var(--surface-3); border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 600; }
@@ -346,6 +347,9 @@ body.rtl input.combo { padding-right: 12px; padding-left: 34px; background-posit
 .user-table tbody tr.user-suspended td select { color: var(--muted); }
 .pill-active { background: var(--ok-bg); color: var(--ok-text); }
 .pill-suspended { background: var(--bad-bg); color: var(--bad-text); }
+/* A pill inside a .field (Admin's Importing / Stopped) keeps its own size and color, not those of the field's lines of text. */
+.field .pill { display: inline-block; margin: 0; margin-inline-start: 6px; color: var(--ink); }
+.field .pill-active { color: var(--ok-text); }
 .btn.ghost.danger { background: var(--bad-bg); color: var(--danger); border-color: var(--bad-border); }
 .user-extend-hint { margin: 8px 0 0; }
 
@@ -357,12 +361,28 @@ textarea.plain[readonly], .feedback-form input[readonly] { background: var(--sur
 .char-count { display: block; text-align: end; font-size: 12px; color: var(--muted); margin-top: 4px; }
 #feedback button:disabled, .feedback-form button:disabled { opacity: .55; cursor: not-allowed; }
 
-/* ---- Admin -> uploads and database imports, one collapsible section per department ---- */
-.dept-section { margin-top: 14px; }
-.dept-section > summary { cursor: pointer; padding: 10px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); }
-.dept-section > summary .dept-section-title { font-weight: 800; font-size: 16px; }
-.dept-section > summary .muted { margin-inline-start: 8px; }
-.dept-section[open] > summary { margin-bottom: 14px; }
+/* ---- Admin's tabs: Info, Data, Users, Logs; inside Data the connection and the departments, then a department's surveys ---- */
+.admin-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 10px 0 18px; border-bottom: 2px solid var(--border); }
+.admin-tabs a {
+  text-decoration: none; font-weight: 800; font-size: 15px; color: var(--muted); padding: 10px 20px;
+  margin-bottom: -2px; border-bottom: 3px solid transparent; border-radius: 10px 10px 0 0;
+}
+.admin-tabs a:hover { color: var(--ink); background: var(--surface-3); }
+.admin-tabs a[aria-current] { color: var(--brand-text); background: var(--card); border-bottom-color: var(--brand); }
+.admin-subtabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.admin-subtabs a {
+  text-decoration: none; font-weight: 700; font-size: 13px; color: var(--ink); background: var(--card);
+  padding: 8px 16px; border: 1px solid var(--border); border-radius: 999px;
+}
+.admin-subtabs a:hover { border-color: var(--brand); }
+.admin-subtabs a[aria-current] { background: var(--brand); color: var(--on-brand); border-color: var(--brand); }
+.admin-surveys a { border-radius: 10px; padding: 7px 14px; }
+.admin-surveys a[aria-current] { background: var(--brand-light); color: var(--brand-text); }
+.admin-subtabs[hidden] { display: none; }
+.tab-hint { font-size: 11px; font-weight: 600; opacity: .8; margin-inline-start: 4px; }
+.card-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+.card-head h3 { margin: 0; }
+.survey-cards { align-items: start; }
 .dept-setup .pill { vertical-align: middle; }
 
 /* ---- Admin -> Disclaimers ---- */

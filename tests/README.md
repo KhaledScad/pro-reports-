@@ -59,7 +59,8 @@ set PR_UPDATE_GOLDEN=
 | `test_visibility.py` | Admin → Data visibility: rule checks and precedence, figures worked out from hidden ones, hidden values never in a page's HTML, Preview as, the audit log; Stop importing from the database |
 | `test_surveys.py` | the survey registry: its lookups and rules, the same survey lists as before it, LFS registered but not switched on; once it is switched on, reading its records keeps a database import (F11) |
 | `test_departments.py` | the Economic Surveys / Social Surveys tabs and pages, who sees which; Guides grouped by department |
-| `test_admin_departments.py` | Admin's uploads and database queries grouped by department; no upload or import for a survey not switched on; the department in the import history and import status |
+| `test_admin_tabs.py` | the Admin page's tabs: which one an address opens (older links too), every card and form on its tab, an action coming back to its tab |
+| `test_admin_departments.py` | each survey's uploads and database query on its own tab, under its department; no upload or import for a survey not switched on; the department in the import history and import status |
 | `test_log_departments.py` | Action logs by department and survey: what each entry is about, every filter combination on both tabs, General entries, the export matching the page, old entries |
 | `test_home_panel.py` | Home's access panel by department: per role, one department only, none, Sample ID labels, long lists, and the newer of the latest upload and import |
 | `test_lfs_rules.py` | LFS domain: every draft rule with rows that pass and rows that fail; the placeholder layout (only its columns are read; a private column cannot be added); the household view; the Q1–Q4 comparison (joined, left, missing quarter, head changed) |

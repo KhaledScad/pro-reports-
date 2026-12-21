@@ -1,5 +1,5 @@
-"""The survey departments, step 4: Admin's upload and database-import cards in
-one collapsible section per department (Economic Surveys, Social Surveys),
+"""The survey departments in Admin: each survey's upload and database-import
+cards on its own tab, under its department (Economic Surveys, Social Surveys),
 built from the survey registry; the department and survey of each import
 history entry and import status. Made-up accounts and dummy records only
 (tests/support.py)."""
@@ -11,20 +11,15 @@ from openpyxl import load_workbook
 
 from tests import support
 from tests.test_admin import FILES, FORM, admin_routes, filled
+from tests.test_admin_tabs import panels
 from app import database as db
 from app import db_import
 from app.domain import surveys
 
-# One department's section: (where, department code, its HTML) — where is "uploads" or "database".
-SECTION = re.compile(r'<details class="dept-section"[^>]*data-remember="(uploads|database)-(\w+)"[^>]*>(.*?)</details>', re.S)
-UPLOAD_FORM = re.compile(r'action="/admin/upload/([a-z]+)/preview"')  # a survey's data, not map_qes / assign_qes
-MAP_FORM = re.compile(r'action="/admin/upload/map_(\w+)/preview"')
-QUERY_FORM = re.compile(r'action="/admin/database/(\w+)" class="field"')
+UPLOAD_FORM = re.compile(r"/admin/upload/([a-z]+)/preview")  # a survey's data, not map_qes / assign_qes
+MAP_FORM = re.compile(r"/admin/upload/map_(\w+)/preview")
+QUERY_FORM = re.compile(r"/admin/database/(\w+)")
 SETUP_SLOT = re.compile(r'<div class="[^"]*dept-setup[^"]*">\s*<h3[^>]*>(\w+)')
-
-
-def sections(html: str) -> dict[tuple[str, str], str]:
-    return {(where, dept): body for where, dept, body in SECTION.findall(html)}
 
 
 def flat(html: str) -> str:
@@ -32,55 +27,47 @@ def flat(html: str) -> str:
 
 
 class AdminSections(unittest.TestCase):
+    """Admin -> Data: a tab per department, then one per survey, with that
+    survey's upload and database import (test_admin_tabs has the tabs themselves)."""
+
     @classmethod
     def setUpClass(cls):
         support.reset_data()
         cls.page = support.client("admin").get("/admin").text
-        cls.sections = sections(cls.page)
+        cls.panels = {p.surveys[0]: p for p in panels(cls.page) if p.tab == "data" and p.surveys and "admin-surveys" not in p.css}
 
-    def test_one_section_per_department_in_each_place(self):
-        departments = [d.code for d, _ in surveys.by_department(include_disabled=True)]
-        self.assertEqual(departments, ["economic", "social"])
-        self.assertEqual(sorted(self.sections), sorted((w, d) for w in ("uploads", "database") for d in departments))
+    def forms(self, code: str, pattern: re.Pattern) -> list[str]:
+        """What `pattern` finds in the addresses of the forms on a survey's tab."""
+        return [m[1] for f in self.panels[code].forms if (m := pattern.fullmatch(f.action)) and m[1] != "importing"]
 
-    def test_every_survey_in_its_department(self):
+    def test_one_tab_per_department_and_survey(self):
+        rows = {tuple(p.surveys) for p in panels(self.page) if "admin-surveys" in p.css}
+        departments = surveys.by_department(include_disabled=True)
+        self.assertEqual([d.code for d, _ in departments], ["economic", "social"])
+        self.assertEqual(rows, {tuple(s.code.lower() for s in listed) for _, listed in departments})
+        self.assertEqual(sorted(self.panels), sorted([""] + [s.code.lower() for _, listed in departments for s in listed]))
+
+    def test_every_survey_has_its_own_slots_only(self):
         for survey in surveys.surveys(include_disabled=True):
-            for where in ("uploads", "database"):
-                with self.subTest(survey=survey.code, where=where):
-                    for (place, dept), body in self.sections.items():
-                        if place != where:
-                            continue
-                        slots = (UPLOAD_FORM if where == "uploads" else QUERY_FORM).findall(body)
-                        setup = SETUP_SLOT.findall(body)
-                        mine = survey.code.lower() in slots or survey.code in setup
-                        self.assertEqual(mine, dept == survey.department, dept)
+            code = survey.code.lower()
+            with self.subTest(survey=survey.code):
+                self.assertEqual(self.forms(code, UPLOAD_FORM), [code] if survey.enabled else [])
+                self.assertEqual(self.forms(code, QUERY_FORM), [code] if survey.enabled else [])
+                self.assertEqual(SETUP_SLOT.findall(self.panels[code].html), [] if survey.enabled else [survey.code] * 2)
+                self.assertEqual(self.forms(code, MAP_FORM), [code] if surveys.uses_frame_map(survey.code) else [])
+        self.assertEqual(self.forms("", UPLOAD_FORM) + self.forms("", QUERY_FORM) + self.forms("", MAP_FORM), [])
 
-    def test_economic_holds_the_surveys_and_the_isic_reference_data(self):
-        uploads = self.sections[("uploads", "economic")]
-        self.assertEqual(UPLOAD_FORM.findall(uploads), ["qes", "fdi", "aes", "fis"])
-        self.assertEqual(QUERY_FORM.findall(self.sections[("database", "economic")]), ["qes", "fdi", "aes", "fis"])
-        self.assertIn("ISIC cross-check", flat(uploads))  # the reference data's hint stays with it
-        self.assertNotIn("ISIC cross-check", flat(self.sections[("uploads", "social")]))
-
-    def test_frame_id_map_only_in_economic(self):
-        self.assertEqual(self.page.count('id="framemap"'), 1)
-        economic, social = self.sections[("uploads", "economic")], self.sections[("uploads", "social")]
-        self.assertIn('id="framemap"', economic)
-        self.assertEqual(MAP_FORM.findall(economic), ["qes", "fdi"])
-        for unwanted in ('id="framemap"', "/admin/upload/map_", "/admin/frame-map/", "Frame ID map"):
-            self.assertNotIn(unwanted, social)
-        for survey in surveys.surveys(include_disabled=True):  # each map in its own department; none for LFS
-            for (where, dept), body in self.sections.items():
-                found = survey.code.lower() in MAP_FORM.findall(body)
-                self.assertEqual(found, surveys.uses_frame_map(survey.code) and where == "uploads"
-                                 and dept == survey.department, (survey.code, where, dept))
+    def test_the_isic_reference_data_is_marked(self):
+        for survey in surveys.surveys():
+            hint = "ISIC cross-check on the QES/FDI comparison pages" in flat(self.panels[survey.code.lower()].html)
+            self.assertEqual(hint, survey.role == surveys.REFERENCE, survey.code)
+        self.assertEqual(re.findall(r'>(\w+) <span class="tab-hint">ISIC reference</span></a>', self.page), ["AES", "FIS"])
 
     def test_social_shows_lfs_as_setup_in_progress(self):
-        for where in ("uploads", "database"):
-            text = flat(self.sections[(where, "social")])
-            self.assertIn("LFS setup in progress", text, where)
-            self.assertIn("Labour Force Survey", text, where)
-            self.assertNotIn("Frame ID", text, where)
+        text = flat(self.panels["lfs"].html)
+        self.assertEqual(text.count("LFS setup in progress Labour Force Survey"), 2)  # its upload and its import
+        for unwanted in ("Frame ID", "/admin/upload/", "/admin/frame-map/", "/admin/import-history"):
+            self.assertNotIn(unwanted, self.panels["lfs"].html)
 
     def test_a_disabled_survey_has_no_upload_or_import_slot(self):
         for survey in surveys.surveys(include_disabled=True):
@@ -92,24 +79,12 @@ class AdminSections(unittest.TestCase):
                              f"/admin/variables/{code}.xlsx"):
                 self.assertNotIn(unwanted, self.page, survey.code)
 
-    def test_sections_start_open_and_remember_per_browser(self):
-        tags = re.findall(r'<details class="dept-section"[^>]*>', self.page)
-        self.assertEqual(len(tags), 4)
-        self.assertTrue(all(re.search(r"\sopen(\s|>)", tag) for tag in tags), tags)
-        keys = re.findall(r'data-remember="([\w-]+)"', " ".join(tags))
-        self.assertEqual(len(keys), len(set(keys)))
-        script = self.page[self.page.index("admin-dept:"):]
-        script = script[:script.index("</script>")]
-        for access in ("getItem", "setItem"):  # every use of the browser's storage is inside a try
-            for use in re.finditer(access, script):
-                self.assertRegex(script[:use.start()].rsplit("try", 1)[-1], r"^\s*\{[^}]*$", access)
-
     def test_arabic(self):
         page = support.client("admin", lang="ar").get("/admin").text
-        found = sections(page)
-        self.assertIn("الاستبيانات الاقتصادية", flat(found[("uploads", "economic")]))
-        social = flat(found[("uploads", "social")])
-        self.assertIn("الاستبيانات الاجتماعية", social)
+        tabs = flat(page[page.index('class="admin-subtabs"'):page.index('id="database"')])
+        for name in ("الاتصال بقاعدة البيانات", "الاستبيانات الاقتصادية", "الاستبيانات الاجتماعية", "مرجع ISIC"):
+            self.assertIn(name, tabs)
+        social = flat(next(p.html for p in panels(page) if p.surveys == ["lfs"] and "admin-surveys" not in p.css))
         self.assertIn("جارٍ الإعداد", social)
         self.assertIn("مسح القوى العاملة", social)
 

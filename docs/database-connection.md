@@ -18,7 +18,7 @@ No Java runtime or driver `.jar` is needed. The tool reads the JDBC URL and open
 
 ## 1. Enter the connection
 
-In **Admin → Database connection (JDBC)**, fill in the top form:
+In **Admin → Data → Database connection**, fill in the form:
 
 | Field | What to enter |
 |---|---|
@@ -47,7 +47,7 @@ Press **Save & test connection**. The tool saves the form, connects and runs a t
 
 ## 2. Write a query for each dataset
 
-Below the form, under **Queries**, each dataset (QES, FDI, AES, FIS) has its own box. Enter one **SELECT** query, for example:
+Each dataset (QES, FDI, AES, FIS) has its own query box, on its own tab: **Admin → Data → Economic Surveys → QES**, and so on. Enter one **SELECT** query, for example:
 
 ```sql
 SELECT * FROM QES_VIEW
@@ -89,9 +89,9 @@ With **Refresh automatically every (minutes)** above 0, every dataset that has a
 
 ## 5. Check that it works
 
-- **Admin → Database connection:** the **Last database import** line under each query, e.g. "QES: 630 records imported (12 updated, 0 new, 0 removed) from Oracle db-host:1521/SERVICE".
+- **Admin → Data → the survey's tab:** the **Last database import** line under its query, e.g. "QES: 630 records imported (12 updated, 0 new, 0 removed) from Oracle db-host:1521/SERVICE".
 - **Import history** (the button at the top of the card): every Frame ID each import brought in new, changed or no longer returned, with old → new values and the time in UAE time.
-- **Admin → Action logs → System logs:** every import, filtered by survey and by result: Data came in, No changes or Failed.
+- **Admin → Logs → System logs:** every import, filtered by survey and by result: Data came in, No changes or Failed.
 - **The survey pages:** search a Frame ID and look at the current quarter.
 
 ## 6. Stopping imports for a while
@@ -130,7 +130,7 @@ Before you clear a query, keep a copy of it somewhere safe, so you can paste it 
 - **Saved only on the server:** the connection details (URL, username, password) and the queries are saved in the tool's own settings, `data/main.db`. That folder is not in git, and AI tools are blocked from reading it.
 - **The password stays hidden:** pages and logs never show it. The connection is described only by its host and service, e.g. "Oracle db-host:1521/SERVICE".
 - **The database is never changed:** only SELECT queries run, nothing is committed, and every connection is rolled back before it closes. Use a read-only account all the same.
-- **Every step is logged** in Admin → Action logs:
+- **Every step is logged** in Admin → Logs:
 
   | Step | Logged as |
   |---|---|

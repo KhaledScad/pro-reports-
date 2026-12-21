@@ -16,6 +16,7 @@ from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
 
 from . import database as db
+from . import admin_tabs
 from . import auth
 from . import excel_utils
 from . import tempstore
@@ -956,9 +957,9 @@ def admin_page(request: Request):
                      for k in db_import.DATASETS],
     }
     database["all_stopped"] = all(d["stopped"] for d in database["datasets"])
-    sections = admin_departments()
-    by_kind = {d["kind"]: d for d in database["datasets"]}
-    database["departments"] = [{**s, "datasets": [by_kind[k] for k in s["surveys"] + s["references"]]} for s in sections]
+    # The open tab, and inside Data the open survey ("" for the database connection) — see admin_tabs.
+    open_tab, open_survey = admin_tabs.open_tab(request.query_params, request.headers.get("referer", ""))
+    database["by_kind"] = {d["kind"]: d for d in database["datasets"]}
     teams = db.all_teams()
     controllers = []
     names = {u["username"].lower(): u["name"] or u["username"] for u in account_users}
@@ -979,7 +980,8 @@ def admin_page(request: Request):
                   disclaimer_roles=disclaimers.ROLES, disclaimer_placements=disclaimers.PLACEMENTS,
                   disclaimer_max=disclaimers.MAX_LENGTH,
                   feedback_areas=feedback.AREAS,
-                  admin_departments=sections,
+                  admin_departments=admin_departments(), open_tab=open_tab, open_survey=open_survey,
+                  tab_url=admin_tabs.url, tab_filters=admin_tabs.filters(request.query_params),
                   survey_types=db.SURVEY_TYPES,
                   controllers=controllers, assignment_lists={t: assignment_summary(t) for t in db.SURVEY_TYPES},
                   frame_maps={t: frame_map_summary(t) for t in db.SURVEY_TYPES},
@@ -992,13 +994,13 @@ def admin_page(request: Request):
 
 
 def admin_departments() -> list[dict]:
-    """Admin's uploads and database imports, one section per department (survey
-    registry): its surveys with pages of their own (QES, FDI), its ISIC
-    reference data (AES, FIS) — each with an upload and an import slot —, its
-    surveys with a Frame ID map (establishments only, so never a social
+    """Admin -> Data, per department (survey registry): its surveys' tabs, in
+    registry order; its surveys with pages of their own (QES, FDI) and its
+    ISIC reference data (AES, FIS) — each with an upload and an import slot —,
+    its surveys with a Frame ID map (establishments only, so never a social
     survey's) and those still being set up (LFS), shown as "setup in
     progress" with no slot."""
-    return [{"department": department,
+    return [{"department": department, "tabs": [admin_tabs.survey_code(s.code) for s in listed],
              "surveys": [s.code for s in listed if s.enabled and s.role == surveys.SURVEY],
              "references": [s.code for s in listed if s.enabled and s.role == surveys.REFERENCE],
              "frame_maps": [s.code for s in listed if s.code in FRAME_MAP_TYPES],
@@ -1316,7 +1318,8 @@ def admin_import_history(request: Request, survey: str = "", frame_id: str = "",
     db.add_log(user["username"], user["authorization"], "IMPORT_HISTORY_VIEW",
                " ".join(f for f in (survey, frame_id, name, license) if f), client_ip(request))
     return render(request, "import_history.html", entries=entries, total=total, survey=survey, frame_id=frame_id,
-                  name=name, license=license, survey_groups=surveys.by_department())
+                  name=name, license=license, survey_groups=surveys.by_department(),
+                  back=admin_tabs.url(admin_tabs.DATA, admin_tabs.survey_code(survey)))
 
 
 @app.get("/admin/import-history.xlsx")
@@ -1485,7 +1488,8 @@ async def upload_preview(request: Request, kind: str, file: UploadFile = File(..
         names = excel_utils.sheet_names(content)
         token = tempstore.save(content, file.filename)
         return render(request, "choose_sheet.html", kind=kind, token=token,
-                      filename=file.filename, sheet_names=names, quarter=quarter)
+                      filename=file.filename, sheet_names=names, quarter=quarter,
+                      back=admin_tabs.url(*admin_tabs.for_upload(kind)))
     except Exception as exc:  # noqa: BLE001
         return RedirectResponse(f"/admin?error=Could+not+read+file:+{exc}", status_code=303)
 

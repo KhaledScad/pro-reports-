@@ -331,6 +331,18 @@ The approved refactor (`ARCHITECTURE_REVIEW.md`, `EXTENSION_PLAN.md`), one phase
 - **Files:** the variables workbook at the root is now `Asas_QES_FDI_Variables.xlsx` (its contents are unchanged), and the documentation titles use the new name.
 - **Unchanged on purpose:** the folders and data paths (`G:\proactive_reporting_app`, `%LOCALAPPDATA%\ProactiveReporting`), the git repositories and the `PR_*` settings keep the old name, so no data moves and nothing needs reconfiguring. So do every page address (URL) and download name, the database files, the sign-in cookie (users stay signed in) and each browser's saved appearance (`pr-appearance`). Older entries in this log keep the names they had at the time.
 
+## 17. Admin tabs, quick version (2026-12-21)
+
+- **What admins see:** the Admin page is now in tabs instead of one long page.
+  - **Info:** Disclaimers, Feedback.
+  - **Data:** Database connection; then **Economic Surveys** (QES, FDI, and AES / FIS marked "ISIC reference") and **Social Surveys** (LFS, still "setup in progress"). Each survey's tab has its Excel upload, its database import with a link to its own Import history, and for QES and FDI its Frame ID map.
+  - **Users:** Users, Data visibility, Controller teams, Auditor assignments, Account sheet.
+  - **Logs:** Action logs.
+- **The address keeps the tab** (`/admin?tab=data&survey=qes`): refresh, Back and copied links open the same one, and changing the language stays on it. After an upload, import, save or removal, the admin comes back to the tab it was started from, with its message in view.
+- **Older links still work:** `/admin#logs`, `/admin?section=visibility`, `/admin#feedback=FB-000123` and the rest open the right tab.
+- **Two display problems fixed:** in Controller teams, the names under "In this team" were white on light grey (dark on dark in Night) and can be read again; the "Importing" / "Stopped" label of a query is a small label beside its title again, not a bar across the whole box.
+- **Not changed:** every card, form and download is still there; the actions' addresses, the permissions and the data are the same. Phase 5A of `EXTENSION_PLAN.md` turns the tabs into full pages later.
+
 ## Upgrade notes
 
 1. **Restart the app** on the server after pulling these changes. Until then it runs the old Python code. Templates read from the shared folder may not match that code, so FDI pages can fail and new admin buttons won't work.
@@ -342,6 +354,7 @@ The approved refactor (`ARCHITECTURE_REVIEW.md`, `EXTENSION_PLAN.md`), one phase
 6. **Survey departments and LFS pages (2026-12-08):** no database change and nothing to upload. After the restart the menu shows **Economic Surveys** and **Social Surveys** in place of the QES / FDI tabs; Admin's uploads and imports are grouped by department; Action logs have Department and Survey filters. LFS stays switched off: no LFS upload or import, and its **Validation** and **Comparison** pages open for admins only (Social Surveys → LFS), showing "No LFS data yet" — they are built on placeholder columns and draft rules until the real LFS columns arrive.
 7. **Integration of 2026-12-18:** no database change and nothing to upload. After the restart, Home's access panel is grouped by department (step 6, section 14); unused code is gone (section 15); and LFS database imports will be kept once LFS is switched on (F11; nothing changes while it is off). The code that ran before is tagged `backup/live-before-final` (`ba33fec`), and a bundle of every branch and tag is in `G:\backups\proactive_2026-12-18.bundle`.
 8. **New name, Asas (أساس) (2026-12-18):** nothing to do. After the restart every page shows the new name (section 16); addresses, bookmarks, sign-ins, saved appearances and data stay as they were.
+9. **Admin tabs (2026-12-21):** nothing to do. After the restart the Admin page opens on **Info**; uploads and database queries are under **Data** (section 17). Older entries in this log that say "Admin → Database connection → QES query" now mean Admin → Data → QES.
 
 ## QES database import paused (from 2026-10-28)
 

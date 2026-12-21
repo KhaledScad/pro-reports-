@@ -4,7 +4,7 @@
 {% macro value(v) %}{% if v is none or v == '' %}<span class="muted">&mdash;</span>{% else %}{{ v }}{% endif %}{% endmacro %}
 <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
   <h2 style="margin:0;">{{ t('import_history') }}</h2>
-  <a class="btn ghost small" href="/admin?section=database#database">{{ t('import_history_back') }}</a>
+  <a class="btn ghost small" href="{{ back }}">{{ t('import_history_back') }}</a>
 </div>
 
 <div class="card" style="margin-top:16px;">

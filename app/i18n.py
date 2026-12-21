@@ -354,8 +354,8 @@ TRANSLATIONS: dict[str, tuple[str, str]] = {
 
     # admin: database connection (db_import.py)
     "db_title": ("Database connection (JDBC)", "الاتصال بقاعدة البيانات (JDBC)"),
-    "db_intro": ("Load survey data straight from your database instead of uploading a file. Enter the JDBC URL your database team gave you — Oracle: jdbc:oracle:thin:@//host:1521/SERVICE, SQL Server: jdbc:sqlserver://host:1433;databaseName=DB — then a SELECT query for each dataset below. The database and the Excel upload above work together: upload the earlier quarters as an Excel file and import the current quarter from the database. An import replaces only the records of the previous import, and while a dataset has a query, an Excel upload replaces only the Excel file's. For a quarter both hold, the database's values count; the Excel file's still fill the columns the query does not return (for example the usernames that decide who opens a Frame ID).",
-                 "حمّل بيانات المسح مباشرة من قاعدة بياناتك بدلاً من رفع ملف. أدخل رابط JDBC الذي زوّدك به فريق قاعدة البيانات — Oracle: jdbc:oracle:thin:@//host:1521/SERVICE، وSQL Server: jdbc:sqlserver://host:1433;databaseName=DB — ثم استعلام SELECT لكل مجموعة بيانات أدناه. تعمل قاعدة البيانات ورفع ملف الإكسل أعلاه معاً: ارفع الأرباع السابقة في ملف إكسل واستورد الربع الحالي من قاعدة البيانات. يستبدل الاستيراد سجلات الاستيراد السابق فقط، وما دام لمجموعة البيانات استعلام فإن رفع ملف الإكسل يستبدل سجلات ملف الإكسل فقط. وفي الربع الموجود في الاثنين تُعتمد قيم قاعدة البيانات، وتبقى قيم ملف الإكسل للأعمدة التي لا يعيدها الاستعلام (مثل أسماء المستخدمين التي تحدد من يفتح رقم الإطار)."),
+    "db_intro": ("Load survey data straight from your database instead of uploading a file. Enter the JDBC URL your database team gave you — Oracle: jdbc:oracle:thin:@//host:1521/SERVICE, SQL Server: jdbc:sqlserver://host:1433;databaseName=DB — then a SELECT query on each survey's own tab. The database and the Excel upload work together: upload the earlier quarters as an Excel file and import the current quarter from the database. An import replaces only the records of the previous import, and while a dataset has a query, an Excel upload replaces only the Excel file's. For a quarter both hold, the database's values count; the Excel file's still fill the columns the query does not return (for example the usernames that decide who opens a Frame ID).",
+                 "حمّل بيانات المسح مباشرة من قاعدة بياناتك بدلاً من رفع ملف. أدخل رابط JDBC الذي زوّدك به فريق قاعدة البيانات — Oracle: jdbc:oracle:thin:@//host:1521/SERVICE، وSQL Server: jdbc:sqlserver://host:1433;databaseName=DB — ثم استعلام SELECT في تبويب كل مسح. تعمل قاعدة البيانات ورفع ملف الإكسل معاً: ارفع الأرباع السابقة في ملف إكسل واستورد الربع الحالي من قاعدة البيانات. يستبدل الاستيراد سجلات الاستيراد السابق فقط، وما دام لمجموعة البيانات استعلام فإن رفع ملف الإكسل يستبدل سجلات ملف الإكسل فقط. وفي الربع الموجود في الاثنين تُعتمد قيم قاعدة البيانات، وتبقى قيم ملف الإكسل للأعمدة التي لا يعيدها الاستعلام (مثل أسماء المستخدمين التي تحدد من يفتح رقم الإطار)."),
     "db_url": ("JDBC URL", "رابط JDBC"),
     "db_username": ("Database username", "اسم مستخدم قاعدة البيانات"),
     "db_password": ("Database password", "كلمة مرور قاعدة البيانات"),
@@ -501,6 +501,17 @@ TRANSLATIONS: dict[str, tuple[str, str]] = {
     "not_found_or_access": ("Frame ID / License Number was not found, or you do not have access to it.", "رقم الإطار / رقم الرخصة غير موجود أو لا تملك صلاحية الوصول إليه."),
     # admin
     "admin_panel": ("Admin panel", "لوحة الإدارة"),
+    # the Admin page's tabs (admin_tabs.py); Users is "users"
+    "admin_tab_info": ("Info", "معلومات"),
+    "admin_tab_data": ("Data", "البيانات"),
+    "admin_tab_logs": ("Logs", "السجلات"),
+    "admin_tab_connection": ("Database connection", "الاتصال بقاعدة البيانات"),
+    "admin_tab_reference": ("ISIC reference", "مرجع ISIC"),
+    "admin_db_import": ("Database import", "الاستيراد من قاعدة البيانات"),
+    "admin_queries_hint": ("Each survey's query, with Test query, Import now and Stop importing, is on the survey's own tab above.",
+                           "استعلام كل مسح، مع «اختبار الاستعلام» و«استيراد الآن» و«إيقاف الاستيراد»، في تبويب المسح نفسه أعلاه."),
+    "admin_query_help": ("What a query must return, and how its columns are read, is explained under Database connection.",
+                         "ما يجب أن يعيده الاستعلام، وكيف تُقرأ أعمدته، موضّح في «الاتصال بقاعدة البيانات»."),
     "account_db": ("Account database", "قاعدة بيانات الحسابات"),
     "account_db_text": ("Upload an Excel file containing Username, Password, Authorization, Name, Job, Location columns. Job text (e.g. \"Auditor\", \"Supervisor\") drives row-level access.",
                          "ارفع ملف إكسل يحتوي على أعمدة Username و Password و Authorization و Name و Job و Location. يحدد نص الوظيفة (مثل \"مدقق\" أو \"مشرف\") صلاحية الوصول."),
