@@ -1,8 +1,8 @@
 {
  "status": 200,
  "text": [
-  "LFS Validation - Proactive Reporting",
-  "Proactive Reporting",
+  "LFS Validation - Asas",
+  "Asas",
   "QES / FDI calculation & comparison tool",
   "Home",
   "Economic Surveys",
@@ -425,6 +425,6 @@
   "99",
   "Fatima Auditor",
   "enum1",
-  "Proactive Reporting — local Python/FastAPI port"
+  "Asas — local Python/FastAPI port"
  ]
 }

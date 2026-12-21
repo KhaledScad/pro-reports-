@@ -1,8 +1,8 @@
 {
  "status": 200,
  "text": [
-  "Admin panel - Proactive Reporting",
-  "Proactive Reporting",
+  "Admin panel - Asas",
+  "Asas",
   "QES / FDI calculation & comparison tool",
   "Home",
   "Economic Surveys",
@@ -491,6 +491,6 @@
   "Department and Survey come from what each entry records: its action and details. Entries about no survey — signing in, feedback, accounts, settings — are General.",
   "Last 30 days — pick a From time to look further back. 0 entries.",
   "No log entries match.",
-  "Proactive Reporting — local Python/FastAPI port"
+  "Asas — local Python/FastAPI port"
  ]
 }

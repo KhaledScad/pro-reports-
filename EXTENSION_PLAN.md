@@ -293,7 +293,7 @@ class AdminSection:
 ### 4.2 Sketch
 
 ```
-┌ Proactive Reporting ─ Home · Economic Surveys · Social Surveys · Guides · Feedback · [Admin] ┐
+┌ Asas ─ Home · Economic Surveys · Social Surveys · Guides · Feedback · [Admin] ───────────────┐
 │                                                                                               │
 │  Admin   ▸ Info    ▸ Data    ▸ Users    ▸ Logs          ← the bar (active page highlighted)   │
 │                                                                                               │

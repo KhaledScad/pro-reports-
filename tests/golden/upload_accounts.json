@@ -13,8 +13,8 @@
   "preview": {
    "status": 200,
    "text": [
-    "Select sheet to import - Proactive Reporting",
-    "Proactive Reporting",
+    "Select sheet to import - Asas",
+    "Asas",
     "QES / FDI calculation & comparison tool",
     "Home",
     "Economic Surveys",
@@ -39,7 +39,7 @@
     "Account",
     "Confirm import",
     "Cancel",
-    "Proactive Reporting — local Python/FastAPI port"
+    "Asas — local Python/FastAPI port"
    ]
   }
  },
@@ -83,8 +83,8 @@
   "preview": {
    "status": 200,
    "text": [
-    "Select sheet to import - Proactive Reporting",
-    "Proactive Reporting",
+    "Select sheet to import - Asas",
+    "Asas",
     "QES / FDI calculation & comparison tool",
     "Home",
     "Economic Surveys",
@@ -109,7 +109,7 @@
     "Account",
     "Confirm import",
     "Cancel",
-    "Proactive Reporting — local Python/FastAPI port"
+    "Asas — local Python/FastAPI port"
    ]
   }
  }

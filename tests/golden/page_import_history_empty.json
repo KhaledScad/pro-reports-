@@ -1,8 +1,8 @@
 {
  "status": 200,
  "text": [
-  "Database import history - Proactive Reporting",
-  "Proactive Reporting",
+  "Database import history - Asas",
+  "Asas",
   "QES / FDI calculation & comparison tool",
   "Home",
   "Economic Surveys",
@@ -36,6 +36,6 @@
   "Download (.xlsx)",
   "Name and license number are searched in the data loaded now, so a Frame ID no longer in the data is found by its Frame ID only.",
   "No changes from the database recorded yet.",
-  "Proactive Reporting — local Python/FastAPI port"
+  "Asas — local Python/FastAPI port"
  ]
 }

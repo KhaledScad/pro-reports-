@@ -1,8 +1,8 @@
 {
  "status": 200,
  "text": [
-  "Economic Surveys - Proactive Reporting",
-  "Proactive Reporting",
+  "Economic Surveys - Asas",
+  "Asas",
   "QES / FDI calculation & comparison tool",
   "Home",
   "Guides",
@@ -20,6 +20,6 @@
   "Economic Surveys",
   "The economic surveys you can open. Their establishments are known by Frame ID.",
   "You have no surveys in this department. An admin manages access.",
-  "Proactive Reporting — local Python/FastAPI port"
+  "Asas — local Python/FastAPI port"
  ]
 }

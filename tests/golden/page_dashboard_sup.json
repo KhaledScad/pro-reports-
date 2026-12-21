@@ -1,8 +1,8 @@
 {
  "status": 200,
  "text": [
-  "Home - Proactive Reporting",
-  "Proactive Reporting",
+  "Home - Asas",
+  "Asas",
   "QES / FDI calculation & comparison tool",
   "Home",
   "Economic Surveys",
@@ -85,8 +85,8 @@
   "F120",
   "Social Surveys",
   "You have no Sample IDs you can open in the Social Surveys this quarter, so that tab is hidden. An admin manages access.",
-  "Proactive Reporting",
-  "Proactive Reporting Workspace",
+  "Asas",
+  "Asas Workspace",
   "This portal gives each role a clear and controlled way to work with survey data. Admin uploads the source files, and each user reviews and calculates the Frame IDs assigned to them.",
   "Calculations",
   "Search by Frame ID, select one year/quarter or compare selected periods, then view the calculated results and charts.",
@@ -95,7 +95,7 @@
   "Access control",
   "Admin can upload, export and open every Frame ID; supervisors open every Frame ID too. Everyone else opens only the Frame IDs assigned to them in the current quarter, listed on the home page.",
   "Tool purpose",
-  "The Proactive Reporting tool helps users audit survey data faster and more accurately by automating the calculations and the comparison between current and previous data. The tool reduces manual work and human error, and speeds up decision-making by auditors and supervisors.",
+  "The Asas tool helps users audit survey data faster and more accurately by automating the calculations and the comparison between current and previous data. The tool reduces manual work and human error, and speeds up decision-making by auditors and supervisors.",
   "About Statistics Centre - Abu Dhabi (SCAD)",
   "Statistics Centre - Abu Dhabi was established by Law No. (7) of 2008 to organise and develop statistical work in the Emirate of Abu Dhabi. The Centre was reorganised by Law No. (5) of 2021 and later became affiliated with the Department of Government Enablement - Abu Dhabi in April 2023. SCAD supports government decision-makers through a decentralised statistical ecosystem, independent legal personality, financial independence, and the ability to manage statistical work in line with Abu Dhabi's sustainable development and strategic planning direction.",
   "SCAD mandate",
@@ -104,6 +104,6 @@
   "To be a recognised statistics centre, contributing to the development effort of Abu Dhabi.",
   "Mission",
   "Develop and organise a statistical system in the Emirate, and provide relevant and reliable official statistics serving policy makers, the business community, and the public.",
-  "Proactive Reporting — local Python/FastAPI port"
+  "Asas — local Python/FastAPI port"
  ]
 }

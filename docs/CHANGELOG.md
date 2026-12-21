@@ -1,4 +1,4 @@
-# Proactive Reporting — Change log
+# Asas — Change log
 
 Changes on branch `quarters-licence-search-access`, compared with `main` (`9857180`, "Expand activity logging and add admin log export"). Last updated 2026-12-18.
 
@@ -325,6 +325,12 @@ The approved refactor (`ARCHITECTURE_REVIEW.md`, `EXTENSION_PLAN.md`), one phase
 
 - **Unused code removed (2026-12-14, Phase 2).** The files `app/session_middleware.py`, `app/static/barchart.js`, `app/static/no-copy.js`, `templates/dashboard_auditor.html`, `templates/dashboard_team.html` and `templates/survey_generic.html` (a page no survey could reach); the functions `records_by_frame`, `distinct_frame_ids`, `role_mode` and both `available_periods`; three unused imports. The Calculations page now refuses a survey without calculations the way the Comparison page always did (no such survey exists today).
 
+## 16. New name: Asas (أساس) (2026-12-18)
+
+- **What users see:** the tool is now called **Asas** in English and **أساس** in Arabic: in the header, every page's tab title, the sign-in page, Home ("Asas Workspace" / "مساحة عمل أساس", "The Asas tool helps…") and the Guide. The sheet-choice step of an upload now shows the name in the page's language too.
+- **Files:** the variables workbook at the root is now `Asas_QES_FDI_Variables.xlsx` (its contents are unchanged), and the documentation titles use the new name.
+- **Unchanged on purpose:** the folders and data paths (`G:\proactive_reporting_app`, `%LOCALAPPDATA%\ProactiveReporting`), the git repositories and the `PR_*` settings keep the old name, so no data moves and nothing needs reconfiguring. So do every page address (URL) and download name, the database files, the sign-in cookie (users stay signed in) and each browser's saved appearance (`pr-appearance`). Older entries in this log keep the names they had at the time.
+
 ## Upgrade notes
 
 1. **Restart the app** on the server after pulling these changes. Until then it runs the old Python code. Templates read from the shared folder may not match that code, so FDI pages can fail and new admin buttons won't work.
@@ -335,6 +341,7 @@ The approved refactor (`ARCHITECTURE_REVIEW.md`, `EXTENSION_PLAN.md`), one phase
 
 6. **Survey departments and LFS pages (2026-12-08):** no database change and nothing to upload. After the restart the menu shows **Economic Surveys** and **Social Surveys** in place of the QES / FDI tabs; Admin's uploads and imports are grouped by department; Action logs have Department and Survey filters. LFS stays switched off: no LFS upload or import, and its **Validation** and **Comparison** pages open for admins only (Social Surveys → LFS), showing "No LFS data yet" — they are built on placeholder columns and draft rules until the real LFS columns arrive.
 7. **Integration of 2026-12-18:** no database change and nothing to upload. After the restart, Home's access panel is grouped by department (step 6, section 14); unused code is gone (section 15); and LFS database imports will be kept once LFS is switched on (F11; nothing changes while it is off). The code that ran before is tagged `backup/live-before-final` (`ba33fec`), and a bundle of every branch and tag is in `G:\backups\proactive_2026-12-18.bundle`.
+8. **New name, Asas (أساس) (2026-12-18):** nothing to do. After the restart every page shows the new name (section 16); addresses, bookmarks, sign-ins, saved appearances and data stay as they were.
 
 ## QES database import paused (from 2026-10-28)
 

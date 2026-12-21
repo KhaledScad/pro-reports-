@@ -1,8 +1,8 @@
 {
  "status": 200,
  "text": [
-  "FDI - Proactive Reporting",
-  "Proactive Reporting",
+  "FDI - Asas",
+  "Asas",
   "QES / FDI calculation & comparison tool",
   "Home",
   "Economic Surveys",
@@ -388,6 +388,6 @@
   "—",
   "Status",
   "—",
-  "Proactive Reporting — local Python/FastAPI port"
+  "Asas — local Python/FastAPI port"
  ]
 }

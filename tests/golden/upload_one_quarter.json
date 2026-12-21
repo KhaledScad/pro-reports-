@@ -3,8 +3,8 @@
  "page F101": {
   "status": 200,
   "text": [
-   "FDI comparison - Proactive Reporting",
-   "Proactive Reporting",
+   "FDI comparison - Asas",
+   "Asas",
    "QES / FDI calculation & comparison tool",
    "Home",
    "Economic Surveys",
@@ -161,14 +161,14 @@
    "Total equity",
    "Select up to 8 variables to plot together. Each gets its own color.",
    "Pulse chart",
-   "Proactive Reporting — local Python/FastAPI port"
+   "Asas — local Python/FastAPI port"
   ]
  },
  "page F110 (not in the quarter file)": {
   "status": 200,
   "text": [
-   "FDI comparison - Proactive Reporting",
-   "Proactive Reporting",
+   "FDI comparison - Asas",
+   "Asas",
    "QES / FDI calculation & comparison tool",
    "Home",
    "Economic Surveys",
@@ -330,7 +330,7 @@
    "Total equity",
    "Select up to 8 variables to plot together. Each gets its own color.",
    "Pulse chart",
-   "Proactive Reporting — local Python/FastAPI port"
+   "Asas — local Python/FastAPI port"
   ]
  },
  "quarter_uploads": [
@@ -357,8 +357,8 @@
   "preview": {
    "status": 200,
    "text": [
-    "Select sheet to import - Proactive Reporting",
-    "Proactive Reporting",
+    "Select sheet to import - Asas",
+    "Asas",
     "QES / FDI calculation & comparison tool",
     "Home",
     "Economic Surveys",
@@ -384,7 +384,7 @@
     "FDI",
     "Confirm import",
     "Cancel",
-    "Proactive Reporting — local Python/FastAPI port"
+    "Asas — local Python/FastAPI port"
    ]
   }
  }

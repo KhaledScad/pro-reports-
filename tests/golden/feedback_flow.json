@@ -2,8 +2,8 @@
  "admin form when closed": {
   "status": 200,
   "text": [
-   "Feedback - Proactive Reporting",
-   "Proactive Reporting",
+   "Feedback - Asas",
+   "Asas",
    "QES / FDI calculation & comparison tool",
    "Home",
    "Economic Surveys",
@@ -46,7 +46,7 @@
    "Your answer",
    "0 / 2000",
    "Submit",
-   "Proactive Reporting — local Python/FastAPI port"
+   "Asas — local Python/FastAPI port"
   ]
  },
  "close the page": {
@@ -113,8 +113,8 @@
  "form when closed": {
   "status": 200,
   "text": [
-   "Feedback - Proactive Reporting",
-   "Proactive Reporting",
+   "Feedback - Asas",
+   "Asas",
    "QES / FDI calculation & comparison tool",
    "Home",
    "Guides",
@@ -131,7 +131,7 @@
    "Feedback",
    "Tell us how the tool works for you and what we should improve. Every question is optional: answer any of them, or just attach a file.",
    "The Feedback page is not available at the moment.",
-   "Proactive Reporting — local Python/FastAPI port"
+   "Asas — local Python/FastAPI port"
   ]
  },
  "list": {
@@ -196,8 +196,8 @@
  "thank-you page": {
   "status": 200,
   "text": [
-   "Feedback - Proactive Reporting",
-   "Proactive Reporting",
+   "Feedback - Asas",
+   "Asas",
    "QES / FDI calculation & comparison tool",
    "Home",
    "Guides",
@@ -236,7 +236,7 @@
    "Your answer",
    "0 / 2000",
    "Submit",
-   "Proactive Reporting — local Python/FastAPI port"
+   "Asas — local Python/FastAPI port"
   ]
  },
  "unknown entry": {

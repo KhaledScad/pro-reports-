@@ -1,8 +1,8 @@
 {
  "status": 200,
  "text": [
-  "Social Surveys - Proactive Reporting",
-  "Proactive Reporting",
+  "Social Surveys - Asas",
+  "Asas",
   "QES / FDI calculation & comparison tool",
   "Home",
   "Economic Surveys",
@@ -21,6 +21,6 @@
   "Social Surveys",
   "The social surveys you can open. Their units are known by Sample ID.",
   "You have no surveys in this department. An admin manages access.",
-  "Proactive Reporting — local Python/FastAPI port"
+  "Asas — local Python/FastAPI port"
  ]
 }

@@ -1,8 +1,8 @@
 {
  "status": 200,
  "text": [
-  "LFS Comparison - Proactive Reporting",
-  "Proactive Reporting",
+  "LFS Comparison - Asas",
+  "Asas",
   "QES / FDI calculation & comparison tool",
   "Home",
   "Economic Surveys",
@@ -209,6 +209,6 @@
   "15",
   "Age:",
   "18",
-  "Proactive Reporting — local Python/FastAPI port"
+  "Asas — local Python/FastAPI port"
  ]
 }

@@ -1,8 +1,8 @@
 {
  "status": 200,
  "text": [
-  "QES - Proactive Reporting",
-  "Proactive Reporting",
+  "QES - Asas",
+  "Asas",
   "QES / FDI calculation & comparison tool",
   "Home",
   "Economic Surveys",
@@ -72,6 +72,6 @@
   "One quarter",
   "Compare selected quarters",
   "Search / Calculate",
-  "Proactive Reporting — local Python/FastAPI port"
+  "Asas — local Python/FastAPI port"
  ]
 }

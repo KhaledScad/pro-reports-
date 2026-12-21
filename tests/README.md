@@ -1,6 +1,6 @@
 # Tests
 
-Automated tests for the Proactive Reporting tool. They use **dummy and made-up data only**, in temporary folders. They never read or change `data/`, `uploads/`, the network share or the Oracle database.
+Automated tests for Asas. They use **dummy and made-up data only**, in temporary folders. They never read or change `data/`, `uploads/`, the network share or the Oracle database.
 
 ## Run them
 

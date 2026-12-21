@@ -2,8 +2,8 @@
  "system tab, unchanged": {
   "status": 200,
   "text": [
-   "Admin panel - Proactive Reporting",
-   "Proactive Reporting",
+   "Admin panel - Asas",
+   "Asas",
    "QES / FDI calculation & comparison tool",
    "Home",
    "Economic Surveys",
@@ -507,14 +507,14 @@
    "No changes",
    "QES: no changes since the last import (3 records, 0 updated) (auto-refresh)",
    "SYSTEM",
-   "Proactive Reporting — local Python/FastAPI port"
+   "Asas — local Python/FastAPI port"
   ]
  },
  "user tab, role USER, from a date": {
   "status": 200,
   "text": [
-   "Admin panel - Proactive Reporting",
-   "Proactive Reporting",
+   "Admin panel - Asas",
+   "Asas",
    "QES / FDI calculation & comparison tool",
    "Home",
    "Economic Surveys",
@@ -1027,7 +1027,7 @@
    "QES / F101",
    "127.0.0.1",
    "QES",
-   "Proactive Reporting — local Python/FastAPI port"
+   "Asas — local Python/FastAPI port"
   ]
  }
 }

@@ -38,7 +38,7 @@ from .domain.lfs import rules as lfs_rules
 BASE_DIR = Path(__file__).resolve().parent
 db.init_db()
 
-app = FastAPI(title="Proactive Reporting")
+app = FastAPI(title="Asas")
 app.add_middleware(SessionMiddleware, secret_key=db.get_or_create_session_secret())
 app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
 

@@ -1,8 +1,8 @@
 {
  "status": 200,
  "text": [
-  "QES - Proactive Reporting",
-  "Proactive Reporting",
+  "QES - Asas",
+  "Asas",
   "QES / FDI calculation & comparison tool",
   "Home",
   "Economic Surveys",
@@ -73,6 +73,6 @@
   "Compare selected quarters",
   "Search / Calculate",
   "Frame ID / License Number was not found, or you do not have access to it.",
-  "Proactive Reporting — local Python/FastAPI port"
+  "Asas — local Python/FastAPI port"
  ]
 }

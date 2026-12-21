@@ -1,4 +1,4 @@
-# Architecture Review: Proactive Reporting
+# Architecture Review: Asas
 
 **Date:** 2026-12-01
 **Scope:** all tracked source code (`app/`, root scripts, templates, static files, docs), on branch `quarters-licence-search-access`.
@@ -35,7 +35,7 @@ proactive_reporting_app/
 ├── verify_dummy.py                47   HTTP script, same helpers copied
 ├── make_sample_data.py            81   writes sample_data/*.xlsx
 ├── generate_variables_workbook.py 257  writes the variables .xlsx at the root
-├── Proactive_Reporting_QES_FDI_Variables.xlsx   generated output, committed
+├── Asas_QES_FDI_Variables.xlsx   generated output, committed
 ├── sample_data/                        dummy Excel files
 ├── docs/                               ARCHITECTURE, CHANGELOG, calc reference (EN/AR), guides
 └── app/

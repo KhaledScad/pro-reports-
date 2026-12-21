@@ -68,8 +68,8 @@
    {
     "status": 200,
     "text": [
-     "Login - Proactive Reporting",
-     "Proactive Reporting",
+     "Login - Asas",
+     "Asas",
      "QES / FDI calculation & comparison tool",
      "العربية",
      "System",
@@ -85,7 +85,7 @@
      "Username",
      "Password",
      "Login",
-     "Proactive Reporting — local Python/FastAPI port"
+     "Asas — local Python/FastAPI port"
     ]
    }
   ],
@@ -136,8 +136,8 @@
    {
     "status": 200,
     "text": [
-     "Login - Proactive Reporting",
-     "Proactive Reporting",
+     "Login - Asas",
+     "Asas",
      "QES / FDI calculation & comparison tool",
      "العربية",
      "System",
@@ -153,7 +153,7 @@
      "Username",
      "Password",
      "Login",
-     "Proactive Reporting — local Python/FastAPI port"
+     "Asas — local Python/FastAPI port"
     ]
    }
   ]

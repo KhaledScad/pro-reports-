@@ -252,6 +252,6 @@ write_sheet(wb.create_sheet(), "FDI Comparisons", fdi_comp_rows)
 write_layout_sheet(wb.create_sheet(), "QES upload layout (dummy)", "QES")
 write_layout_sheet(wb.create_sheet(), "FDI upload layout (dummy)", "FDI")
 
-OUT_PATH = "Proactive_Reporting_QES_FDI_Variables.xlsx"
+OUT_PATH = "Asas_QES_FDI_Variables.xlsx"
 wb.save(OUT_PATH)
 print("Saved", OUT_PATH)

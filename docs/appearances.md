@@ -1,4 +1,4 @@
-# Proactive Reporting appearances
+# Asas appearances
 
 Every page of the tool shares seven appearances, the sign-in page included. System follows this computer, so it matches Light or Night. The other six stay fixed. Changing an appearance changes colors only. It never changes a calculation, a comparison or any data.
 

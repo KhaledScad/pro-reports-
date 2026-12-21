@@ -56,8 +56,8 @@
  "suspended": {
   "status": 200,
   "text": [
-   "Login - Proactive Reporting",
-   "Proactive Reporting",
+   "Login - Asas",
+   "Asas",
    "QES / FDI calculation & comparison tool",
    "العربية",
    "System",
@@ -73,7 +73,7 @@
    "Username",
    "Password",
    "Login",
-   "Proactive Reporting — local Python/FastAPI port"
+   "Asas — local Python/FastAPI port"
   ]
  },
  "suspended while signed in": {
@@ -83,8 +83,8 @@
  "unknown user": {
   "status": 200,
   "text": [
-   "Login - Proactive Reporting",
-   "Proactive Reporting",
+   "Login - Asas",
+   "Asas",
    "QES / FDI calculation & comparison tool",
    "العربية",
    "System",
@@ -100,14 +100,14 @@
    "Username",
    "Password",
    "Login",
-   "Proactive Reporting — local Python/FastAPI port"
+   "Asas — local Python/FastAPI port"
   ]
  },
  "wrong password": {
   "status": 200,
   "text": [
-   "Login - Proactive Reporting",
-   "Proactive Reporting",
+   "Login - Asas",
+   "Asas",
    "QES / FDI calculation & comparison tool",
    "العربية",
    "System",
@@ -123,7 +123,7 @@
    "Username",
    "Password",
    "Login",
-   "Proactive Reporting — local Python/FastAPI port"
+   "Asas — local Python/FastAPI port"
   ]
  }
 }

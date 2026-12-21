@@ -1,8 +1,8 @@
 {
  "status": 200,
  "text": [
-  "QES - Proactive Reporting",
-  "Proactive Reporting",
+  "QES - Asas",
+  "Asas",
   "QES / FDI calculation & comparison tool",
   "Home",
   "Economic Surveys",
@@ -152,6 +152,6 @@
   "Expense details",
   "Banking Charges",
   "2,731",
-  "Proactive Reporting — local Python/FastAPI port"
+  "Asas — local Python/FastAPI port"
  ]
 }

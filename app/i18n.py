@@ -2,7 +2,7 @@
 
 TRANSLATIONS: dict[str, tuple[str, str]] = {
     # brand / nav
-    "app_title": ("Proactive Reporting", "التقارير الاستباقية"),
+    "app_title": ("Asas", "أساس"),
     "app_subtitle": ("QES / FDI calculation & comparison tool", "أداة احتساب ومقارنة مسحي QES و FDI"),
     "nav_home": ("Home", "الرئيسية"),
     "nav_admin": ("Admin", "الإدارة"),
@@ -412,7 +412,7 @@ TRANSLATIONS: dict[str, tuple[str, str]] = {
     "variable_reference_hint": ("Each variable reference file lists every technical column the app looks for, the label auditors see for it, a description, and whether it's used on the Calculation page, the Comparison page, or both — including a second sheet on the AES/FIS annual ISIC columns. Admin only.",
                                 "يسرد كل ملف مرجع للمتغيرات كل عمود تقني تبحث عنه الأداة، والتسمية التي يراها المدققون له، ووصفاً، وما إذا كان يُستخدم في صفحة الاحتساب أو المقارنة أو كلتيهما — بالإضافة إلى ورقة ثانية بأعمدة ISIC4 السنوية لـAES/FIS. للمسؤول فقط."),
     # home / workspace overview
-    "workspace_title": ("Proactive Reporting Workspace", "مساحة عمل التقارير الاستباقية"),
+    "workspace_title": ("Asas Workspace", "مساحة عمل أساس"),
     "workspace_desc": ("This portal gives each role a clear and controlled way to work with survey data. Admin uploads the source files, and each user reviews and calculates the Frame IDs assigned to them.",
                         "توفر هذه البوابة لكل دور طريقة واضحة ومنضبطة للعمل مع بيانات المسح. يقوم المسؤول برفع الملفات المصدر، ويراجع كل مستخدم أرقام الإطار المخصصة له ويحتسبها."),
     "feature_calc_desc": ("Search by Frame ID, select one year/quarter or compare selected periods, then view the calculated results and charts.",
@@ -424,8 +424,8 @@ TRANSLATIONS: dict[str, tuple[str, str]] = {
     "feature_access_desc": ("Admin can upload, export and open every Frame ID; supervisors open every Frame ID too. Everyone else opens only the Frame IDs assigned to them in the current quarter, listed on the home page.",
                             "يمكن للمسؤول الرفع والتصدير وفتح أي رقم إطار، ويفتح المشرفون أيضاً كل أرقام الإطار. ويفتح كل مستخدم آخر فقط أرقام الإطار المخصصة له في الربع الحالي، وتعرضها الصفحة الرئيسية."),
     "tool_purpose": ("Tool purpose", "الغرض من الأداة"),
-    "tool_purpose_desc": ("The Proactive Reporting tool helps users audit survey data faster and more accurately by automating the calculations and the comparison between current and previous data. The tool reduces manual work and human error, and speeds up decision-making by auditors and supervisors.",
-                          "تهدف أداة التقارير الاستباقية إلى مساعدة المستخدمين في تدقيق بيانات المسوح بطريقة أسرع وأكثر دقة، من خلال أتمتة عمليات الحساب والمقارنة بين البيانات الحالية والسابقة. تساعد الأداة في تقليل العمل اليدوي، تقليل الأخطاء البشرية، وتسريع عملية اتخاذ القرار من قبل المدققين والمشرفين."),
+    "tool_purpose_desc": ("The Asas tool helps users audit survey data faster and more accurately by automating the calculations and the comparison between current and previous data. The tool reduces manual work and human error, and speeds up decision-making by auditors and supervisors.",
+                          "تهدف أداة أساس إلى مساعدة المستخدمين في تدقيق بيانات المسوح بطريقة أسرع وأكثر دقة، من خلال أتمتة عمليات الحساب والمقارنة بين البيانات الحالية والسابقة. تساعد الأداة في تقليل العمل اليدوي، تقليل الأخطاء البشرية، وتسريع عملية اتخاذ القرار من قبل المدققين والمشرفين."),
     "about_scad": ("About Statistics Centre - Abu Dhabi (SCAD)", "عن مركز الإحصاء - أبوظبي (SCAD)"),
     "about_scad_desc": ("Statistics Centre - Abu Dhabi was established by Law No. (7) of 2008 to organise and develop statistical work in the Emirate of Abu Dhabi. The Centre was reorganised by Law No. (5) of 2021 and later became affiliated with the Department of Government Enablement - Abu Dhabi in April 2023. SCAD supports government decision-makers through a decentralised statistical ecosystem, independent legal personality, financial independence, and the ability to manage statistical work in line with Abu Dhabi's sustainable development and strategic planning direction.",
                         "تأسس مركز الإحصاء - أبوظبي بموجب القانون رقم (7) لسنة 2008 لتنظيم وتطوير العمل الإحصائي في إمارة أبوظبي. أُعيد تنظيم المركز بموجب القانون رقم (5) لسنة 2021، وأصبح لاحقاً تابعاً لدائرة تمكين الحكومة - أبوظبي في أبريل 2023. يدعم المركز صنّاع القرار الحكومي من خلال منظومة إحصائية لامركزية، وشخصية اعتبارية مستقلة، واستقلالية مالية، والقدرة على إدارة العمل الإحصائي بما يتماشى مع توجهات أبوظبي في التنمية المستدامة والتخطيط الاستراتيجي."),
@@ -602,8 +602,8 @@ TRANSLATIONS: dict[str, tuple[str, str]] = {
     "survey_guide_link": ("Guide", "الدليل"),  # a survey page's link to its own survey's guide
     "guide_lfs_coming_soon": ("LFS guide coming soon", "دليل LFS قريباً"),
     "guide_title": ("User guide", "دليل المستخدم"),
-    "guide_intro": ("The Proactive Reporting tool helps users audit survey data faster and more accurately by automating the calculations and the comparison between current and previous data. The tool reduces manual work and human error, and speeds up decision-making by auditors and supervisors.",
-                    "تهدف أداة التقارير الاستباقية إلى مساعدة المستخدمين في تدقيق بيانات المسوح بطريقة أسرع وأكثر دقة، من خلال أتمتة عمليات الحساب والمقارنة بين البيانات الحالية والسابقة. تساعد الأداة في تقليل العمل اليدوي، تقليل الأخطاء البشرية، وتسريع عملية اتخاذ القرار من قبل المدققين والمشرفين."),
+    "guide_intro": ("The Asas tool helps users audit survey data faster and more accurately by automating the calculations and the comparison between current and previous data. The tool reduces manual work and human error, and speeds up decision-making by auditors and supervisors.",
+                    "تهدف أداة أساس إلى مساعدة المستخدمين في تدقيق بيانات المسوح بطريقة أسرع وأكثر دقة، من خلال أتمتة عمليات الحساب والمقارنة بين البيانات الحالية والسابقة. تساعد الأداة في تقليل العمل اليدوي، تقليل الأخطاء البشرية، وتسريع عملية اتخاذ القرار من قبل المدققين والمشرفين."),
     "guide_contents": ("On this page", "محتويات الصفحة"),
     "guide_mock_disclaimer": ("Every example screen on this page uses a made-up Frame ID and made-up numbers — it is not real establishment data.",
                               "تستخدم كل الشاشات التوضيحية في هذه الصفحة رقم إطار وأرقاماً وهمية — وليست بيانات منشأة حقيقية."),

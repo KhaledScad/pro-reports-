@@ -1,6 +1,6 @@
 [
- "QES comparison - Proactive Reporting",
- "Proactive Reporting",
+ "QES comparison - Asas",
+ "Asas",
  "QES / FDI calculation & comparison tool",
  "Home",
  "Economic Surveys",
@@ -182,5 +182,5 @@
  "IC %",
  "Select up to 8 variables to plot together. Each gets its own color.",
  "Pulse chart",
- "Proactive Reporting — local Python/FastAPI port"
+ "Asas — local Python/FastAPI port"
 ]

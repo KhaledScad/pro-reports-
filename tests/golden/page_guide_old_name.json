@@ -1,8 +1,8 @@
 {
  "status": 200,
  "text": [
-  "User guide - Proactive Reporting",
-  "Proactive Reporting",
+  "User guide - Asas",
+  "Asas",
   "QES / FDI calculation & comparison tool",
   "Home",
   "Economic Surveys",
@@ -19,7 +19,7 @@
   "Fatima Auditor · USER",
   "Logout",
   "User guide",
-  "The Proactive Reporting tool helps users audit survey data faster and more accurately by automating the calculations and the comparison between current and previous data. The tool reduces manual work and human error, and speeds up decision-making by auditors and supervisors.",
+  "The Asas tool helps users audit survey data faster and more accurately by automating the calculations and the comparison between current and previous data. The tool reduces manual work and human error, and speeds up decision-making by auditors and supervisors.",
   "On this page",
   "1. Getting started",
   "2. Finding an establishment",
@@ -296,6 +296,6 @@
   "The total equity figure the establishment itself reported (item 7).",
   "5. Trend charts",
   "At the bottom of each Comparison page, tick up to 8 variables to plot them across the compared quarters: a bar chart and a pulse (line) chart, each variable in its own colour. To keep the bars readable, percentages always plot separately from amounts and headcounts, and a variable with much smaller values than the rest gets its own chart automatically. Hover over a point to see its exact value.",
-  "Proactive Reporting — local Python/FastAPI port"
+  "Asas — local Python/FastAPI port"
  ]
 }

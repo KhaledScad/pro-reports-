@@ -1,6 +1,8 @@
-# Proactive Reporting — How it works
+# Asas — How it works
 
-Architecture, data extraction and access rules of the QES / FDI calculation and comparison tool. Last updated 2026-10-27.
+Architecture, data extraction and access rules of the QES / FDI calculation and comparison tool. Last updated 2026-12-18.
+
+*Asas (أساس) was called Proactive Reporting until 2026-12-18. Its folders and data paths (`G:\proactive_reporting_app`, `%LOCALAPPDATA%\ProactiveReporting`), its git repositories and the `PR_*` settings keep the old name; page addresses, database files and the sign-in cookie are unchanged too.*
 
 ---
 

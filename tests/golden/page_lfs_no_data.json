@@ -2,8 +2,8 @@
  "ar /compare/lfs": {
   "status": 200,
   "text": [
-   "LFS المقارنة - التقارير الاستباقية",
-   "التقارير الاستباقية",
+   "LFS المقارنة - أساس",
+   "أساس",
    "أداة احتساب ومقارنة مسحي QES و FDI",
    "الرئيسية",
    "الاستبيانات الاقتصادية",
@@ -30,14 +30,14 @@
    "أسرة واحدة عبر أرباع السنة الأربعة، من الربع الأول إلى الرابع.",
    "لا توجد بيانات لمسح القوى العاملة بعد.",
    "يُفتح رفع بيانات المسح واستيرادها بعد اعتماد أعمدته الفعلية.",
-   "التقارير الاستباقية — local Python/FastAPI port"
+   "أساس — local Python/FastAPI port"
   ]
  },
  "ar /survey/lfs": {
   "status": 200,
   "text": [
-   "LFS التحقق - التقارير الاستباقية",
-   "التقارير الاستباقية",
+   "LFS التحقق - أساس",
+   "أساس",
    "أداة احتساب ومقارنة مسحي QES و FDI",
    "الرئيسية",
    "الاستبيانات الاقتصادية",
@@ -64,14 +64,14 @@
    "نتائج القواعد حسب الأسرة وسطر الفرد والربع. ابحث برقم العينة لعرض أسرتها.",
    "لا توجد بيانات لمسح القوى العاملة بعد.",
    "يُفتح رفع بيانات المسح واستيرادها بعد اعتماد أعمدته الفعلية.",
-   "التقارير الاستباقية — local Python/FastAPI port"
+   "أساس — local Python/FastAPI port"
   ]
  },
  "en /compare/lfs": {
   "status": 200,
   "text": [
-   "LFS Comparison - Proactive Reporting",
-   "Proactive Reporting",
+   "LFS Comparison - Asas",
+   "Asas",
    "QES / FDI calculation & comparison tool",
    "Home",
    "Economic Surveys",
@@ -98,14 +98,14 @@
    "One household across the 4 quarters of a year, Q1 to Q4.",
    "No LFS data yet.",
    "LFS uploads and imports open once the real LFS columns are in.",
-   "Proactive Reporting — local Python/FastAPI port"
+   "Asas — local Python/FastAPI port"
   ]
  },
  "en /survey/lfs": {
   "status": 200,
   "text": [
-   "LFS Validation - Proactive Reporting",
-   "Proactive Reporting",
+   "LFS Validation - Asas",
+   "Asas",
    "QES / FDI calculation & comparison tool",
    "Home",
    "Economic Surveys",
@@ -132,7 +132,7 @@
    "Rule hits by household, person line and quarter. Search a Sample ID to see its household.",
    "No LFS data yet.",
    "LFS uploads and imports open once the real LFS columns are in.",
-   "Proactive Reporting — local Python/FastAPI port"
+   "Asas — local Python/FastAPI port"
   ]
  }
 }

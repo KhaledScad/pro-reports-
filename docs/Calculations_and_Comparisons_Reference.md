@@ -1,6 +1,6 @@
-# Proactive Reporting — Calculation & Comparison Reference
+# Asas — Calculation & Comparison Reference
 
-This document describes every calculated field in the Proactive Reporting app: the formula, which uploaded spreadsheet column(s) feed it, and how the Comparison pages use it. It reflects the code exactly as implemented in `app/calculations_qes.py`, `app/calculations_fdi.py`, `app/calc_common.py`, and `app/app.py`.
+This document describes every calculated field in the Asas app: the formula, which uploaded spreadsheet column(s) feed it, and how the Comparison pages use it. It reflects the code exactly as implemented in `app/calculations_qes.py`, `app/calculations_fdi.py`, `app/calc_common.py`, and `app/app.py`.
 
 ---
 

@@ -31,8 +31,8 @@
  "search_old_id": {
   "status": 200,
   "text": [
-   "QES - Proactive Reporting",
-   "Proactive Reporting",
+   "QES - Asas",
+   "Asas",
    "QES / FDI calculation & comparison tool",
    "Home",
    "Economic Surveys",
@@ -333,7 +333,7 @@
    "Expense details",
    "Banking Charges",
    "2,500",
-   "Proactive Reporting — local Python/FastAPI port"
+   "Asas — local Python/FastAPI port"
   ]
  },
  "summary": {
