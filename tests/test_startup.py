@@ -122,6 +122,11 @@ class Wiring(unittest.TestCase):
         self.assertEqual([r.path for r in app.routes[:6]],
                          ["/openapi.json", "/docs", "/docs/oauth2-redirect", "/redoc", "/static", "/lang/{lang}"])
 
+    def test_one_entry_point(self):
+        run_py = (Path(app_module.__file__).resolve().parent.parent / "run.py").read_text(encoding="utf-8")
+        self.assertIn('uvicorn.run("app.app:app", host=config.HOST, port=config.PORT, reload=False)', run_py)
+        self.assertNotIn("__main__", Path(app_module.__file__).read_text(encoding="utf-8"))
+
     def test_pages_answer_with_no_store(self):
         r = support.client().get("/login")
         self.assertEqual(r.status_code, 200)
