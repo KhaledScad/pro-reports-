@@ -5,12 +5,12 @@ from pathlib import Path
 
 from tests import support
 from app import database as db
-from app import db_import, feedback, tempstore
+from app import config, db_import, feedback, tempstore
 
 
 class Isolation(unittest.TestCase):
     def test_every_app_folder_is_temporary(self):
-        for path in (db.DURABLE_DATA_DIR, db.LOCAL_DATA_DIR, tempstore.UPLOAD_DIR, feedback.ATTACHMENT_DIR):
+        for path in (db.DURABLE_DATA_DIR, db.LOCAL_DATA_DIR, tempstore.UPLOAD_DIR, feedback.ATTACHMENT_DIR, config.LOG_DIR):
             with self.subTest(path=str(path)):
                 self.assertTrue(Path(path).resolve().is_relative_to(support.ROOT))
                 self.assertTrue(support.ROOT.name.startswith("pr-tests-"))

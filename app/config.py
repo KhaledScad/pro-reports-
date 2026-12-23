@@ -36,6 +36,15 @@ SYNC_INTERVAL_SECONDS = 60      # the changed databases are copied to the share 
 AUTO_REFRESH_TICK_SECONDS = 30  # database import: how often auto-refresh reads its settings
 DB_TIMEOUT_SECONDS = 15         # database import: connection timeout
 
+# ---- The server's log (main.setup_logging) ------------------------------------
+# The app's own messages (the copy to the share, the background jobs, start and
+# stop) go to the console and to LOG_DIR/asas.log: a new file every
+# LOG_FILE_BYTES, the last LOG_FILES_KEPT kept. PR_LOG_DIR moves it (the tests
+# use a temporary folder); the folder is not in git (.gitignore).
+LOG_DIR = Path(os.environ.get("PR_LOG_DIR") or APP_DIR / "logs")
+LOG_FILE_BYTES = 1024 * 1024
+LOG_FILES_KEPT = 5
+
 # ---- How much the Admin pages show (each .xlsx download has every match) --------
 LOG_DAYS_SHOWN = 30         # one month: the Action logs table without a From time; every entry is kept
 LOGS_SHOWN = 2000           # the Action logs table's rows at most

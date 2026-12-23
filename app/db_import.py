@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import re
 import threading
 import time
@@ -44,6 +45,7 @@ from .calc_common import find_key, get_periods, normalize_header, period_label
 from .domain import surveys
 from .survey_layouts import FDI_COLUMNS, QES_COLUMNS
 
+log = logging.getLogger(__name__)
 DATASETS = surveys.codes()  # every survey with a query: QES, FDI, AES, FIS
 ROW_QUARTERS = "rows"  # db_quarter setting: each row's own YEAR / QUARTER, not one quarter for all
 
@@ -512,7 +514,7 @@ def start_auto_refresh() -> None:
     `refresh_minutes` (Admin setting; 0 = off). Reads the settings every
     AUTO_REFRESH_TICK_SECONDS (30, config.py), so a change takes effect without a restart."""
     def loop():
-        last_run = 0.0
+        last_run, last_error = 0.0, ""
         while True:
             threading.Event().wait(AUTO_REFRESH_TICK_SECONDS)
             try:
@@ -524,7 +526,11 @@ def start_auto_refresh() -> None:
                 for kind in DATASETS:
                     if settings.get(f"query_{kind}", "").strip() and not import_stopped(kind, settings):
                         import_dataset(kind, automatic=True)
-            except Exception:  # noqa: BLE001 — keep the loop alive; the next tick retries
-                pass
+            except Exception as exc:  # noqa: BLE001 — keep the loop alive; the next tick retries
+                if repr(exc) != last_error:  # the same failure again is not logged again
+                    log.exception("Database auto-refresh failed; it tries again in %s seconds.", AUTO_REFRESH_TICK_SECONDS)
+                last_error = repr(exc)
+            else:  # a run that worked (a `continue` above skips this)
+                last_error = ""
 
     threading.Thread(target=loop, daemon=True, name="db-auto-refresh").start()

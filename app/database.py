@@ -26,6 +26,7 @@ interval's worth of activity is ever at risk.
 from __future__ import annotations
 
 import json
+import logging
 import os
 import re
 import secrets
@@ -42,6 +43,8 @@ from .domain import surveys
 # often the local copies are copied to the durable ones are set in config.py.
 DURABLE_DATA_DIR.mkdir(exist_ok=True)
 LOCAL_DATA_DIR.mkdir(parents=True, exist_ok=True)
+
+log = logging.getLogger(__name__)
 
 # The surveys with pages of their own (QES, FDI), from the survey registry:
 # the enabled ones only, so a survey not switched on yet (LFS) gets no
@@ -130,7 +133,7 @@ def _hydrate_from_durable() -> None:
 
 
 _synced_stamps: dict[str, tuple] = {}
-_sync_errors: dict[str, str] = {}  # the last copy error of each database, so it is printed once
+_sync_errors: dict[str, str] = {}  # the last copy error of each database, so it is logged once
 
 
 def sync_now() -> None:
@@ -156,22 +159,27 @@ def sync_now() -> None:
             _sqlite_copy(local, durable)
             _synced_stamps[name] = stamp
             if _sync_errors.pop(name, None):
-                print(f"[sync] {name}.db copied to {DURABLE_DATA_DIR} again.", flush=True)
+                log.info("%s.db copied to %s again.", name, DURABLE_DATA_DIR)
         except (sqlite3.Error, OSError) as exc:
             if _sync_errors.get(name) != str(exc):
-                print(f"[sync] {name}.db could not be copied to {DURABLE_DATA_DIR} yet ({exc}); "
-                      f"it is kept on this machine and copied on a later sync.", flush=True)
+                log.warning("%s.db could not be copied to %s yet (%s); it is kept on this machine "
+                            "and copied on a later sync.", name, DURABLE_DATA_DIR, exc)
             _sync_errors[name] = str(exc)
 
 
 def _start_background_sync() -> None:
     def loop():
+        last_error = ""
         while True:
             threading.Event().wait(SYNC_INTERVAL_SECONDS)
             try:
                 sync_now()
-            except Exception:
-                pass  # best-effort; the next tick (or shutdown) will retry
+            except Exception as exc:  # noqa: BLE001 — best-effort; the next tick (or shutdown) retries
+                if repr(exc) != last_error:  # the same failure again is not logged again
+                    log.exception("The regular copy to the share failed; the next one retries.")
+                last_error = repr(exc)
+            else:
+                last_error = ""
 
     threading.Thread(target=loop, daemon=True, name="db-durable-sync").start()
 
@@ -356,11 +364,12 @@ def init_db() -> None:
                     f"Log in once and upload a real Account sheet, or set BOOTSTRAP_ADMIN_USERNAME / "
                     f"BOOTSTRAP_ADMIN_PASSWORD to choose your own next time.\n"
                 )
-                print(notice)
+                print(notice)  # the console only: a password must never go into the log file
                 try:
                     (DURABLE_DATA_DIR / "bootstrap_admin_credentials.txt").write_text(notice, encoding="utf-8")
-                except OSError:
-                    pass
+                except OSError as exc:
+                    log.warning("The first-run admin password could not be saved in %s (%s); "
+                                "the console shows it.", DURABLE_DATA_DIR, exc)
 
     # One records table per survey type (and per annual-ISIC source), each
     # in its own database file. Its frame_id column holds the unit key, which

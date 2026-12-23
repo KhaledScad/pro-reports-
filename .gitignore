@@ -5,6 +5,7 @@ __pycache__/
 data/
 data_backup_*/
 uploads/
+logs/
 *.db
 *.sqlite
 .env

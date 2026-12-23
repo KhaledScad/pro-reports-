@@ -1,7 +1,7 @@
 """Test isolation. Python imports this package before any test module, so
 it runs before any app code:
 
-  - every folder the app writes to (both database copies, uploads) points at
+  - every folder the app writes to (both database copies, uploads, the log) points at
     a new temporary folder, removed when the run ends;
   - the copy to the share, the start-up hydration and the database server
     connection are switched off — tests never touch real data or Oracle;
@@ -45,11 +45,13 @@ for _sub in ("durable", "local", "uploads"):
 os.environ["PR_DATA_DIR"] = str(ROOT / "durable")
 os.environ["PR_LOCAL_DATA_DIR"] = str(ROOT / "local")
 os.environ["PR_UPLOAD_DIR"] = str(ROOT / "uploads")
+os.environ["PR_LOG_DIR"] = str(ROOT / "logs")
 os.environ["SESSION_SECRET_KEY"] = "test-only-session-key"
 os.environ["BOOTSTRAP_ADMIN_USERNAME"] = "bootstrap"
 os.environ["BOOTSTRAP_ADMIN_PASSWORD"] = "bootstrap-pass"
 
-from app import database as _db  # noqa: E402  (must come after the folders are set)
+from app import config as _config  # noqa: E402  (must come after the folders are set)
+from app import database as _db  # noqa: E402
 from app import db_import as _db_import  # noqa: E402
 from app import feedback as _feedback  # noqa: E402
 from app import tempstore as _tempstore  # noqa: E402
@@ -73,7 +75,7 @@ FIXED_TODAY = _dt.date(2026, 12, 1)
 _latest_quarter = _db_import.latest_quarter
 _db_import.latest_quarter = lambda today=None, kind=None: _latest_quarter(today or FIXED_TODAY, kind)
 
-for _path in (_db.DURABLE_DATA_DIR, _db.LOCAL_DATA_DIR, _tempstore.UPLOAD_DIR, _feedback.ATTACHMENT_DIR):
+for _path in (_db.DURABLE_DATA_DIR, _db.LOCAL_DATA_DIR, _tempstore.UPLOAD_DIR, _feedback.ATTACHMENT_DIR, _config.LOG_DIR):
     if not Path(_path).resolve().is_relative_to(ROOT):
         print(f"Refusing to run: {_path} is not inside the temporary test folder {ROOT}.", file=sys.stderr)
         os._exit(2)
