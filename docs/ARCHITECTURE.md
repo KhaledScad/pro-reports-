@@ -39,7 +39,7 @@ flowchart LR
 
 | Layer | Technology | Where |
 |---|---|---|
-| Web server | Python **FastAPI** served by **uvicorn** (`python run.py`, port 8000) | `run.py`, `app/app.py` |
+| Web server | Python **FastAPI** served by **uvicorn** (`python run.py`, port 8000; host and port in `app/config.py`) | `run.py`, `app/main.py`, `app/app.py` |
 | Pages | Server-rendered **Jinja2** templates, English / Arabic | `app/templates/`, `app/i18n.py` |
 | Charts | Plain SVG drawn in the browser, no external library | `app/static/charts.js` |
 | Storage | **SQLite** files | `data/*.db` |
@@ -55,6 +55,9 @@ The code lives in the shared folder `G:\proactive_reporting_app` and runs on one
 | Module | Responsibility |
 |---|---|
 | `app/app.py` | Every page and admin action (routes), search, licence grouping, dashboard |
+| `app/main.py` | The app factory, `create_app()`: the middleware, the static files and the **lifespan**: when the server starts, the log, the databases (`database.init_db`), the warm-up in the background and the database import's auto-refresh; when it stops, the last copy to the share. Importing the app starts none of it and touches no database |
+| `app/config.py` | Every setting in one place: the folders (`PR_DATA_DIR`, `PR_LOCAL_DATA_DIR`, `PR_UPLOAD_DIR`, `PR_LOG_DIR`), host and port, how often the background jobs run, how much the Admin pages show, the feedback limits, the review thresholds and `ALL_USERS_SEE_ALL_RECORDS`. Values only; each module imports them under its old name |
+| `app/clock.py` | Stored times: `utc_now_iso()` writes now as `2026-12-23T10:15:00Z` (UTC), `utc_now()`, `iso_z()` |
 | `app/auth.py` | Sign-in, sessions, who can open which Frame ID |
 | `app/database.py` | SQLite storage, local / durable copies, the Excel and database parts of each survey |
 | `app/domain/surveys.py` | The survey registry: every survey's code, English / Arabic name, department (Economic / Social), ID field (Frame ID / Sample ID), quarters collected, key columns, and whether it has pages (QES, FDI) or is ISIC reference data (AES, FIS). Every list of surveys comes from it, enabled surveys only: LFS (Social, Sample ID) is registered with `enabled=False` and its pending details, so it has no slot, page or database file yet. Also says what applies to establishment surveys only (Frame ID map, column-name alignment, annual ISIC check). Pure Python: imports nothing from the app |
@@ -65,7 +68,7 @@ The code lives in the shared folder `G:\proactive_reporting_app` and runs on one
 | `app/survey_layouts.py` | The exact QES / FDI column lists (20-10 variable list) |
 | `app/variable_reference.py`, `logs_export.py` | Admin Excel downloads: variable reference, activity log, users |
 | `app/admin_tabs.py` | Which tab of the Admin page opens (Info, Data, Users, Logs; inside Data the connection or a survey, and inside a survey its files and imports or its rules): from the address (`/admin?tab=data&survey=qes&part=rules`), an older link's `section` or filter, or the page an action was started from |
-| `app/rules_catalogue.py` | Admin → Data → a survey → **Rules**, view only: every rule and check applied to each survey, with what it checks, its threshold, its severity and whether it is on. Thresholds are read from the code that applies them (`AVG_COMPENSATION_MIN`, `GROWTH_FLAG_PCT`, the LFS rule registry); QES / FDI severities are how the page marks a check (Flag, shown in red, note). Phase 6c makes them editable |
+| `app/rules_catalogue.py` | Admin → Data → a survey → **Rules**, view only: every rule and check applied to each survey, with what it checks, its threshold, its severity and whether it is on. Thresholds are read where the code that applies them reads them (`AVG_COMPENSATION_MIN` and `GROWTH_FLAG_PCT` in `config.py`, the LFS rule registry); QES / FDI severities are how the page marks a check (Flag, shown in red, note). Phase 6c makes them editable |
 | `app/disclaimers.py` | Admin → Disclaimers: the roles and placements, which disclaimers a user sees on a page, the rules for saving one |
 | `app/feedback.py` | The Feedback form's questions (`QUESTIONS`, shared by the form and Admin → Feedback), limits, attachment checks (real type from the content) and storage |
 | `app/sanitize.py` | Plain text from form input: no HTML tags or control characters (the notice, feedback answers) |
@@ -115,7 +118,7 @@ SQLite cannot write reliably over a network share, so every database exists twic
 
 If the server machine is reset, the next start restores the local copy from the durable one, so at most the last minute of activity is at risk.
 
-A copy the share refuses at the moment (a lock, "attempt to write a readonly database") is skipped and retried on the next sync, and the other databases are still copied; the change that caused it has already succeeded on the local copy. The server console prints such a skip once per database, and again when it is copied.
+A copy the share refuses at the moment (a lock, "attempt to write a readonly database") is skipped and retried on the next sync, and the other databases are still copied; the change that caused it has already succeeded on the local copy. The server log (the console and `logs/asas.log`) notes such a skip once per database, and again when it is copied.
 
 ### The Excel part and the database part
 
@@ -230,6 +233,7 @@ Sessions are signed cookies (`SessionMiddleware`). The signing key comes from th
 |---|---|
 | Start the app | `python run.py` on the server machine (port 8000) |
 | Apply a code change | Restart the app; Python and templates load at start-up |
+| Read the server log | `logs\asas.log` in the app folder, and the console: start and stop, a copy the share refused, a failed auto-refresh. A new file every 1 MB, the last 5 kept (`app/config.py`; `PR_LOG_DIR` moves it; not in git). The first-run admin password is shown on the console only |
 | Python packages | `pip install -r requirements.txt`. `oracledb` / `pyodbc` are only needed for the database connection |
 | Load earlier quarters | Admin → Data → the survey's tab: upload the Excel workbook (replaces the Excel part only) |
 | Load the current quarter | Admin → Data → the survey's tab: query, Test query, Import now; Admin → Data → Database connection: the connection and auto-refresh minutes. Step by step, with troubleshooting: `docs/database-connection.md` |

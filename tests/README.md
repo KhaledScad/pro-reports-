@@ -17,13 +17,13 @@ They use Python's own `unittest`, so they need nothing beyond the app's own pack
 ## How they stay away from real data
 
 `tests/__init__.py` runs before any app code. It does five things:
-- It points both database copies and the uploads folder at a new temporary folder, which is removed when the run ends.
+- It points both database copies, the uploads folder and the server log at a new temporary folder, which is removed when the run ends.
 - It switches off the copy to the share, the start-up hydration and the auto-refresh.
 - It makes any database-server connection fail.
 - It fixes "today" at 2026-12-01.
 - It stops the run at once if any app folder is still a real one.
 
-The app reads its folders from `PR_DATA_DIR`, `PR_LOCAL_DATA_DIR` and `PR_UPLOAD_DIR`. When these are unset, it uses its usual folders.
+The app reads its folders from `PR_DATA_DIR`, `PR_LOCAL_DATA_DIR`, `PR_UPLOAD_DIR` and `PR_LOG_DIR` (`app/config.py`). When these are unset, it uses its usual folders.
 
 ## Golden files
 
@@ -48,6 +48,9 @@ set PR_UPDATE_GOLDEN=
 | File | What it checks |
 |---|---|
 | `test_isolation.py` | the guard rails above |
+| `test_config.py` | `app/config.py`: every setting keeps its value, and each module reads it from there |
+| `test_startup.py` | the app factory: importing the app (in a new process) starts no thread and makes no database; a server start and stop run their work in order; middleware, static files and `run.py` as before; the log on the console and in a rotating file |
+| `test_clock.py` | the stored time form (`clock.utc_now_iso`); no `utcnow` call left |
 | `test_calculations.py` | QES and FDI results for all 40 dummy records; the ±30 % flag, trends, number, header and quarter helpers |
 | `test_excel.py` | reading survey sheets (whole file, one quarter), the Account sheet, the auditor list, the Frame ID map, `sample_data/` |
 | `test_access.py` | which Frame IDs each role opens; auditor list; controller team; Frame ID map |

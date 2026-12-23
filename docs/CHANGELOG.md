@@ -324,6 +324,7 @@ The tool is being widened from the economic surveys (QES, FDI) to the social one
 The approved refactor (`ARCHITECTURE_REVIEW.md`, `EXTENSION_PLAN.md`), one phase at a time. None of it changes what users see; every test result stays identical.
 
 - **Unused code removed (2026-12-14, Phase 2).** The files `app/session_middleware.py`, `app/static/barchart.js`, `app/static/no-copy.js`, `templates/dashboard_auditor.html`, `templates/dashboard_team.html` and `templates/survey_generic.html` (a page no survey could reach); the functions `records_by_frame`, `distinct_frame_ids`, `role_mode` and both `available_periods`; three unused imports. The Calculations page now refuses a survey without calculations the way the Comparison page always did (no such survey exists today).
+- **Settings, start-up and the server log (2026-12-23, Phase 3).** Every setting is in `app/config.py`: the folders, host and port, how often the background jobs run, how much the Admin pages show, the feedback limits, the review thresholds. `app/main.py` builds the app, and the work of a server start (the databases, the warm-up, the auto-refresh) and stop (the last copy to the share) runs only when the server starts and stops: importing the code no longer touches a database. `python run.py` is the one way to start it. The server's messages go to the console and to `logs/asas.log` (a new file every 1 MB, the last 5 kept); a failed copy to the share or auto-refresh is written there instead of being dropped. Stored times come from one helper (`app/clock.py`), in the same form as before.
 
 ## 16. New name: Asas (أساس) (2026-12-18)
 
@@ -367,6 +368,7 @@ The approved refactor (`ARCHITECTURE_REVIEW.md`, `EXTENSION_PLAN.md`), one phase
 8. **New name, Asas (أساس) (2026-12-18):** nothing to do. After the restart every page shows the new name (section 16); addresses, bookmarks, sign-ins, saved appearances and data stay as they were.
 9. **Admin tabs (2026-12-21):** nothing to do. After the restart the Admin page opens on **Info**; uploads and database queries are under **Data** (section 17). Older entries in this log that say "Admin → Database connection → QES query" now mean Admin → Data → QES.
 10. **Rules tab (2026-12-23):** nothing to do. After the restart each survey's tab under Admin → Data has **Files and imports** and **Rules** (section 18).
+11. **Phase 3 (2026-12-23):** nothing to do; start the app with `python run.py` as before. After the restart a `logs` folder appears in the app folder, holding `asas.log`, the server's own messages (section 15; not in git).
 
 ## QES database import paused (from 2026-10-28)
 

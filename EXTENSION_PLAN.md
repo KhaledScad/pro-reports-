@@ -487,6 +487,7 @@ When you approve, I will work **one phase at a time** and stop after each one wi
 | F11 | **Done 2026-12-14**: 189 tests OK, golden files identical | `699e97c` (fix + tests), `a47a5ba` (docs); rebased 2026-12-18 (were `7d6bac8`, `0d41f39`) |
 | 2 | **Done 2026-12-14**: 189 tests OK, golden files identical, smoke run on its own server; `CALCULATED_TYPES` kept as the Calculations page's guard | `2d3567c`, `bf75980`, `8892e26`, docs `e8d3296`; rebased 2026-12-18 (were `56ba625`, `e397a27`, `e1a4e55`, `1b26365`) |
 | Integration | **Done 2026-12-18**: step 6 + F11 + Phase 2 on the live branch. Backups: tags `backup/live-before-departments` (`f77544f`), `backup/live-before-final` (`ba33fec`); bundle `G:\backups\proactive_2026-12-18.bundle` | `92330ff`, `bd9e10f` |
-| 3 – 10, 5A, 6a, 6b | Not started | — |
+| 3 | **Done 2026-12-23**: `config.py`; `create_app()` in `main.py`, with the start-up and shut-down work in its lifespan (importing the app touches no database); `run.py` the one entry point; logging (console + `logs/asas.log`), the background loops log their failures; `clock.py`. 249 tests OK, golden files identical | `10c8128`, `088ce5f`, `5f7a4a0`, `306d379`, `2fb829f`, docs |
+| 4 – 10, 5A, 6a, 6b | Not started | — |
 | Admin tabs (quick version) | **Done 2026-12-21**: tabs on today's Admin page; 218 tests OK; admin goldens approved | `204d378` |
 | 6c | **Approved 2026-12-23** (D13–D15), not started; runs after Phase 8 (§5.1) | — |
