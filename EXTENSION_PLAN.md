@@ -343,6 +343,7 @@ Order of work. Every phase ends with the full test suite and a stop for your rev
 | **6b** | LFS readiness: one access engine (Frame ID / Sample ID); Data visibility on LFS pages and export; Home / department counts through the same engine | `services/access.py`, `lfs` package, `services/visibility`, home / department services | Medium | with LFS switched on in tests: Home count = LFS page list for each role; a visibility rule hides an LFS field on page and export; toy survey Home check switched on |
 | **7** | Split `database.py` into `data/*` | `database.py` | Medium | `all_records()` dump byte-identical; goldens identical |
 | **8** (needs go-ahead) | Data model: `records.part` / `quarter`; `logs` indexes and survey / department columns; **audit table** for the Audit Trail (plugs into Logs › Audit trail) | `data/schema.py` + migrations | High (schema): you back up `data/` first | migration test on a dummy database; an old-format database opens and migrates |
+| **6c** (after 8) | Admin-configurable rules and views: thresholds, validation rules, flagged figures and role views, edited as Draft → Preview → Publish, with versions and rollback (§5.1) | `services/rules`, `data/rules`, `web/admin/rules`, `templates/admin/rules/**`, the definitions' rule lists | Medium (results change only on Publish) | version 1 = every golden identical; see §5.1 |
 | **9** (reduced) | The rest of the front end: non-admin inline styles and scripts; Admin messages through i18n | `templates/*`, `static/*`, `i18n.py` | Low | screenshots match; goldens identical |
 | **10** | Operations: pinned dependencies, CI with tests and a layering test | `requirements.txt`, CI | Low | fresh environment passes the tests |
 | **1** (postponed) | Security | — | — | when you decide; the Admin forms are built through one form macro, so CSRF can later be added in one place |
@@ -361,6 +362,47 @@ Order of work. Every phase ends with the full test suite and a stop for your rev
 - **Route list:** `routes.json` (additions only)
 
 `page_admin_refused` must stay identical. Every other golden must stay identical.
+
+### 5.1 Phase 6c: Admin-configurable rules and views (approved 2026-12-23: D13–D15)
+
+**Goal.** Admins change the audit rules and the role views from the Admin page, without a code change. The calculations stay in code; admins only pick values and options the code offers.
+
+**What admins can change (safe choices only, no formulas):**
+- **Thresholds** each survey's definition declares, e.g. the ±30 % movement rule: a number within fixed bounds (1–100 %) and the boundary, "above" or "at or above" (D9).
+- **Validation rules:** each rule on or off, with its parameters (tolerance, minimum, maximum). Rule types come from a fixed catalogue in code: movement, balance check (e.g. the FDI asset equation), range, required value.
+- **Flagged figures:** which figures each rule checks, ticked from the survey's own list (`flag_metrics`, `figures`).
+- **Role views:** per role (User, Supervisor, Controller) and survey, which sections, columns and charts the calculation and comparison pages show. A view can only hide or reorder: access and Data visibility still decide which data is sent.
+- The server checks every value against its allowed list or range and refuses anything else.
+
+**How a change goes live:**
+1. **Draft:** one per survey. Saving a draft changes nothing for anyone.
+2. **Preview:** the admin opens any page as a user or supervisor (or a named person), with the draft applied for the admin only, under a "Draft preview" banner, plus an impact summary (records flagged now vs with the draft).
+3. **Send for approval:** the author sends the draft with a reason. It stays a draft.
+4. **Approve and publish (D14):** a **second admin** reviews the changes, can preview them, and approves or rejects with a note. The author can never approve their own draft. Approval creates version N+1, used at once by every page, export and count; it is refused if another version was published since the draft began. With a single admin account nothing can be published, and the Rules page says so.
+5. **Rollback:** an older version is proposed again as a new version and needs a second admin's approval too; history is never rewritten.
+6. **Logs:** every draft save, preview, send, approval, rejection and rollback goes to Action logs, and to Logs › Audit trail with before and after values (Phase 8's audit table).
+
+**Version 1 = today.** The first start writes today's values from the code into version 1, including both of today's ±30 % boundaries (D9). With version 1 every result stays identical; the only golden change is the new "Rules v1" line on calculation and comparison pages (D15), approved from screenshots. Results change only when a version is approved.
+
+**Screens** (a new Admin section from the 5A registry). The view-only **Rules** tab (Data › survey › Rules: every rule and check, with what it checks, threshold, severity, on/off) is built first, before Phase 3 (owner, 2026-12-23); 6c adds editing to it.
+
+| Screen | Where | What |
+|---|---|---|
+| Rules overview | Data › survey › Rules | published version, draft status, last change (who, when, reason) |
+| Draft editor | Data › survey › Rules › Edit | Thresholds, Validation rules, Flagged figures; Save draft, Discard, changes vs published |
+| Role views | Users › Role views | per role and survey: sections, columns, charts shown; its own draft |
+| Preview | the survey's own pages, with the draft banner | as a role or person; impact summary; Stop returns to the draft |
+| Send for approval | dialog from the draft | list of changes, reason, send |
+| Waiting for approval | Data › survey › Rules (a count on the Data tab) | drafts sent by another admin: open, preview, approve or reject with a note |
+| Version history | Rules › History; Role views › History | every version (who, when, reason), compare two, Rollback |
+| Audit trail | Logs › Audit trail | each change with before / after |
+| Rules version on pages (D15) | calculation and comparison pages, their exports | "Rules v3 · 2026-12-23" under the flags; for admins, a link to that version |
+
+**Place in the order:** F11 → 2 → 3 → 4 → 5 → 5A → 6 → 6a → 6b → 7 → 8 → **6c** → 9 → 10. It needs Phase 4's single movement-rule function, 5A's Admin registry, 6a's definitions (today's rules move there), 6b's single access engine (role views), and 8's migrations and audit table. Its version tables are a schema change, so it comes after the `data/` backup that Phase 8 requires. Despite its number, it runs after 8.
+
+**Tests:** version 1 = every golden identical (EN/AR); each setting at its bounds; out-of-range and free-text values refused; a draft never changes another user's page or export; publish, publish clash, rollback; the author cannot approve their own draft; approval and rejection logged; the single-admin case; every page and export shows the version used; every change logged; every new route refuses non-admins.
+
+**Decisions (owner, 2026-12-23):** D13 6c approved, after Phase 8. D14 a second admin must approve before anything is published. D15 pages show the rules version used.
 
 ---
 
@@ -423,6 +465,9 @@ When you approve, I will work **one phase at a time** and stop after each one wi
 | D10 | Step 6 is **settled** (owner) |
 | D11 | Screenshot review **as recommended**: every Admin page and tab, EN / AR × Light / Night, desktop and 768 px |
 | D12 | Order approved: **F11 → 2 → 3 → 4 → 5 → 5A → 6 → 6a → 6b → 7 → 8 → 9 → 10**; Phase 1 (security) stays **postponed** |
+| D13 | **2026-12-23:** Phase 6c (§5.1) approved; it runs after Phase 8: … → 7 → 8 → **6c** → 9 → 10 |
+| D14 | **2026-12-23:** a **second admin** must approve a rules change before it is published (also a rollback) |
+| D15 | **2026-12-23:** pages show the **rules version** they used |
 
 **Working rules** (set by the owner):
 - never read real data;
@@ -443,3 +488,5 @@ When you approve, I will work **one phase at a time** and stop after each one wi
 | 2 | **Done 2026-12-14**: 189 tests OK, golden files identical, smoke run on its own server; `CALCULATED_TYPES` kept as the Calculations page's guard | `2d3567c`, `bf75980`, `8892e26`, docs `e8d3296`; rebased 2026-12-18 (were `56ba625`, `e397a27`, `e1a4e55`, `1b26365`) |
 | Integration | **Done 2026-12-18**: step 6 + F11 + Phase 2 on the live branch. Backups: tags `backup/live-before-departments` (`f77544f`), `backup/live-before-final` (`ba33fec`); bundle `G:\backups\proactive_2026-12-18.bundle` | `92330ff`, `bd9e10f` |
 | 3 – 10, 5A, 6a, 6b | Not started | — |
+| Admin tabs (quick version) | **Done 2026-12-21**: tabs on today's Admin page; 218 tests OK; admin goldens approved | `204d378` |
+| 6c | **Approved 2026-12-23** (D13–D15), not started; runs after Phase 8 (§5.1) | — |
