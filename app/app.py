@@ -2,18 +2,15 @@ from __future__ import annotations
 
 import json
 import re
-import threading
 from collections import Counter
 from datetime import datetime, timedelta
 from pathlib import Path
 from urllib.parse import quote
 
-from fastapi import FastAPI, Request, Form, UploadFile, File, Query
+from fastapi import Request, Form, UploadFile, File, Query
 from fastapi.responses import RedirectResponse, HTMLResponse, StreamingResponse, JSONResponse, FileResponse, PlainTextResponse
 from starlette.datastructures import UploadFile as FormFile
-from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
-from starlette.middleware.sessions import SessionMiddleware
 
 from . import database as db
 from . import admin_tabs
@@ -37,32 +34,14 @@ from .config import GROWTH_FLAG_PCT, IMPORT_HISTORY_SHOWN, LOG_DAYS_SHOWN, LOGS_
 from . import rules_catalogue
 from . import lfs_service
 from .domain.lfs import rules as lfs_rules
+from .main import create_app
 
 BASE_DIR = Path(__file__).resolve().parent
-db.init_db()
 
-app = FastAPI(title="Asas")
-app.add_middleware(SessionMiddleware, secret_key=db.get_or_create_session_secret())
-app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
-
-
-@app.middleware("http")
-async def no_store_pages(request: Request, call_next):
-    # Pages are per-user; without this the browser can show a previous
-    # user's cached page (Back button / restored tabs) after switching accounts.
-    response = await call_next(request)
-    if not request.url.path.startswith("/static/"):
-        response.headers["Cache-Control"] = "no-store"
-    elif "v" in request.query_params:
-        # ?v=static_version changes on every deploy, so the browser can keep
-        # the file instead of re-checking it (a slow network-share read) on every page.
-        response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
-    return response
-
-
-@app.on_event("shutdown")
-def _flush_local_db_to_durable_storage():
-    db.sync_now()
+# The app with its middleware, static files and what runs when the server
+# starts and stops (main.py); its pages are added below. warm_up is defined
+# further down, beside the helpers it uses.
+app = create_app(warm_up=lambda: warm_up())
 
 templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
 # Templates change only on a deploy, which restarts the server. Without this
@@ -368,23 +347,15 @@ def license_choices(frame_options: list[dict]) -> list[dict]:
 templates.env.globals["license_choices"] = license_choices
 
 
-@app.on_event("startup")
-def _warm_up_in_background():
+def warm_up() -> None:
     """Do the one-off work of the first page views right after a restart —
     compile every template (read over the network share) and load each
-    survey's records and column lookups — so no user's first click waits on it."""
-    def warm():
-        for name in templates.env.list_templates():
-            templates.get_template(name)
-        for survey_type in db.SURVEY_TYPES:
-            frame_choices(db.all_records(survey_type))
-
-    threading.Thread(target=warm, daemon=True, name="warm-up").start()
-
-
-@app.on_event("startup")
-def _start_database_auto_refresh():
-    db_import.start_auto_refresh()
+    survey's records and column lookups — so no user's first click waits on it.
+    It runs in the background once the server has started (main.create_app)."""
+    for name in templates.env.list_templates():
+        templates.get_template(name)
+    for survey_type in db.SURVEY_TYPES:
+        frame_choices(db.all_records(survey_type))
 
 
 def resolve_frame(choices: list[dict], frame_id: str, license: str) -> str:
