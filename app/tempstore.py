@@ -2,12 +2,10 @@
 and the "confirm import" step of the admin upload flow."""
 from __future__ import annotations
 
-import os
 import uuid
-from pathlib import Path
 
-# PR_UPLOAD_DIR puts uploads somewhere else (the tests use a temporary folder).
-UPLOAD_DIR = Path(os.environ.get("PR_UPLOAD_DIR") or Path(__file__).resolve().parent.parent / "uploads")
+from .config import UPLOAD_DIR  # PR_UPLOAD_DIR moves it (the tests use a temporary folder)
+
 UPLOAD_DIR.mkdir(exist_ok=True)
 
 

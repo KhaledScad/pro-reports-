@@ -32,8 +32,8 @@ from .logs_export import build_logs_workbook, build_users_workbook, build_assign
 from .calc_common import (fmt, pct, period_label, get_periods, key_period, record_meta, assignment_meta, text_val,
                           quarter_text, to_num, clean, latest_text, annual_isic_series, normalize_header)
 from .calculations_qes import calc_qes, qes_detail_groups, FIGURES as QES_FIGURES, LICENSE_NUMBER, ACTIVITY_EN, ACTIVITY_AR
-from .calculations_fdi import (calc_fdi, calc_fdi_period_movement, fdi_component_groups, FIGURES as FDI_FIGURES,
-                               GROWTH_FLAG_PCT)
+from .calculations_fdi import calc_fdi, calc_fdi_period_movement, fdi_component_groups, FIGURES as FDI_FIGURES
+from .config import GROWTH_FLAG_PCT, IMPORT_HISTORY_SHOWN, LOG_DAYS_SHOWN, LOGS_SHOWN
 from . import rules_catalogue
 from . import lfs_service
 from .domain.lfs import rules as lfs_rules
@@ -97,7 +97,7 @@ templates.env.globals["trend_cls"] = trend_cls
 
 # FDI Asset equation comparison: a figure whose growth rate since the
 # previous selected quarter is -30% or less, or +30% or more, is flagged
-# (GROWTH_FLAG_PCT, calculations_fdi.py).
+# (GROWTH_FLAG_PCT, config.py).
 
 
 def growth_flag(prev_val, curr_val):
@@ -1022,10 +1022,6 @@ def survey_being_set_up(kind: str, lang: str) -> str:
     return i18n.t("admin_setup_refused", lang).replace("{survey}", survey.code)
 
 
-LOG_DAYS_SHOWN = 30  # one month: the Admin page's Action logs table without a From time; every entry is kept, and the .xlsx download has them all
-LOGS_SHOWN = 2000  # the Action logs table's rows at most; the .xlsx download has every match
-
-
 def with_account_names(logs: list[dict]) -> list[dict]:
     """Each log entry plus its account's display name — empty when the
     username has no account (e.g. a failed login with an unknown name) —,
@@ -1261,9 +1257,6 @@ def download_logs_export(request: Request):
         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         headers={"Content-Disposition": 'attachment; filename="activity_logs.xlsx"'},
     )
-
-
-IMPORT_HISTORY_SHOWN = 500  # the history page's table; the .xlsx download has every match
 
 
 def _history_survey(survey: str) -> str:

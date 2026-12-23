@@ -38,13 +38,13 @@ from . import calculations_fdi as fdi
 from . import calculations_qes as qes
 from . import database as db
 from . import excel_utils
+from .config import AUTO_REFRESH_TICK_SECONDS, DB_TIMEOUT_SECONDS
 from .auth import AUDITOR_COLS, AUDITOR_NAME_COLS, ENUMERATOR_COLS, ENUMERATOR_NAME_COLS, SUPERVISOR_COLS
 from .calc_common import find_key, get_periods, normalize_header, period_label
 from .domain import surveys
 from .survey_layouts import FDI_COLUMNS, QES_COLUMNS
 
 DATASETS = surveys.codes()  # every survey with a query: QES, FDI, AES, FIS
-TIMEOUT_SECONDS = 15
 ROW_QUARTERS = "rows"  # db_quarter setting: each row's own YEAR / QUARTER, not one quarter for all
 
 _SELECT_RE = re.compile(r"^\s*(select|with)\b", re.IGNORECASE)
@@ -226,7 +226,7 @@ def connect(url: str, user: str, password: str):
         dsn = cfg.get("dsn") or (oracledb.makedsn(cfg["host"], cfg["port"], sid=cfg["sid"]) if cfg["sid"]
                                  else f"{cfg['host']}:{cfg['port']}/{cfg['service']}")
         try:
-            return oracledb.connect(user=user, password=password, dsn=dsn, tcp_connect_timeout=TIMEOUT_SECONDS)
+            return oracledb.connect(user=user, password=password, dsn=dsn, tcp_connect_timeout=DB_TIMEOUT_SECONDS)
         except oracledb.Error as exc:
             # Thin mode cannot reach some older servers / password types; the
             # installed Oracle Client (thick mode) can.
@@ -255,7 +255,7 @@ def connect(url: str, user: str, password: str):
     for jdbc_key, odbc_key in (("encrypt", "Encrypt"), ("trustservercertificate", "TrustServerCertificate")):
         if jdbc_key in options:
             parts.append(f"{odbc_key}={'yes' if options[jdbc_key].lower() == 'true' else 'no'}")
-    return pyodbc.connect(";".join(parts), timeout=TIMEOUT_SECONDS, autocommit=False)
+    return pyodbc.connect(";".join(parts), timeout=DB_TIMEOUT_SECONDS, autocommit=False)
 
 
 def describe(url: str) -> str:
@@ -509,12 +509,12 @@ def import_dataset(kind: str, username: str = "SYSTEM", role: str = "SYSTEM", ip
 
 def start_auto_refresh() -> None:
     """Re-import every dataset that has a query and is not stopped, every
-    `refresh_minutes` (Admin setting; 0 = off). Checks the settings every 30
-    seconds, so a change takes effect without a restart."""
+    `refresh_minutes` (Admin setting; 0 = off). Reads the settings every
+    AUTO_REFRESH_TICK_SECONDS (30, config.py), so a change takes effect without a restart."""
     def loop():
         last_run = 0.0
         while True:
-            threading.Event().wait(30)
+            threading.Event().wait(AUTO_REFRESH_TICK_SECONDS)
             try:
                 settings = db.get_settings()
                 minutes = int(settings.get("refresh_minutes") or 0)

@@ -30,22 +30,17 @@ import os
 import re
 import secrets
 import sqlite3
-import tempfile
 import threading
 from contextlib import contextmanager
 from pathlib import Path
 from datetime import datetime, timedelta, timezone
 
+from .config import DURABLE_DATA_DIR, LOCAL_DATA_DIR, SYNC_INTERVAL_SECONDS
 from .domain import surveys
 
-APP_DIR = Path(__file__).resolve().parent.parent
-# PR_DATA_DIR / PR_LOCAL_DATA_DIR put the two copies somewhere else (the tests
-# use temporary folders); unset, the usual folders below are used.
-DURABLE_DATA_DIR = Path(os.environ.get("PR_DATA_DIR") or APP_DIR / "data")
+# The two copies' folders (PR_DATA_DIR / PR_LOCAL_DATA_DIR move them) and how
+# often the local copies are copied to the durable ones are set in config.py.
 DURABLE_DATA_DIR.mkdir(exist_ok=True)
-
-LOCAL_DATA_DIR = Path(os.environ.get("PR_LOCAL_DATA_DIR")
-                      or Path(os.environ.get("LOCALAPPDATA") or tempfile.gettempdir()) / "ProactiveReporting" / "data")
 LOCAL_DATA_DIR.mkdir(parents=True, exist_ok=True)
 
 # The surveys with pages of their own (QES, FDI), from the survey registry:
@@ -74,8 +69,6 @@ ALL_DB_NAMES = ["main"] + SURVEY_TYPES + ANNUAL_ISIC_SOURCES + [HISTORY_DB, FEED
 # Surveys renamed after their data was first stored: new name -> the old
 # name their database files still have. FDI was called FISQ until October 2026.
 RENAMED_DBS = surveys.renamed()
-
-SYNC_INTERVAL_SECONDS = 60
 
 
 def _local_path(name: str) -> Path:

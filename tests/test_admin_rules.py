@@ -9,8 +9,9 @@ import unittest
 from tests import support
 from tests.test_admin_tabs import _Page, shown
 from app import admin_tabs, rules_catalogue
-from app.calculations_fdi import GROWTH_FLAG_PCT, _equation
-from app.calculations_qes import AVG_COMPENSATION_MIN, calc_qes_period
+from app.calculations_fdi import _equation
+from app.calculations_qes import calc_qes_period
+from app.config import AVG_COMPENSATION_MIN, GROWTH_FLAG_PCT
 from app.domain import surveys
 from app.domain.lfs import rules as lfs_rules
 

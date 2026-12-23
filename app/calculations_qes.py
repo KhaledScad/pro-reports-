@@ -45,6 +45,7 @@ from __future__ import annotations
 
 import re
 from .calc_common import text_val, num_val, get_periods, find_key
+from .config import AVG_COMPENSATION_MIN  # monthly, per employee: anything lower is flagged
 from .domain import surveys
 
 # The Excel file's names first, then the database view's (AES17.VW_QESIB_*:
@@ -74,8 +75,6 @@ EMPLOYEES = ["TOTAL_EMPLOYEES"]
 COMMENT_REV = ["Comment_Revenue", "COMMENT_T_3"]
 COMMENT_EXP = ["Comment_Expense", "COMMENT_T_4"]
 COMMENT_INV = ["Comment_Inventory", "COMMENT_T_5"]
-
-AVG_COMPENSATION_MIN = 1000  # monthly, per employee: anything lower is flagged
 
 # A quarter's reported figures (not its names, codes or comments) — how the
 # search tells which Frame ID reported a quarter when one licence number has

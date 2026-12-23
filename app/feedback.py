@@ -13,6 +13,7 @@ import uuid
 from pathlib import Path
 
 from . import tempstore
+from .config import FEEDBACK_MAX_FILE_BYTES, FEEDBACK_MAX_FILES, FEEDBACK_MAX_PER_HOUR, FEEDBACK_TEXT_MAX
 from .sanitize import plain_text
 
 # The form's questions, in order, and the feedback column each answer is
@@ -29,10 +30,11 @@ AREAS = ("QES", "FDI", "BOTH", "OTHER")  # BOTH: one note about QES and FDI toge
 
 # Admin -> Feedback can close the page: main.db settings, "1" open (the default) / "0" closed.
 KEY_OPEN = "feedback_page"
-TEXT_MAX = 2000                    # characters per answer
-MAX_FILES = 5
-MAX_FILE_BYTES = 8 * 1024 * 1024   # 8 MB per file
-MAX_PER_HOUR = 5                   # submissions per user
+# The limits are set in config.py.
+TEXT_MAX = FEEDBACK_TEXT_MAX            # characters per answer
+MAX_FILES = FEEDBACK_MAX_FILES          # attachments per submission
+MAX_FILE_BYTES = FEEDBACK_MAX_FILE_BYTES
+MAX_PER_HOUR = FEEDBACK_MAX_PER_HOUR    # submissions per user
 PAGE_SIZE = 10                     # Admin -> Feedback rows per page
 PREVIEW_CHARS = 160
 

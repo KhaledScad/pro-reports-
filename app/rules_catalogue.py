@@ -3,9 +3,9 @@ to each survey today, for admins to read. View only: nothing here changes a
 result, and Phase 6c (EXTENSION_PLAN.md) is where they become editable.
 
 Each entry says what it checks, its threshold (when it is flagged), its
-severity and whether it is on. The numbers come from the code that applies
-them where it names them (AVG_COMPENSATION_MIN, GROWTH_FLAG_PCT, the LFS
-rule registry); the 0.01 tolerances are written in the checks themselves.
+severity and whether it is on. The numbers come from where the code that applies
+them reads them (AVG_COMPENSATION_MIN and GROWTH_FLAG_PCT in config.py, the
+LFS rule registry); the 0.01 tolerances are written in the checks themselves.
 tests/test_admin_rules.py checks QES-02 to QES-04 and FDI-01 to FDI-03
 against the behaviour, and the LFS list against its registry.
 
@@ -21,8 +21,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from .calculations_fdi import GROWTH_FLAG_PCT
-from .calculations_qes import AVG_COMPENSATION_MIN
+from .config import AVG_COMPENSATION_MIN, GROWTH_FLAG_PCT
 from .domain.lfs import rules as lfs_rules
 
 Text = tuple[str, str]  # (English, Arabic)

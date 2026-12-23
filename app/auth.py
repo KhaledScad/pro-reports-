@@ -26,6 +26,7 @@ from functools import lru_cache
 from fastapi import Request
 
 from . import database as db
+from .config import ALL_USERS_SEE_ALL_RECORDS  # who opens every Frame ID: see config.py
 from .calc_common import normalize_header, get_periods, clean, row_keys, key_period
 
 AUDITOR_COLS = ["Auditor_User_Name", "Auditor_Username"]
@@ -40,12 +41,6 @@ GENERIC_ASSIGN_COLS = ["Assigned_To", "Assigned To", "Username", "Enumerator", "
 ROLE_ASSIGN_COLS = AUDITOR_COLS + ENUMERATOR_COLS + SUPERVISOR_COLS + AUDITOR_NAME_COLS + ENUMERATOR_NAME_COLS
 # A full-name column and the username column for the same person.
 NAME_USERNAME_PAIRS = [(AUDITOR_NAME_COLS, AUDITOR_COLS), (ENUMERATOR_NAME_COLS, ENUMERATOR_COLS)]
-
-# False: only an admin opens every Frame ID; everyone else opens only the
-# Frame IDs assigned to them in the current quarter (visible_records). True
-# would let every signed-in user open every Frame ID, as an admin does
-# (a CONTROLLER stays limited to their team either way).
-ALL_USERS_SEE_ALL_RECORDS = False
 
 
 def norm_user(v) -> str:
