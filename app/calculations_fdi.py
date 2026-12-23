@@ -14,6 +14,11 @@ from __future__ import annotations
 
 from .calc_common import text_val, num_val, get_periods, find_key
 
+# Asset equation comparison (Comparison page): a figure whose growth rate since the
+# previous selected quarter is -30% or less, or +30% or more, is flagged (app.growth_flag;
+# listed on Admin -> Data -> FDI -> Rules, rules_catalogue.py).
+GROWTH_FLAG_PCT = 30
+
 # Beginning-of-quarter / end-of-quarter asset-equation columns (بداية المدة /
 # نهاية المدة): the same quarter's submission carries both an opening and a
 # closing balance-sheet position, mirroring the "_Begining_Of_period" /

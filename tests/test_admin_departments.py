@@ -34,7 +34,8 @@ class AdminSections(unittest.TestCase):
     def setUpClass(cls):
         support.reset_data()
         cls.page = support.client("admin").get("/admin").text
-        cls.panels = {p.surveys[0]: p for p in panels(cls.page) if p.tab == "data" and p.surveys and "admin-surveys" not in p.css}
+        cls.panels = {p.surveys[0]: p for p in panels(cls.page)
+                      if p.tab == "data" and p.surveys and "admin-surveys" not in p.css and p.part is None}
 
     def forms(self, code: str, pattern: re.Pattern) -> list[str]:
         """What `pattern` finds in the addresses of the forms on a survey's tab."""
@@ -84,7 +85,8 @@ class AdminSections(unittest.TestCase):
         tabs = flat(page[page.index('class="admin-subtabs"'):page.index('id="database"')])
         for name in ("الاتصال بقاعدة البيانات", "الاستبيانات الاقتصادية", "الاستبيانات الاجتماعية", "مرجع ISIC"):
             self.assertIn(name, tabs)
-        social = flat(next(p.html for p in panels(page) if p.surveys == ["lfs"] and "admin-surveys" not in p.css))
+        social = flat(next(p.html for p in panels(page)
+                           if p.surveys == ["lfs"] and "admin-surveys" not in p.css and p.part is None))
         self.assertIn("جارٍ الإعداد", social)
         self.assertIn("مسح القوى العاملة", social)
 

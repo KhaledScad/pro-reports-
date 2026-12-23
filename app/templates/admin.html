@@ -13,12 +13,13 @@
    (/admin?tab=data&survey=qes), which admin_tabs.py reads. Every card is on the page: those of
    the tabs not open are hidden, and the script at the end opens a tab without loading the page
    again. data-tab / data-surveys: the tab, and inside Data the surveys, a link, a row of links or
-   a panel belongs to ("" is the database connection). #}
-{% macro at(tab, surveys) %}data-tab="{{ tab }}"{% if surveys is not none %} data-surveys="{{ surveys|join(' ') }}"{% endif %}{% endmacro %}
-{% macro tab_link(label, tab, surveys=none, hint='') %}
-<a href="{{ tab_url(tab, surveys[0] if surveys else '') }}{{ tab_filters.get(tab, '') }}" {{ at(tab, surveys) }} {{ 'aria-current="page"'|safe if tab == open_tab and (surveys is none or open_survey in surveys) }}>{{ label }}{% if hint %} <span class="tab-hint">{{ hint }}</span>{% endif %}</a>
+   a panel belongs to ("" is the database connection); data-part: inside a survey, its files and
+   imports ("") or its rules ("rules", view only). #}
+{% macro at(tab, surveys, part=none) %}data-tab="{{ tab }}"{% if surveys is not none %} data-surveys="{{ surveys|join(' ') }}"{% endif %}{% if part is not none %} data-part="{{ part }}"{% endif %}{% endmacro %}
+{% macro tab_link(label, tab, surveys=none, hint='', part=none) %}
+<a href="{{ tab_url(tab, surveys[0] if surveys else '', part or '') }}{{ tab_filters.get(tab, '') }}" {{ at(tab, surveys, part) }} {{ 'aria-current="page"'|safe if tab == open_tab and (surveys is none or open_survey in surveys) and (part is none or part == open_part) }}>{{ label }}{% if hint %} <span class="tab-hint">{{ hint }}</span>{% endif %}</a>
 {% endmacro %}
-{% macro panel(tab, surveys=none) %}{{ at(tab, surveys) }} {{ 'hidden' if tab != open_tab or (surveys is not none and open_survey not in surveys) }}{% endmacro %}
+{% macro panel(tab, surveys=none, part=none) %}{{ at(tab, surveys, part) }} {{ 'hidden' if tab != open_tab or (surveys is not none and open_survey not in surveys) or (part is not none and part != open_part) }}{% endmacro %}
 <div class="admin-tabs" role="navigation" aria-label="{{ t('admin_panel') }}">
 {{ tab_link(t('admin_tab_info'), 'info') }}
 {{ tab_link(t('admin_tab_data'), 'data') }}
@@ -234,6 +235,33 @@
     </form>
   </div>
 {% endmacro %}
+{# Admin -> Data -> a survey -> Rules: every rule and check applied to it, view only (rules_catalogue.py). #}
+{% macro rules_card(tp) %}
+{% set r = survey_rules.get(tp, {'rules': [], 'note': ''}) %}
+<div class="card" id="rules-{{ tp|lower }}">
+  <h3>{{ t('admin_rules_title') }} &mdash; {{ tp }}</h3>
+  <p class="muted">{{ t('admin_rules_intro') }}</p>
+  {% if r.note %}<p class="muted small">{{ r.note }}</p>{% endif %}
+  {% if r.rules %}
+  <div class="table-wrap rules-wrap">
+    <table class="rules-table">
+      <thead><tr><th>{{ t('admin_rules_rule') }}</th><th>{{ t('admin_rules_checks') }}</th><th>{{ t('admin_rules_threshold') }}</th><th>{{ t('admin_rules_severity') }}</th><th>{{ t('admin_rules_state') }}</th></tr></thead>
+      <tbody>
+        {% for c in r.rules %}
+        <tr>
+          <td><strong>{{ c.name }}</strong><div class="muted small"><span dir="ltr">{{ c.id }}</span> &middot; {{ c.where }}</div></td>
+          <td>{{ c.checks }}</td>
+          <td>{{ c.threshold }}</td>
+          <td><span class="pill sev-{{ c.severity }}">{{ c.severity_label }}</span></td>
+          <td><span class="pill {{ 'pill-active' if c.on else 'pill-suspended' }}">{{ c.on_label }}</span>{% if c.draft %} <span class="pill sev-draft">{{ c.draft }}</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+</div>
+{% endmacro %}
 <div class="admin-panel" {{ panel('data') }}>
 <div class="admin-subtabs" role="navigation" aria-label="{{ t('admin_tab_data') }}">
 {{ tab_link(t('admin_tab_connection'), 'data', ['']) }}
@@ -302,6 +330,11 @@
 {% for code in g.tabs %}
 {% set tp = code|upper %}
 <div {{ panel('data', [code]) }}>
+<div class="admin-subtabs admin-parts" role="navigation" aria-label="{{ tp }}">
+{{ tab_link(t('admin_part_files'), 'data', [code], part='') }}
+{{ tab_link(t('admin_part_rules'), 'data', [code], part='rules') }}
+</div>
+<div {{ panel('data', [code], '') }}>
 {% if tp in g.surveys or tp in g.references %}
 <div class="grid grid-2 survey-cards" {% if loop.first %}data-anchor="uploads-{{ g.department.code }} database-{{ g.department.code }}"{% endif %}>
 {{ upload_card(tp) if tp in g.surveys else reference_card(tp) }}
@@ -316,6 +349,10 @@
 {{ setup_slot(s, 'admin_setup_no_import', 'card upload-card') }}
 </div>
 {% endfor %}
+</div>
+<div {{ panel('data', [code], 'rules') }}>
+{{ rules_card(tp) }}
+</div>
 </div>
 {% endfor %}
 {% endfor %}
@@ -997,22 +1034,25 @@
   // The tabs (the note at the top of this page). Every card is on the page already, so a tab
   // opens without loading it again and what was typed stays; the address keeps the open tab,
   // so refresh, Back and a copied link open the same one. Without this script the tabs are plain links.
-  var place = { tab: {{ open_tab|tojson }}, survey: {{ open_survey|tojson }} };  // as the server opened it (admin_tabs.py)
+  var place = { tab: {{ open_tab|tojson }}, survey: {{ open_survey|tojson }}, part: {{ open_part|tojson }} };  // as the server opened it (admin_tabs.py)
   var parts = document.querySelectorAll("[data-tab]");
   var language = document.querySelector('.session-box a[href^="/lang/"]');
 
   function surveysOf(el) { var list = el.getAttribute("data-surveys"); return list === null ? null : list.split(" "); }
   function isAt(el, at) {
-    var list = surveysOf(el);
-    return el.getAttribute("data-tab") === at.tab && (!list || list.indexOf(at.survey) >= 0);
+    var list = surveysOf(el), part = el.getAttribute("data-part");
+    return el.getAttribute("data-tab") === at.tab && (!list || list.indexOf(at.survey) >= 0) &&
+      (part === null || part === (at.part || ""));
   }
   function placeOf(el) {  // the tab a link opens, or a card is on
-    var part = el.closest("[data-tab]"), list = part && surveysOf(part);
-    return part && { tab: part.getAttribute("data-tab"), survey: list ? list[0] : "" };
+    var owner = el.closest("[data-tab]"), list = owner && surveysOf(owner);
+    return owner && { tab: owner.getAttribute("data-tab"), survey: list ? list[0] : "", part: owner.getAttribute("data-part") || "" };
   }
   function address(at, rest) {
-    return "/admin?tab=" + at.tab + (at.survey ? "&survey=" + at.survey : "") + (rest ? "&" + rest : "") + window.location.hash;
+    return "/admin?tab=" + at.tab + (at.survey ? "&survey=" + at.survey : "") + (at.survey && at.part ? "&part=" + at.part : "") +
+      (rest ? "&" + rest : "") + window.location.hash;
   }
+  function same(a, b) { return a.tab === b.tab && a.survey === b.survey && (a.part || "") === (b.part || ""); }
   function open(at) {
     var link = null;
     place = at;
@@ -1041,6 +1081,7 @@
   if (moved) place = at;
   asked.delete("tab");
   asked.delete("survey");
+  asked.delete("part");
   window.history.replaceState(null, "", address(place, asked.toString()));
   open(place);
   var notice = Array.prototype.slice.call(document.querySelectorAll(".card [data-notice]"))
@@ -1058,13 +1099,13 @@
   });
   window.addEventListener("popstate", function () {
     var q = new URLSearchParams(window.location.search);
-    if (q.get("tab")) open({ tab: q.get("tab"), survey: q.get("survey") || "" });
+    if (q.get("tab")) open({ tab: q.get("tab"), survey: q.get("survey") || "", part: q.get("part") || "" });
   });
   window.addEventListener("hashchange", function (e) {
     if (e.oldURL.split("#")[0] !== e.newURL.split("#")[0]) return;  // Back or Forward between two tabs
     var target = card(anchor()), at = target && placeOf(target);
     if (!at) return;
-    if (at.tab !== place.tab) {
+    if (!same(at, place)) {  // a card on another tab, survey or part
       window.history.replaceState(null, "", address(at, ""));
       open(at);
     }

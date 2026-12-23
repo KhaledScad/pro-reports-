@@ -383,6 +383,19 @@ textarea.plain[readonly], .feedback-form input[readonly] { background: var(--sur
 .card-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
 .card-head h3 { margin: 0; }
 .survey-cards { align-items: start; }
+/* Inside a survey: its files and imports, or its rules (view only) */
+.admin-parts a { font-size: 12px; padding: 5px 12px; border-radius: 8px; }
+.admin-parts a[aria-current] { background: var(--surface-3); color: var(--ink); border-color: var(--brand); }
+.table-wrap.rules-wrap { max-height: none; }
+.rules-table td { vertical-align: top; white-space: normal; }
+.rules-table td:first-child { min-width: 190px; }
+.rules-table td:nth-child(2) { min-width: 260px; }
+.rules-table td:nth-child(3) { min-width: 120px; }
+.rules-table .pill { white-space: nowrap; }
+.pill.sev-flag, .pill.sev-error { background: var(--bad-bg); color: var(--bad-text); }
+.pill.sev-red { color: var(--bad-text); }
+.pill.sev-warning { background: var(--warn-bg); color: var(--warn-text); }
+.pill.sev-note, .pill.sev-draft { color: var(--muted); }
 .dept-setup .pill { vertical-align: middle; }
 
 /* ---- Admin -> Disclaimers ---- */

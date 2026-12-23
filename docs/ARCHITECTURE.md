@@ -64,7 +64,8 @@ The code lives in the shared folder `G:\proactive_reporting_app` and runs on one
 | `app/calculations_qes.py`, `calculations_fdi.py` | The survey formulas and checks |
 | `app/survey_layouts.py` | The exact QES / FDI column lists (20-10 variable list) |
 | `app/variable_reference.py`, `logs_export.py` | Admin Excel downloads: variable reference, activity log, users |
-| `app/admin_tabs.py` | Which tab of the Admin page opens (Info, Data, Users, Logs; inside Data the connection or a survey): from the address (`/admin?tab=data&survey=qes`), an older link's `section` or filter, or the page an action was started from |
+| `app/admin_tabs.py` | Which tab of the Admin page opens (Info, Data, Users, Logs; inside Data the connection or a survey, and inside a survey its files and imports or its rules): from the address (`/admin?tab=data&survey=qes&part=rules`), an older link's `section` or filter, or the page an action was started from |
+| `app/rules_catalogue.py` | Admin → Data → a survey → **Rules**, view only: every rule and check applied to each survey, with what it checks, its threshold, its severity and whether it is on. Thresholds are read from the code that applies them (`AVG_COMPENSATION_MIN`, `GROWTH_FLAG_PCT`, the LFS rule registry); QES / FDI severities are how the page marks a check (Flag, shown in red, note). Phase 6c makes them editable |
 | `app/disclaimers.py` | Admin → Disclaimers: the roles and placements, which disclaimers a user sees on a page, the rules for saving one |
 | `app/feedback.py` | The Feedback form's questions (`QUESTIONS`, shared by the form and Admin → Feedback), limits, attachment checks (real type from the content) and storage |
 | `app/sanitize.py` | Plain text from form input: no HTML tags or control characters (the notice, feedback answers) |

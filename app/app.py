@@ -32,7 +32,9 @@ from .logs_export import build_logs_workbook, build_users_workbook, build_assign
 from .calc_common import (fmt, pct, period_label, get_periods, key_period, record_meta, assignment_meta, text_val,
                           quarter_text, to_num, clean, latest_text, annual_isic_series, normalize_header)
 from .calculations_qes import calc_qes, qes_detail_groups, FIGURES as QES_FIGURES, LICENSE_NUMBER, ACTIVITY_EN, ACTIVITY_AR
-from .calculations_fdi import calc_fdi, calc_fdi_period_movement, fdi_component_groups, FIGURES as FDI_FIGURES
+from .calculations_fdi import (calc_fdi, calc_fdi_period_movement, fdi_component_groups, FIGURES as FDI_FIGURES,
+                               GROWTH_FLAG_PCT)
+from . import rules_catalogue
 from . import lfs_service
 from .domain.lfs import rules as lfs_rules
 
@@ -94,8 +96,8 @@ def trend_cls(prev_val, curr_val) -> str:
 templates.env.globals["trend_cls"] = trend_cls
 
 # FDI Asset equation comparison: a figure whose growth rate since the
-# previous selected quarter is -30% or less, or +30% or more, is flagged.
-GROWTH_FLAG_PCT = 30
+# previous selected quarter is -30% or less, or +30% or more, is flagged
+# (GROWTH_FLAG_PCT, calculations_fdi.py).
 
 
 def growth_flag(prev_val, curr_val):
@@ -959,6 +961,7 @@ def admin_page(request: Request):
     database["all_stopped"] = all(d["stopped"] for d in database["datasets"])
     # The open tab, and inside Data the open survey ("" for the database connection) — see admin_tabs.
     open_tab, open_survey = admin_tabs.open_tab(request.query_params, request.headers.get("referer", ""))
+    open_part = admin_tabs.open_part(request.query_params, (open_tab, open_survey))  # a survey's files or its rules
     database["by_kind"] = {d["kind"]: d for d in database["datasets"]}
     teams = db.all_teams()
     controllers = []
@@ -980,7 +983,9 @@ def admin_page(request: Request):
                   disclaimer_roles=disclaimers.ROLES, disclaimer_placements=disclaimers.PLACEMENTS,
                   disclaimer_max=disclaimers.MAX_LENGTH,
                   feedback_areas=feedback.AREAS,
-                  admin_departments=admin_departments(), open_tab=open_tab, open_survey=open_survey,
+                  admin_departments=admin_departments(), open_tab=open_tab, open_survey=open_survey, open_part=open_part,
+                  survey_rules={s.code: rules_catalogue.for_survey(s.code, get_lang(request))
+                                for s in surveys.surveys(include_disabled=True)},
                   tab_url=admin_tabs.url, tab_filters=admin_tabs.filters(request.query_params),
                   survey_types=db.SURVEY_TYPES,
                   controllers=controllers, assignment_lists={t: assignment_summary(t) for t in db.SURVEY_TYPES},

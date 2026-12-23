@@ -60,6 +60,7 @@ set PR_UPDATE_GOLDEN=
 | `test_surveys.py` | the survey registry: its lookups and rules, the same survey lists as before it, LFS registered but not switched on; once it is switched on, reading its records keeps a database import (F11) |
 | `test_departments.py` | the Economic Surveys / Social Surveys tabs and pages, who sees which; Guides grouped by department |
 | `test_admin_tabs.py` | the Admin page's tabs: which one an address opens (older links too), every card and form on its tab, an action coming back to its tab |
+| `test_admin_rules.py` | Admin → Data → a survey → Rules: every registered survey listed, the LFS list = its registry, thresholds = what the checks do, view only, Arabic |
 | `test_admin_departments.py` | each survey's uploads and database query on its own tab, under its department; no upload or import for a survey not switched on; the department in the import history and import status |
 | `test_log_departments.py` | Action logs by department and survey: what each entry is about, every filter combination on both tabs, General entries, the export matching the page, old entries |
 | `test_home_panel.py` | Home's access panel by department: per role, one department only, none, Sample ID labels, long lists, and the newer of the latest upload and import |

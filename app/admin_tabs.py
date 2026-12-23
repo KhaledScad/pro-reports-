@@ -1,5 +1,6 @@
 """Which tab of the Admin page opens: Info, Data, Users or Logs — and inside
-Data, the database connection or one survey (/admin?tab=data&survey=qes).
+Data, the database connection or one survey (/admin?tab=data&survey=qes),
+and inside a survey its files and imports or its rules (&part=rules).
 
 An address without `tab` still opens the right one:
 
@@ -29,12 +30,13 @@ SECTIONS = {"disclaimers": INFO, "feedback": INFO, "database": DATA, "framemap":
             "visibility": USERS, "controllers": USERS, "assignments": USERS, "logs": LOGS}
 FILTERS = {LOGS: "log_", USERS: "vis_"}  # the parameters of the logs' and the visibility rules' filters
 UPLOAD_PAGE = re.compile(r"/admin/upload/(\w+)/(?:preview|confirm)/?")
+RULES = "rules"  # a survey's rules and checks, view only (rules_catalogue.py); "" is its files and imports
 
 Place = tuple[str, str]  # (tab, the survey's code in lower case; "" outside Data and for the database connection)
 
 
-def url(tab: str, survey: str = "") -> str:
-    return f"/admin?tab={tab}" + (f"&survey={survey}" if survey else "")
+def url(tab: str, survey: str = "", part: str = "") -> str:
+    return f"/admin?tab={tab}" + (f"&survey={survey}" if survey else "") + (f"&part={part}" if survey and part else "")
 
 
 def filters(params: Mapping[str, str]) -> dict[str, str]:
@@ -96,3 +98,10 @@ def open_tab(params: Mapping[str, str], referer: str = "") -> Place:
     if section == "framemap":
         return DATA, next((s.code.lower() for s in surveys.surveys() if surveys.uses_frame_map(s.code)), "")
     return tab or INFO, ""
+
+
+def open_part(params: Mapping[str, str], place: Place) -> str:
+    """Inside a survey's tab, the part to open: its rules when the address
+    asks for them (&part=rules), else its files and imports (""); "" outside a survey."""
+    tab, survey = place
+    return RULES if tab == DATA and survey and params.get("part", "").strip().lower() == RULES else ""

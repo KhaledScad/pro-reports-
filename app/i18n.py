@@ -508,6 +508,19 @@ TRANSLATIONS: dict[str, tuple[str, str]] = {
     "admin_tab_connection": ("Database connection", "الاتصال بقاعدة البيانات"),
     "admin_tab_reference": ("ISIC reference", "مرجع ISIC"),
     "admin_db_import": ("Database import", "الاستيراد من قاعدة البيانات"),
+    # Admin -> Data -> a survey: its files and imports, or its rules and checks (view only, rules_catalogue.py)
+    "admin_part_files": ("Files and imports", "الملفات والاستيراد"),
+    "admin_part_rules": ("Rules", "القواعد"),
+    "admin_rules_title": ("Rules and checks", "القواعد والفحوصات"),
+    "admin_rules_intro": ("View only: every rule and check the app applies to this survey today, as its code sets them. "
+                          "They cannot be changed here.",
+                          "للعرض فقط: جميع القواعد والفحوصات التي تطبّقها الأداة على هذا المسح حالياً، كما يحددها الكود. "
+                          "لا يمكن تغييرها من هنا."),
+    "admin_rules_rule": ("Rule", "القاعدة"),
+    "admin_rules_checks": ("What it checks", "ما الذي تفحصه"),
+    "admin_rules_threshold": ("Threshold", "الحد"),
+    "admin_rules_severity": ("Severity", "الأهمية"),
+    "admin_rules_state": ("On / off", "التفعيل"),
     "admin_queries_hint": ("Each survey's query, with Test query, Import now and Stop importing, is on the survey's own tab above.",
                            "استعلام كل مسح، مع «اختبار الاستعلام» و«استيراد الآن» و«إيقاف الاستيراد»، في تبويب المسح نفسه أعلاه."),
     "admin_query_help": ("What a query must return, and how its columns are read, is explained under Database connection.",

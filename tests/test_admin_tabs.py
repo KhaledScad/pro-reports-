@@ -44,6 +44,7 @@ class Panel:
     start: int
     html: str = ""
     forms: list[Form] = field(default_factory=list)
+    part: str | None = None  # inside a survey: its files and imports (""), or its rules
 
 
 class _Page(HTMLParser):
@@ -77,7 +78,7 @@ class _Page(HTMLParser):
         elif "data-tab" in attrs:
             listed = attrs.get("data-surveys")
             panel = Panel(attrs["data-tab"], None if listed is None else listed.split(" "), "hidden" in attrs,
-                          attrs.get("class") or "", self.at())
+                          attrs.get("class") or "", self.at(), part=attrs.get("data-part"))
             self.panels.append(panel)
         if tag not in VOID:
             self.open.append((tag, panel))
@@ -117,7 +118,8 @@ def shown(html: str) -> list[str]:
     """The tabs whose cards show: tab, or tab/survey ("data/" is the database connection)."""
     page = _Page(html)
     outer = [p for p in page.panels if p.surveys is None and not p.hidden]
-    inner = [p for p in page.panels if p.surveys is not None and not p.hidden and "admin-surveys" not in p.css]
+    inner = [p for p in page.panels if p.surveys is not None and not p.hidden and "admin-surveys" not in p.css
+             and p.part is None]
     return [p.tab if p.tab != "data" else f"data/{inner[0].surveys[0] if len(inner) == 1 else '?'}" for p in outer]
 
 
@@ -176,6 +178,10 @@ class WhichTab(unittest.TestCase):
         for survey in surveys.codes(include_disabled=True):
             code = survey.lower()
             self.check(admin_tabs.url("data", code).partition("?")[2], ("data", code))
+            query = admin_tabs.url("data", code, admin_tabs.RULES).partition("?")[2]
+            self.check(query, ("data", code))
+            params = dict(part.partition("=")[::2] for part in query.split("&"))
+            self.assertEqual(admin_tabs.open_part(params, ("data", code)), admin_tabs.RULES)
 
 
 class Page(unittest.TestCase):
@@ -192,7 +198,18 @@ class Page(unittest.TestCase):
                     ("/admin?tab=data&survey=qes", "Economic Surveys"), ("/admin?tab=data&survey=lfs", "Social Surveys"),
                     ("/admin?tab=data&survey=qes", "QES"), ("/admin?tab=data&survey=fdi", "FDI"),
                     ("/admin?tab=data&survey=aes", "AES ISIC reference"), ("/admin?tab=data&survey=fis", "FIS ISIC reference"),
-                    ("/admin?tab=data&survey=lfs", "LFS")]
+                    ("/admin?tab=data&survey=lfs", "LFS"),
+                    # inside each survey: its files and imports, and its rules
+                    ("/admin?tab=data&survey=qes", "Files and imports"),
+                    ("/admin?tab=data&survey=qes&part=rules", "Rules"),
+                    ("/admin?tab=data&survey=fdi", "Files and imports"),
+                    ("/admin?tab=data&survey=fdi&part=rules", "Rules"),
+                    ("/admin?tab=data&survey=aes", "Files and imports"),
+                    ("/admin?tab=data&survey=aes&part=rules", "Rules"),
+                    ("/admin?tab=data&survey=fis", "Files and imports"),
+                    ("/admin?tab=data&survey=fis&part=rules", "Rules"),
+                    ("/admin?tab=data&survey=lfs", "Files and imports"),
+                    ("/admin?tab=data&survey=lfs&part=rules", "Rules")]
         self.assertEqual([(href, words) for href, words, _ in self.page.links], expected)
 
     def test_only_the_open_tab_shows(self):
@@ -208,7 +225,8 @@ class Page(unittest.TestCase):
                 survey = expected.partition("/")[2]
                 self.assertEqual([survey in p.surveys for p in rows], [True] if survey else [])
                 marked = [words for _, words, on in page.links if on]
-                self.assertEqual(len(marked), 1 if not expected.startswith("data") else 2 if not survey else 3, marked)
+                # Data, then the department, the survey and its files and imports
+                self.assertEqual(len(marked), 1 if not expected.startswith("data") else 2 if not survey else 4, marked)
 
     def test_every_card_is_on_its_tab(self):
         for card, place in CARDS.items():
@@ -246,7 +264,7 @@ class Page(unittest.TestCase):
         self.assertEqual([words for _, words, _ in _Page(html).links],
                          ["معلومات", "البيانات", "المستخدمون", "السجلات", "الاتصال بقاعدة البيانات",
                           "الاستبيانات الاقتصادية", "الاستبيانات الاجتماعية", "QES", "FDI", "AES مرجع ISIC",
-                          "FIS مرجع ISIC", "LFS"])
+                          "FIS مرجع ISIC", "LFS", "الملفات والاستيراد", "القواعد", "الملفات والاستيراد", "القواعد", "الملفات والاستيراد", "القواعد", "الملفات والاستيراد", "القواعد", "الملفات والاستيراد", "القواعد"])
 
     def test_non_admins_are_still_refused(self):
         for who in ("sup", "ctrl", "fatima", None):

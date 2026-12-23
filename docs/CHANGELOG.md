@@ -343,6 +343,17 @@ The approved refactor (`ARCHITECTURE_REVIEW.md`, `EXTENSION_PLAN.md`), one phase
 - **Two display problems fixed:** in Controller teams, the names under "In this team" were white on light grey (dark on dark in Night) and can be read again; the "Importing" / "Stopped" label of a query is a small label beside its title again, not a bar across the whole box.
 - **Not changed:** every card, form and download is still there; the actions' addresses, the permissions and the data are the same. Phase 5A of `EXTENSION_PLAN.md` turns the tabs into full pages later.
 
+## 18. Admin: each survey's Rules, view only (2026-12-23)
+
+- **What admins see:** inside each survey's tab under Data, two small tabs: **Files and imports** (the cards as before) and **Rules** (`/admin?tab=data&survey=qes&part=rules`).
+- **Rules** lists every rule and check applied to that survey: its name, what it checks, its threshold, its severity and whether it is on.
+  - **QES:** 8 checks (compensation more than Total production, Total production 0 or negative, average compensation under 1,000, the Value added status, inventory continuity, ISIC stability, the Value added bar).
+  - **FDI:** 5 checks (asset equation, equity items 7.1 + 7.2 + 7.3, the ±30 % growth rate, ISIC stability, the Total equity bar).
+  - **LFS:** its 13 validation rules, all drafts, with their Error / Warning severity.
+  - **AES and FIS:** no rules of their own; the tab says what their data was for.
+  - QES and FDI checks have no severity in the code; the tab shows how the page marks them: **Flag**, **Shown in red** or **Note**.
+- **Nothing can be changed there**, and no result changes. Phase 6c of `EXTENSION_PLAN.md` makes the rules editable, with a second admin's approval.
+
 ## Upgrade notes
 
 1. **Restart the app** on the server after pulling these changes. Until then it runs the old Python code. Templates read from the shared folder may not match that code, so FDI pages can fail and new admin buttons won't work.
@@ -355,6 +366,7 @@ The approved refactor (`ARCHITECTURE_REVIEW.md`, `EXTENSION_PLAN.md`), one phase
 7. **Integration of 2026-12-18:** no database change and nothing to upload. After the restart, Home's access panel is grouped by department (step 6, section 14); unused code is gone (section 15); and LFS database imports will be kept once LFS is switched on (F11; nothing changes while it is off). The code that ran before is tagged `backup/live-before-final` (`ba33fec`), and a bundle of every branch and tag is in `G:\backups\proactive_2026-12-18.bundle`.
 8. **New name, Asas (أساس) (2026-12-18):** nothing to do. After the restart every page shows the new name (section 16); addresses, bookmarks, sign-ins, saved appearances and data stay as they were.
 9. **Admin tabs (2026-12-21):** nothing to do. After the restart the Admin page opens on **Info**; uploads and database queries are under **Data** (section 17). Older entries in this log that say "Admin → Database connection → QES query" now mean Admin → Data → QES.
+10. **Rules tab (2026-12-23):** nothing to do. After the restart each survey's tab under Admin → Data has **Files and imports** and **Rules** (section 18).
 
 ## QES database import paused (from 2026-10-28)
 
