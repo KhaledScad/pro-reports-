@@ -14,11 +14,7 @@ import os
 import shutil
 import sys
 import tempfile
-import warnings
 from pathlib import Path
-
-# datetime.utcnow() is replaced in Phase 3; until then its warning only hides the results.
-warnings.filterwarnings("ignore", message=r"datetime\.datetime\.utcnow\(\) is deprecated", category=DeprecationWarning)
 
 if "app" in sys.modules or any(name.startswith("app.") for name in sys.modules):
     print("Refusing to run: app code was imported before the test isolation.", file=sys.stderr)

@@ -34,6 +34,7 @@ from .config import GROWTH_FLAG_PCT, IMPORT_HISTORY_SHOWN, LOG_DAYS_SHOWN, LOGS_
 from . import rules_catalogue
 from . import lfs_service
 from .domain.lfs import rules as lfs_rules
+from .clock import iso_z, utc_now
 from .main import create_app
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -829,7 +830,7 @@ async def feedback_submit(request: Request):
         length = 0
     if length > FEEDBACK_MAX_BODY:
         return feedback_reply(request, i18n.t("feedback_error_too_large", lang), status=413)
-    since = datetime.utcnow() - timedelta(hours=1)
+    since = utc_now() - timedelta(hours=1)
     if db.feedback_count_since(user["username"], since) >= feedback.MAX_PER_HOUR:
         return feedback_reply(request, i18n.t("feedback_error_rate", lang), status=429)
     try:
@@ -1021,7 +1022,7 @@ def _uae_box(value: str, end: bool = False) -> tuple[str, str]:
             return "", ""
         value = f"{value}T{'23:59' if end else '00:00'}"
     utc = moment - db.UAE_TZ.utcoffset(None) + (step if end else timedelta())
-    return value, utc.isoformat(timespec="seconds") + "Z"
+    return value, iso_z(utc)
 
 
 def log_filter(params) -> dict:
@@ -1057,7 +1058,7 @@ def filtered_logs(f: dict, limit: int | None = None, days: int | None = None) ->
     From time: the last `days` days, if given, else any time."""
     text = normalize_header(f["user"])
     named = [u["username"] for u in db.list_users() if text and text in normalize_header(u.get("name") or "")]
-    start = f["start"] or ((datetime.utcnow() - timedelta(days=days)).isoformat(timespec="seconds") + "Z" if days else "")
+    start = f["start"] or (iso_z(utc_now() - timedelta(days=days)) if days else "")
     keep = None
     if f["department"] or f["survey"]:
         def keep(entry: dict) -> bool:  # what each entry is about is worked out as it is read, not stored

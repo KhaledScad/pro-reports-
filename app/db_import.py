@@ -39,6 +39,7 @@ from . import calculations_fdi as fdi
 from . import calculations_qes as qes
 from . import database as db
 from . import excel_utils
+from .clock import utc_now_iso
 from .config import AUTO_REFRESH_TICK_SECONDS, DB_TIMEOUT_SECONDS
 from .auth import AUDITOR_COLS, AUDITOR_NAME_COLS, ENUMERATOR_COLS, ENUMERATOR_NAME_COLS, SUPERVISOR_COLS
 from .calc_common import find_key, get_periods, normalize_header, period_label
@@ -367,7 +368,7 @@ def preview(kind: str) -> str:
 
 def _save_status(kind: str, ok: bool, message: str) -> None:
     db.save_settings({f"status_{kind}": json.dumps({
-        "time": datetime.utcnow().isoformat(timespec="seconds") + "Z", "ok": ok, "message": message})})
+        "time": utc_now_iso(), "ok": ok, "message": message})})
 
 
 def status(kind: str, settings: dict | None = None) -> dict | None:

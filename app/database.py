@@ -36,6 +36,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from datetime import datetime, timedelta, timezone
 
+from .clock import iso_z, utc_now_iso
 from .config import DURABLE_DATA_DIR, LOCAL_DATA_DIR, SYNC_INTERVAL_SECONDS
 from .domain import surveys
 
@@ -637,7 +638,7 @@ def replace_assignments(survey_type: str, entries: list[dict], source: dict) -> 
                          [(survey_type, *r) for r in sorted(rows)])
         conn.execute("INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)", (
             f"assignments_{survey_type}",
-            json.dumps({**source, "time": datetime.utcnow().isoformat(timespec="seconds") + "Z"})))
+            json.dumps({**source, "time": utc_now_iso()})))
     _assignments_cache.pop(survey_type, None)
     sync_now()
     return len(rows)
@@ -713,7 +714,7 @@ def replace_frame_map(survey_type: str, pairs: list[dict], source: dict) -> int:
                          [(survey_type, p["old"], p["new"], p.get("name") or "") for p in pairs])
         conn.execute("INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)", (
             f"frame_map_{survey_type}",
-            json.dumps({**source, "time": datetime.utcnow().isoformat(timespec="seconds") + "Z"})))
+            json.dumps({**source, "time": utc_now_iso()})))
     _frame_map_cache.pop(survey_type, None)
     _records_cache.pop(survey_type, None)  # the records show under the new Frame IDs from now on
     sync_now()
@@ -773,7 +774,7 @@ def add_log(username: str, role: str, action: str, details: str = "", ip_address
     with get_conn("main") as conn:
         conn.execute(
             "INSERT INTO logs (time, username, role, action, details, ip_address) VALUES (?, ?, ?, ?, ?, ?)",
-            (datetime.utcnow().isoformat(timespec="seconds") + "Z", username, role, action, details, ip_address),
+            (utc_now_iso(), username, role, action, details, ip_address),
         )
 
 
@@ -794,7 +795,7 @@ def add_repeated_log(username: str, role: str, action: str, details: str, same: 
             conn.execute("DELETE FROM logs WHERE id = ?", (last["id"],))
         conn.execute(
             "INSERT INTO logs (time, username, role, action, details, ip_address) VALUES (?, ?, ?, ?, ?, ?)",
-            (datetime.utcnow().isoformat(timespec="seconds") + "Z", username, role, action,
+            (utc_now_iso(), username, role, action,
              details + (f" — checked {count} times since {since}" if count > 1 else ""), ""),
         )
 
@@ -881,7 +882,7 @@ def add_import_history(survey: str, entries: list[dict], username: str) -> None:
     ID in `entries` (db_import.history_entries), all at the same time."""
     if not entries:
         return
-    now = datetime.utcnow().isoformat(timespec="seconds") + "Z"
+    now = utc_now_iso()
     with get_conn(HISTORY_DB) as conn:
         conn.executemany(
             "INSERT INTO import_history (time, survey, frame_id, change_type, quarter, fields, username) "
@@ -939,7 +940,7 @@ def list_disclaimers() -> list[dict]:
 
 def save_disclaimer(entry: dict, username: str, disclaimer_id: int | None = None) -> int | None:
     """Add a disclaimer (no id), or change one; its id — None when there is no such disclaimer."""
-    now = datetime.utcnow().isoformat(timespec="seconds") + "Z"
+    now = utc_now_iso()
     values = (entry["message"], ",".join(entry["roles"]), entry["placement"], 1 if entry["active"] else 0, now, username)
     with get_conn("main") as conn:
         if disclaimer_id is None:
@@ -996,7 +997,7 @@ def _audit(conn, rule_id: int | None, action: str, admin: dict, old: dict | None
         "INSERT INTO visibility_rules_audit (rule_id, action, admin_username, admin_name, time, old_value, new_value) "
         "VALUES (?, ?, ?, ?, ?, ?, ?)",
         (rule_id, action, admin.get("username"), admin.get("name") or admin.get("username"),
-         datetime.utcnow().isoformat(timespec="seconds") + "Z",
+         utc_now_iso(),
          json.dumps(old, ensure_ascii=False) if old else None, json.dumps(new, ensure_ascii=False) if new else None))
 
 
@@ -1004,7 +1005,7 @@ def save_visibility_rule(rule: dict, admin: dict, rule_id: int | None = None, ac
     """Add a rule (no id) or change one; its id, None when there is no such
     rule. `action` names the change in the audit log (create, edit, activate,
     deactivate, duplicate)."""
-    now = datetime.utcnow().isoformat(timespec="seconds") + "Z"
+    now = utc_now_iso()
     values = {k: rule[k] for k in _RULE_COLUMNS}
     values.update(scope_target=json.dumps(values["scope_target"], ensure_ascii=False),
                   target_ids=json.dumps(values["target_ids"], ensure_ascii=False),
@@ -1061,7 +1062,7 @@ def add_feedback(entry: dict, files: list[dict]) -> str:
     """Save one Feedback-page submission and its attachments' records; its
     reference number. The number comes from the row's own AUTOINCREMENT id,
     in the same transaction, so two submissions can never share one."""
-    now = datetime.utcnow().isoformat(timespec="seconds") + "Z"
+    now = utc_now_iso()
     with get_conn(FEEDBACK_DB) as conn:
         cur = conn.execute(
             "INSERT INTO feedback (created_at, user_id, user_name, role, area, improve_text, ux_text, suggestion_text) "
@@ -1081,7 +1082,7 @@ def add_feedback(entry: dict, files: list[dict]) -> str:
 
 def feedback_count_since(user_id: str, since_utc: datetime) -> int:
     """How many feedback notes `user_id` sent since then (the hourly limit)."""
-    since = since_utc.isoformat(timespec="seconds") + "Z"
+    since = iso_z(since_utc)
     with get_conn(FEEDBACK_DB) as conn:
         return conn.execute("SELECT COUNT(*) AS c FROM feedback WHERE user_id = ? COLLATE NOCASE AND created_at >= ?",
                             (user_id, since)).fetchone()["c"]
@@ -1167,7 +1168,7 @@ def replace_quarter_records(survey_type: str, quarter: str, rows: list[dict], fi
     """Store a one-quarter upload of `quarter` in place of that quarter's
     previous one; the whole-file upload, the other quarters' uploads and the
     database import stay."""
-    uploaded_at = datetime.utcnow().isoformat(timespec="seconds") + "Z"
+    uploaded_at = utc_now_iso()
     prefix = f"{QUARTER_SOURCE}{quarter}: "
     with get_conn(survey_type) as conn:
         conn.execute("DELETE FROM records WHERE substr(COALESCE(source_file, ''), 1, ?) = ?", (len(prefix), prefix))
@@ -1207,7 +1208,7 @@ def replace_records(survey_type: str, rows: list[dict], source_file: str, keep_d
     except that a database import (source_file starting with DATABASE_SOURCE)
     replaces only the database part, and an Excel upload with `keep_database`
     only the Excel part, so the two can hold different quarters."""
-    uploaded_at = datetime.utcnow().isoformat(timespec="seconds") + "Z"
+    uploaded_at = utc_now_iso()
     database = source_file.startswith(DATABASE_SOURCE)
     where, params = _part(database) if database or keep_database else _part(None)
     with get_conn(survey_type) as conn:
